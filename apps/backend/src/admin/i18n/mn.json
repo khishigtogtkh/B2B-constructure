@@ -1,0 +1,1293 @@
+{
+  "general": {
+    "of": "/",
+    "next": "Дараагийн",
+    "timeline": "Үйл явдлын түүх",
+    "rank": "Эрэмбэ",
+    "items_other": "{{count}} зүйл",
+    "countOfTotalSelected": "Нийт {{total}}-оос {{count}}-ыг сонгосон",
+    "plusCountMore": "Цааш {{count}}",
+    "noRecordsFound": "Бүртгэл олдсонгүй",
+    "noResultsMessage": "Хайлтын үг эсвэл шүүлтүүрээ өөрчилж үзнэ үү.",
+    "noSearchResultsFor": "<0>«{{query}}»</0> гэж хайхад үр дүн олдсонгүй.",
+    "noRecordsTitle": "Бүртгэл алга",
+    "noRecordsMessage": "Бүртгэл алга",
+    "noRecordsMessageFiltered": "Шүүлтүүрт тохирох бүртгэл олдсонгүй.",
+    "unsavedChangesTitle": "Өөрчлөлтөө хадгалалгүй гарах уу?",
+    "unsavedChangesDescription": "Гарвал таны хийсэн өөрчлөлт хадгалагдахгүй.",
+    "includesTaxTooltip": "Энэ баганад татвар багтсан үнийг харуулна.",
+    "excludesTaxTooltip": "Энэ баганад татваргүй үнийг харуулна.",
+    "quantityPrice": "Тоо хэмжээнээс хамаарах үнэ",
+    "exclusive": "Зөвхөн энэ бүтээгдэхүүнд",
+    "global": "Нийтлэг"
+  },
+  "metadata": {
+    "header": "Нэмэлт мэдээлэл",
+    "numberOfKeys_other": "{{count}} түлхүүр",
+    "edit": {
+      "header": "Нэмэлт мэдээллийг засах",
+      "description": "Түлхүүр болон утгыг засна уу.",
+      "successToast": "Нэмэлт мэдээллийг шинэчиллээ."
+    }
+  },
+  "actions": {
+    "duplicate": "Хуулбар үүсгэх",
+    "create": "Үүсгэх",
+    "continueEdit": "Үргэлжлүүлэн засах",
+    "showMore": "Дэлгэрэнгүй үзэх",
+    "idCopiedToClipboard": "ID-г хууллаа",
+    "editVariantImages": "Хувилбарын зургийг засах",
+    "editImages": "Зураг засах",
+    "addItems": "Бараа нэмэх",
+    "hide": "Нуух"
+  },
+  "app": {
+    "search": {
+      "description": "Захиалга, бүтээгдэхүүн, харилцагч болон бусад мэдээллээс хайна уу.",
+      "navigation": "Цэс",
+      "showMore": "Цааш үзэх",
+      "groups": {
+        "customer": "Харилцагч",
+        "customer_group": "Харилцагчийн бүлэг",
+        "product": "Бүтээгдэхүүн",
+        "reservation": "Барааны нөөцлөлт",
+        "product_category": "Ангилал",
+        "product_collection": "Цуглуулга",
+        "order": "Захиалга",
+        "promotion": "Урамшуулал",
+        "campaign": "Урамшууллын аян",
+        "price_list": "Үнийн жагсаалт",
+        "tax_region": "Татварын бүс",
+        "product_type": "Бүтээгдэхүүний төрөл",
+        "product_tag": "Бүтээгдэхүүний шошго",
+        "stock_location": "Агуулах",
+        "shipping_profile": "Хүргэлтийн нөхцөлийн бүлэг",
+        "publishable_api_key": "Нийтийн API түлхүүр",
+        "secret_api_key": "Нууц API түлхүүр",
+        "navigation": "Цэс"
+      }
+    },
+    "keyboardShortcuts": {
+      "pageShortcut": "Шууд очих",
+      "navigation": {
+        "goToOrders": "Захиалга",
+        "goToProducts": "Бүтээгдэхүүн",
+        "goToCollections": "Цуглуулга",
+        "goToCategories": "Ангилал",
+        "goToCustomers": "Харилцагч",
+        "goToCustomerGroups": "Харилцагчийн бүлэг",
+        "goToReservations": "Барааны нөөцлөлт",
+        "goToPriceLists": "Үнийн жагсаалт",
+        "goToPromotions": "Урамшуулал",
+        "goToCampaigns": "Урамшууллын аян"
+      },
+      "settings": {
+        "goToTaxRegions": "Татварын бүс",
+        "goToProductTypes": "Бүтээгдэхүүний төрөл",
+        "goToLocations": "Агуулах",
+        "goToPublishableApiKeys": "Нийтийн API түлхүүр",
+        "goToSecretApiKeys": "Нууц API түлхүүр"
+      }
+    },
+    "menus": {
+      "user": {
+        "theme": {
+          "label": "Дэлгэцийн горим",
+          "dark": "Бараан",
+          "light": "Цайвар",
+          "system": "Системийн дагуу"
+        }
+      }
+    },
+    "nav": {
+      "accessibility": {
+        "title": "Цэс"
+      },
+      "common": {
+        "extensions": "Нэмэлтүүд"
+      },
+      "settings": {
+        "myAccount": "Миний бүртгэл"
+      }
+    }
+  },
+  "products": {
+    "domain": "Бүтээгдэхүүн",
+    "list": {
+      "noRecordsMessage": "Эхний бүтээгдэхүүнээ бүртгэнэ үү."
+    },
+    "edit": {
+      "successToast": "«{{title}}» бүтээгдэхүүнийг шинэчиллээ."
+    },
+    "create": {
+      "title": "Бүтээгдэхүүн нэмэх",
+      "description": "Бүтээгдэхүүн нэмэх",
+      "tabs": {
+        "organize": "Ангилал ба борлуулалт",
+        "inventory": "Багц бараа"
+      },
+      "errors": {
+        "options": "Дор хаяж нэг сонголт нэмнэ үү.",
+        "uniqueSku": "Хувилбар бүр өөрийн гэсэн давтагдашгүй барааны кодтой (SKU) байна."
+      },
+      "inventory": {
+        "heading": "Багц бараа",
+        "label": "Багцад орох бараа бүрийг сонгож, тоо хэмжээг оруулна уу.",
+        "itemPlaceholder": "Агуулахаас бараа сонгох",
+        "quantityPlaceholder": "Багцад орох тоо хэмжээ"
+      },
+      "variants": {
+        "subHeadingTitle": "Энэ бүтээгдэхүүн хэд хэдэн хувилбартай",
+        "subHeadingDescription": "Сонгоогүй бол нэг хувилбар автоматаар үүснэ.",
+        "optionTitle": {
+          "placeholder": "Савлагаа"
+        },
+        "optionValues": {
+          "placeholder": "5 кг, 25 кг"
+        },
+        "productVariants": {
+          "hint": "Дэлгүүрт хувилбарууд энэ дарааллаар харагдана.",
+          "alert": "Хувилбар үүсгэхийн тулд эхлээд сонголт нэмнэ үү.",
+          "tip": "Зөвхөн тэмдэглэсэн хувилбаруудыг үүсгэнэ. Дараа нь нэмж, засаж болно."
+        },
+        "productOptions": {
+          "hint": "Сонголтын нэрийг «Савлагаа» гэж оруулаад «5 кг», «25 кг» гэх мэт утга нэмнэ үү."
+        },
+        "selectValuesHint": "Сонголт бүрийн утгыг сонгоно уу."
+      },
+      "successToast": "«{{title}}» бүтээгдэхүүнийг нэмлээ."
+    },
+    "export": {
+      "success": {
+        "title": "Файл бэлдэж байна",
+        "description": "Файл бэлдэхэд хэдэн минут зарцуулж болно. Бэлэн болмогц мэдэгдэнэ."
+      },
+      "filters": {
+        "description": "Жагсаалтаас гаргах мэдээллээ шүүлтүүрээр сонгоно уу."
+      },
+      "columns": {
+        "description": "Файлд оруулах багануудаа сонгоно уу."
+      }
+    },
+    "import": {
+      "uploadHint": "CSV файлаа энд чирж тавих эсвэл дарж сонгоно уу.",
+      "description": "Загварын дагуу бэлдсэн CSV файлаа оруулна уу.",
+      "template": {
+        "title": "Файлаа хэрхэн бэлдэх вэ?",
+        "description": "Загварыг татаж аваад багануудыг нь бөглөнө үү."
+      },
+      "upload": {
+        "description": "Шинэ бүтээгдэхүүн нэмэх эсвэл бүртгэлтэй бүтээгдэхүүнийг шинэчлэх боломжтой. Бүтээгдэхүүн шинэчлэхдээ одоогийн URL нэр болон ID-г, хувилбар шинэчлэхдээ тухайн хувилбарын ID-г ашиглана уу. Өгөгдлийг оруулахын өмнө танаас баталгаажуулалт авна.",
+        "preprocessing": "Файлыг шалгаж байна…",
+        "productsToCreate": "Шинээр нэмэх бүтээгдэхүүн",
+        "productsToUpdate": "Шинэчлэх бүтээгдэхүүн"
+      },
+      "success": {
+        "title": "Файлаас уншиж байна",
+        "description": "Мэдээллийг оруулж дуусмагц мэдэгдэнэ."
+      }
+    },
+    "attributes": "Үзүүлэлтүүд",
+    "editAttributes": "Үзүүлэлтүүдийг засах",
+    "media": {
+      "label": "Зураг",
+      "editHint": "Дэлгүүрт харуулах бүтээгдэхүүний зургаа нэмнэ үү.",
+      "makeThumbnail": "Нүүр зураг болгох",
+      "uploadImagesHint": "Зургаа энд чирж тавих эсвэл дарж сонгоно уу.",
+      "invalidFileType": "«{{name}}» файлын төрлийг дэмжихгүй. Зөвшөөрөх төрөл — {{types}}.",
+      "fileTooLarge": "Дараах файлын хэмжээ {{size}} хязгаараас хэтэрсэн байна — {{name}}.",
+      "failedToUpload": "Зураг оруулж чадсангүй. Дахин оролдоно уу.",
+      "deleteWarningWithThumbnail_one": "Нүүр зургийг оролцуулан {{count}} зураг устгах уу? Энэ үйлдлийг буцаах боломжгүй.",
+      "deleteWarningWithThumbnail_other": "Нүүр зургийг оролцуулан {{count}} зураг устгах уу? Энэ үйлдлийг буцаах боломжгүй.",
+      "thumbnailTooltip": "Нүүр зураг",
+      "emptyState": {
+        "header": "Зураг нэмээгүй байна",
+        "description": "Дэлгүүрт харуулах бүтээгдэхүүний зургаа нэмнэ үү.",
+        "action": "Зураг нэмэх"
+      },
+      "successToast": "Зургийг шинэчиллээ.",
+      "variantImages": "Хувилбарын зураг",
+      "showAvailableImages": "Сонгох боломжтой зургуудыг харах",
+      "availableImages": "Зураг сонгох",
+      "selectToAdd": "Бүтээгдэхүүний зургаас энэ хувилбарт тохирохыг сонгоно уу. Шинэ зургийг эхлээд бүтээгдэхүүнд нэмнэ үү."
+    },
+    "variantMedia": {
+      "label": "Хувилбарын зураг",
+      "manageVariantsDescription": "Зурагт холбосон хувилбаруудыг засах",
+      "successToast": "Зурагтай холбоотой хувилбаруудыг шинэчиллээ.",
+      "emptyState": {
+        "header": "Зураг нэмээгүй байна",
+        "action": "Зураг нэмэх"
+      }
+    },
+    "discountableHint": "Унтраавал энэ бүтээгдэхүүнд хямдрал үйлчлэхгүй.",
+    "noSalesChannels": "Борлуулалтын суваг сонгоогүй",
+    "variantCount_other": "{{count}} хувилбар",
+    "columns": {
+      "thumbnail": "Нүүр зураг",
+      "title": "Бүтээгдэхүүний нэр",
+      "handle": "URL нэр"
+    },
+    "fields": {
+      "title": {
+        "label": "Бүтээгдэхүүний нэр",
+        "hint": "Товч, тодорхой нэр өгнө үү.<0/>Хайлтад тохиромжтой урт нь 50–60 тэмдэгт.",
+        "placeholder": "Плитаны цавуу"
+      },
+      "subtitle": {
+        "label": "Товч тайлбар",
+        "placeholder": "Дотор заслын зориулалттай"
+      },
+      "handle": {
+        "label": "URL нэр",
+        "tooltip": "Веб хаягийн сүүлийн хэсэг. Хоосон орхивол бүтээгдэхүүний нэрээс автоматаар үүснэ.",
+        "placeholder": "plitanii-tsavuu"
+      },
+      "description": {
+        "hint": "Бүтээгдэхүүний гол шинж чанарыг бичнэ үү.<0/>Хайлтад тохиромжтой урт нь 120–160 тэмдэгт.",
+        "placeholder": "Дотор хананд плита наах зориулалттай хуурай хольц."
+      },
+      "discountable": {
+        "label": "Хямдралд хамруулах",
+        "hint": "Унтраавал энэ бүтээгдэхүүнд хямдрал үйлчлэхгүй."
+      },
+      "shipping_profile": {
+        "label": "Хүргэлтийн нөхцөлийн бүлэг",
+        "hint": "Бүтээгдэхүүнд тохирох хүргэлтийн нөхцөлийг сонгоно уу."
+      },
+      "categories": {
+        "label": "Ангилал"
+      },
+      "countryOrigin": {
+        "label": "Үйлдвэрлэсэн улс"
+      },
+      "options": {
+        "hint": "Савлагаа, өнгө, хэмжээ зэрэг худалдан авагчийн сонгох үзүүлэлтийг оруулна уу.",
+        "optionTitle": "Сонголтын нэр",
+        "optionTitlePlaceholder": "Савлагаа",
+        "variations": "Утгуудыг таслалаар тусгаарлана уу",
+        "variantionsPlaceholder": "5 кг, 25 кг"
+      },
+      "variants": {
+        "hint": "Зөвхөн тэмдэглэсэн хувилбарууд дэлгүүрт энэ дарааллаар харагдана."
+      },
+      "mid_code": {
+        "label": "Үйлдвэрлэгчийн код (MID)"
+      },
+      "hs_code": {
+        "label": "Гаалийн код (HS)"
+      }
+    },
+    "variant": {
+      "pricesPagination": "Нийт {{total}} үнээс 1–{{current}}",
+      "tableItemAvailable": "Зарах боломжтой {{availableCount}}",
+      "tableItem_one": "{{locationCount}} агуулахад нийт {{availableCount}} үлдсэн",
+      "tableItem_other": "{{locationCount}} агуулахад нийт {{availableCount}} үлдсэн",
+      "inventory": {
+        "notManaged": "Үлдэгдэл хөтлөхгүй",
+        "manageItems": "Үлдэгдэл хөтлөх",
+        "notManagedDesc": "Энэ хувилбарын үлдэгдлийг хянахын тулд «Үлдэгдэл хөтлөх» тохиргоог асаана уу.",
+        "manageKit": "Багцын бүрэлдэхүүнийг засах",
+        "navigateToItem": "Агуулахын бүртгэл рүү очих",
+        "actions": {
+          "inventoryItems": "Агуулахын бүртгэл рүү очих",
+          "inventoryKit": "Багцад орсон барааг харах"
+        },
+        "inventoryKit": "Багц бараа",
+        "inventoryKitHint": "Энэ хувилбар хэд хэдэн бараанаас бүрдэх үү?",
+        "validation": {
+          "itemId": "Агуулахаас бараа сонгох",
+          "quantity": "Тоо хэмжээг тэгээс их утгаар оруулна уу."
+        },
+        "header": "Бараа, үлдэгдэл",
+        "manageInventoryLabel": "Үлдэгдэл хөтлөх",
+        "manageInventoryHint": "Захиалга болон буцаалтын дагуу үлдэгдэл автоматаар өөрчлөгдөнө.",
+        "allowBackordersLabel": "Үлдэгдэл хүрэлцэхгүй үед захиалга авах",
+        "allowBackordersHint": "Асаавал агуулахын үлдэгдлээс олон ширхэг бараа захиалах боломжтой.",
+        "toast": {
+          "levelsBatch": "Үлдэгдлийг шинэчиллээ.",
+          "update": "Үлдэгдлийг шинэчиллээ.",
+          "updateLevel": "Үлдэгдлийг шинэчиллээ.",
+          "itemsManageSuccess": "Үлдэгдлийг шинэчиллээ."
+        }
+      }
+    },
+    "options": {
+      "manage": {
+        "description": "Энэ бүтээгдэхүүнд ашиглах сонголтоо нэмэх эсвэл хасна уу.",
+        "hint": "Савлагаа, өнгө, хэмжээ зэрэг сонголт нэмнэ үү.",
+        "error": {
+          "noValues": "Сонголт бүрд дор хаяж нэг утга оруулна уу."
+        }
+      }
+    },
+    "organization": {
+      "header": "Ангилал ба борлуулалт",
+      "edit": {
+        "header": "Ангилал, борлуулалтын мэдээллийг засах",
+        "toasts": {
+          "success": "«{{title}}» бүтээгдэхүүний мэдээллийг шинэчиллээ."
+        }
+      }
+    },
+    "stock": {
+      "heading": "Агуулах тус бүрийн үлдэгдэл",
+      "description": "Хувилбар бүрийн үлдэгдлийг шинэчилнэ үү.",
+      "loading": "Түр хүлээнэ үү…",
+      "tooltips": {
+        "alreadyManaged": "Үлдэгдлийг «{{title}}» хэсэгт засна уу.",
+        "alreadyManagedWithSku": "Үлдэгдлийг «{{title}}» ({{sku}}) хэсэгт засна уу."
+      }
+    },
+    "shippingProfile": {
+      "edit": {
+        "toasts": {
+          "success": "«{{title}}» бүтээгдэхүүний хүргэлтийн нөхцөлийг шинэчиллээ."
+        }
+      },
+      "create": {
+        "errors": {
+          "required": "Хүргэлтийн нөхцөлийн бүлэг сонгоно уу."
+        }
+      }
+    }
+  },
+  "collections": {
+    "domain": "Цуглуулга",
+    "subtitle": "Ижил зориулалт, сэдэвтэй бүтээгдэхүүнийг нэг дор харуулна.",
+    "createCollectionHint": "Хамтад нь харуулах бүтээгдэхүүндээ цуглуулга үүсгэнэ үү.",
+    "handleTooltip": "Хоосон орхивол цуглуулгын нэрээс URL нэр автоматаар үүснэ."
+  },
+  "categories": {
+    "domain": "Ангилал",
+    "subtitle": "Бүтээгдэхүүний ангилал, дэд ангилал, харагдах дарааллыг тохируулна.",
+    "create": {
+      "hint": "Бүтээгдэхүүнээ бүлэглэх ангилал үүсгэнэ үү.",
+      "tabs": {
+        "organize": "Дараалал тохируулах"
+      }
+    },
+    "organize": {
+      "header": "Ангилал эрэмбэлэх",
+      "action": "Эрэмбэ засах"
+    },
+    "fields": {
+      "visibility": {
+        "label": "Хэнд харагдах",
+        "internal": "Зөвхөн дотоодод",
+        "public": "Бүгдэд"
+      },
+      "children": {
+        "label": "Дэд ангилал"
+      }
+    }
+  },
+  "productOptions": {
+    "subtitle": "Савлагаа, өнгө, хэмжээ зэрэг сонголт болон тэдгээрийн утгыг тохируулна.",
+    "create": {
+      "hint": "Сонголтын нэр болон авах утгуудыг оруулна уу.",
+      "tabs": {
+        "organize": "Дараалал тохируулах"
+      }
+    },
+    "manage": {
+      "exclusiveOption": "Зөвхөн энэ бүтээгдэхүүнд ашиглана.",
+      "globalOption": "Нийтлэг сонголтыг хэд хэдэн бүтээгдэхүүн ашигладаг. Утга нэмэх, эрэмбэлэхдээ сонголтын хуудас руу орно уу."
+    },
+    "fields": {
+      "title": {
+        "label": "Сонголтын нэр",
+        "placeholder": "Савлагаа"
+      },
+      "values": {
+        "placeholder": "5 кг, 25 кг"
+      }
+    }
+  },
+  "inventory": {
+    "subtitle": "Агуулах тус бүрийн барааны үлдэгдлийг хянана.",
+    "export": {
+      "success": {
+        "description": "Файл бэлдэхэд хэдэн минут зарцуулж болно. Бэлэн болмогц мэдэгдэнэ."
+      },
+      "filters": {
+        "description": "Жагсаалтаас гаргах мэдээллээ шүүлтүүрээр сонгоно уу."
+      }
+    },
+    "reserved": "Захиалгад нөөцөлсөн",
+    "available": "Зарах боломжтой",
+    "locationLevels": "Агуулахууд",
+    "manageLocations": "Агуулах сонгох",
+    "manageLocationQuantity": "Агуулахын үлдэгдлийг засах",
+    "deleteWarning": "Барааны бүртгэлийг устгах уу? Энэ үйлдлийг буцаах боломжгүй.",
+    "editItemDetails": "Барааны мэдээллийг засах",
+    "quantityAcrossLocations": "{{locations}} байршилд нийт {{quantity}}",
+    "unitOfMeasurePlaceholder": "уут",
+    "unitOfMeasureHint": "Үлдэгдэл хөтлөх нэгж. Жишээ нь уут, ширхэг, хайрцаг, кг. Тоо хэмжээний ард харагдана.",
+    "levelDeleted": "Үлдэгдлийн бүртгэлийг устгалаа.",
+    "create": {
+      "title": "Бараа бүртгэх",
+      "availability": "Агуулахын үлдэгдэл",
+      "locations": "Агуулахууд",
+      "attributes": "Үзүүлэлтүүд",
+      "requiresShippingHint": "Энэ барааг хүргэх шаардлагатай юу?",
+      "successToast": "Барааг бүртгэлээ."
+    },
+    "reservation": {
+      "header": "«{{itemName}}» барааны нөөцлөлт",
+      "editItemDetails": "Нөөцлөлтийг засах",
+      "lineItemId": "Захиалгын мөрийн ID",
+      "location": "Агуулах",
+      "inStockAtLocation": "Агуулахад байгаа",
+      "availableAtLocation": "Зарах боломжтой",
+      "reservedAtLocation": "Нөөцөлсөн",
+      "reservedAmount": "Нөөцлөх тоо хэмжээ",
+      "create": "Бараа нөөцлөх",
+      "itemToReserve": "Нөөцлөх бараа",
+      "quantityPlaceholder": "Хэдийг нөөцлөх вэ?",
+      "descriptionPlaceholder": "Нөөцлөх шалтгаан",
+      "successToast": "Барааг нөөцөллөө.",
+      "updateSuccessToast": "Нөөцлөлтийг шинэчиллээ.",
+      "deleteSuccessToast": "Нөөцлөлтийг цуцаллаа.",
+      "errors": {
+        "noAvaliableQuantity": "Энэ агуулахад нөөцлөх бараа үлдээгүй.",
+        "quantityOutOfRange": "1-ээс {{max}} хүртэлх тоо оруулна уу."
+      }
+    },
+    "adjustInventory": {
+      "errors": {
+        "stockedQuantity": "Нийт үлдэгдэл нөөцөлсөн хэмжээнээс ({{quantity}}) бага байж болохгүй."
+      }
+    },
+    "toast": {
+      "updateLevel": "Үлдэгдлийг шинэчиллээ.",
+      "updateItem": "Барааны бүртгэлийг шинэчиллээ."
+    },
+    "stock": {
+      "title": "Агуулахын үлдэгдлийг шинэчлэх",
+      "description": "Сонгосон барааны үлдэгдлийг шинэчилнэ үү.",
+      "action": "Үлдэгдэл засах",
+      "disablePrompt_one": "{{count}} байршилд үлдэгдэл хөтлөхөө зогсоох уу? Энэ үйлдлийг буцаах боломжгүй.",
+      "disablePrompt_other": "{{count}} байршилд үлдэгдэл хөтлөхөө зогсоох уу? Энэ үйлдлийг буцаах боломжгүй.",
+      "disabledToggleTooltip": "Эхлээд хүлээн авах болон нөөцөлсөн барааны тоог тэглэнэ үү.",
+      "successToast": "Үлдэгдлийг шинэчиллээ."
+    }
+  },
+  "customers": {
+    "domain": "Харилцагч",
+    "list": {
+      "empty": {
+        "heading": "Харилцагч байхгүй",
+        "description": "Харуулах харилцагч байхгүй байна."
+      },
+      "filtered": {
+        "description": "Одоогийн шүүлтүүрийн шалгуурт тохирох харилцагч байхгүй."
+      },
+      "noRecordsMessage": "Таны харилцагчид энд харагдана."
+    },
+    "create": {
+      "header": "Харилцагч бүртгэх",
+      "hint": "Харилцагчийн мэдээллийг оруулна уу.",
+      "successToast": "Харилцагч {{email}} амжилттай үүсгэгдлээ."
+    },
+    "export": {
+      "header": "Харилцагчийн жагсаалтыг экспортлох",
+      "description": "Харилцагчийн жагсаалтыг файл руу экспортлох."
+    },
+    "groups": {
+      "label": "Харилцагчийн бүлэг",
+      "remove": "Харилцагчийг «{{name}}» бүлгээс хасах уу?",
+      "removeMany": "Харилцагчийг дараах бүлгээс хасах уу? {{groups}}",
+      "alreadyAddedTooltip": "Харилцагч энэ бүлэгт бүртгэлтэй байна.",
+      "list": {
+        "noRecordsMessage": "Энэ харилцагч ямар ч бүлэгт хамааралгүй байна."
+      },
+      "add": {
+        "success": "Харилцагч нэмэгдлээ: {{groups}}.",
+        "list": {
+          "noRecordsMessage": "Эхлээд харилцагчийн бүлэг үүсгэнэ үү."
+        }
+      },
+      "removed": {
+        "success": "Харилцагч хасагдлаа: {{groups}}.",
+        "list": {
+          "noRecordsMessage": "Эхлээд харилцагчийн бүлэг үүсгэнэ үү."
+        }
+      }
+    },
+    "edit": {
+      "header": "Харилцагчийн мэдээллийг засах",
+      "emailDisabledTooltip": "Бүртгэгдсэн харилцагчийн хувьд имэйл хаягийг өөрчлөх боломжгүй.",
+      "successToast": "Харилцагч {{email}} амжилттай шинэчлэгдлээ."
+    },
+    "delete": {
+      "title": "Харилцагчийг устгах",
+      "description": "Та {{email}} хаягтай харилцагчийг устгах гэж байна. Энэ үйлдлийг буцаах боломжгүй.",
+      "successToast": "Харилцагч {{email}} амжилттай устгагдлаа."
+    },
+    "hasAccount": "Бүртгэлтэй",
+    "addresses": {
+      "fields": {
+        "province": "Аймаг, муж",
+        "provinceCode": "Аймаг, мужийн код"
+      },
+      "create": {
+        "header": "Хаяг нэмэх",
+        "hint": "Харилцагчид зориулж шинэ хаяг үүсгэх."
+      }
+    }
+  },
+  "customerGroups": {
+    "domain": "Харилцагчийн бүлэг",
+    "subtitle": "Бүлэг бүрд өөр үнэ, урамшуулал тохируулах боломжтой.",
+    "list": {
+      "empty": {
+        "heading": "Харилцагчийн бүлэг алга",
+        "description": "Харилцагчийн бүлэг үүсгээгүй байна."
+      },
+      "filtered": {
+        "description": "Шүүлтүүрт тохирох бүлэг олдсонгүй."
+      }
+    },
+    "create": {
+      "header": "Харилцагчийн бүлэг үүсгэх",
+      "hint": "Ижил нөхцөлөөр худалдан авдаг харилцагчдыг нэг бүлэгт оруулна уу.",
+      "successToast": "«{{name}}» бүлгийг үүсгэлээ."
+    },
+    "edit": {
+      "header": "Харилцагчийн бүлгийг засах",
+      "successToast": "«{{name}}» бүлгийг шинэчиллээ."
+    },
+    "delete": {
+      "title": "Харилцагчийн бүлгийг устгах",
+      "description": "«{{name}}» бүлгийг устгах уу? Энэ үйлдлийг буцаах боломжгүй.",
+      "successToast": "«{{name}}» бүлгийг устгалаа."
+    },
+    "customers": {
+      "alreadyAddedTooltip": "Харилцагч аль хэдийн бүлэгт нэмэгдсэн.",
+      "add": {
+        "successToast_one": "Харилцагч бүлэгт амжилттай нэмэгдлээ.",
+        "successToast_other": "Харилцагчид бүлэгт амжилттай нэмэгдлээ.",
+        "list": {
+          "noRecordsMessage": "Эхлээд харилцагч бүртгэнэ үү."
+        }
+      },
+      "remove": {
+        "title_one": "Харилцагчийг хасах",
+        "title_other": "Харилцагчдыг хасах",
+        "description_one": "Бүлгээс {{count}} харилцагч хасах уу? Энэ үйлдлийг буцаах боломжгүй.",
+        "description_other": "Бүлгээс {{count}} харилцагч хасах уу? Энэ үйлдлийг буцаах боломжгүй."
+      },
+      "list": {
+        "noRecordsMessage": "Энэ бүлэгт харилцагчид байхгүй."
+      }
+    }
+  },
+  "orders": {
+    "balanceSettlement": {
+      "title": "Төлбөрийн зөрүүг тооцох",
+      "settlementType": "Зөрүүг барагдуулах арга",
+      "settlementTypes": {
+        "creditLineGuestDescription": "Зочны захиалга байна. Энэ үйлдлийг зөвхөн бүртгэлтэй харилцагчид ашиглах боломжтой."
+      }
+    },
+    "domain": "Захиалга",
+    "claim": "Барааны гомдол",
+    "exchange": "Бараа солих",
+    "onDateFromSalesChannel": "{{date}} · {{salesChannel}}",
+    "status": {
+      "pending": "Хүлээгдэж байна"
+    },
+    "summary": {
+      "allocateItems": "Бараа хуваарилах",
+      "inventoryKit": "Агуулахын {{count}} бараанаас бүрдэнэ",
+      "itemTotal": "Барааны нийт дүн",
+      "shippingTotal": "Хүргэлтийн нийт зардал",
+      "discountTotal": "Нийт хөнгөлөлт",
+      "taxTotalIncl": "Үнэд багтсан татвар",
+      "itemSubtotal": "Барааны завсрын дүн",
+      "shippingSubtotal": "Хүргэлтийн завсрын дүн",
+      "discountSubtotal": "Хөнгөлөлтийн завсрын дүн",
+      "taxTotal": "Нийт татвар",
+      "originalTotal": "Анхны нийт дүн"
+    },
+    "transfer": {
+      "title": "Захиалгын эзэмшигчийг солих",
+      "guestSuccess": "Захиалга зочин харилцагч рүү шилжлээ: {{email}}.",
+      "registeredDescription": "Хүсэлтийг хүлээн зөвшөөрөх ёстой бүртгэлтэй харилцагч рүү шилжүүлэх.",
+      "guestDescription": "Имэйлээр зочин харилцагч рүү шилжүүлэх. Нэн даруй хэрэгжинэ.",
+      "currentOwnerDescription": "Энэ захиалга холбоотой одоогийн харилцагч.",
+      "newOwnerDescription": "Энэ захиалгыг шилжүүлэх харилцагч.",
+      "newGuestOwnerDescription": "Энэ захиалгыг шилжүүлэх зочин харилцагчийн имэйл. Зочин харилцагч байхгүй бол шинэ зочин харилцагч үүсгэгдэнэ."
+    },
+    "payment": {
+      "title": "Төлбөр",
+      "isReadyToBeCaptured": "<0/> төлбөрийг хүлээн авах боломжтой.",
+      "totalPaidByCustomer": "Нийт төлсөн дүн",
+      "totalPending": "Хүлээгдэж буй нийт дүн",
+      "capture": "Төлбөр хүлээн авах",
+      "capture_short": "Төлбөр хүлээн авах",
+      "refund": "Төлбөр буцаах",
+      "markAsPaid": "Төлсөн гэж тэмдэглэх",
+      "statusTitle": "Төлбөрийн төлөв",
+      "status": {
+        "authorized": "Төлбөр авах зөвшөөрөлтэй",
+        "partiallyAuthorized": "Төлбөрийн хэсгийг авах зөвшөөрөлтэй",
+        "awaiting": "Хүлээгдэж байна",
+        "captured": "Төлбөр хүлээн авсан",
+        "partiallyCaptured": "Төлбөрийн хэсгийг хүлээн авсан"
+      },
+      "capturePayment": "{{amount}} дүнтэй төлбөр хүлээн авна.",
+      "markAsPaidPayment": "{{amount}} дүнг төлсөн гэж тэмдэглэнэ.",
+      "checkStatus": "Төлөв шалгах",
+      "createRefund": "Төлбөр буцаах",
+      "refundAmount": "{{ amount }} буцаах",
+      "selectPaymentToRefund": "Буцаах төлбөрөө сонгоно уу."
+    },
+    "edits": {
+      "currentItems": "Захиалсан бараа",
+      "addItemsDescription": "Захиалгад бараа нэмж болно.",
+      "addItems": "Бараа нэмэх",
+      "amountPaid": "Төлсөн дүн",
+      "newTotal": "Шинэ нийт дүн",
+      "currentTotal": "Одоогийн нийт дүн",
+      "sendNotificationHint": "Энэ захиалгын засварын талаар харилцагчид мэдэгдэх.",
+      "activeChangeError": "Энэ захиалгад өөрчлөлт хийж байна. Засахын өмнө буцаалт, гомдол, бараа солих зэрэг нээлттэй хүсэлтийг шийдвэрлэх эсвэл цуцална уу."
+    },
+    "returns": {
+      "inbound": "Буцаан авах бараа",
+      "outbound": "Илгээх бараа",
+      "sendNotificationHint": "Буцаалтын талаар харилцагчид мэдэгдэх",
+      "returnTotal": "Буцаалтын нийт дүн",
+      "inboundTotal": "Буцаан авах барааны дүн",
+      "outstandingAmount": "Үлдэгдэл",
+      "reasonHint": "Харилцагч яагаад зүйлийг буцаахыг хүсэж байгааг сонго.",
+      "noInventoryLevel": "Агуулахад үлдэгдэл бүртгээгүй",
+      "noInventoryLevelDesc": "Сонгосон агуулахад энэ барааны үлдэгдлийг бүртгээгүй байна. Буцаах хүсэлт гаргаж болно. Барааг буцаан авахын өмнө үлдэгдлийн бүртгэл үүсгэнэ үү.",
+      "inboundShippingHint": "Хүргэлтийн аргаа сонгоно уу.",
+      "returnableQuantityLabel": "Буцаах боломжтой тоо хэмжээ",
+      "refundableAmountLabel": "Буцаах боломжтой тоо хэмжээ",
+      "returnRequestedInfo": "{{requestedItemsCount}} бараа буцаах хүсэлт гаргасан",
+      "returnReceivedInfo": "{{requestedItemsCount}} бараа буцаан авсан",
+      "itemReceived": "Хүлээн авсан бараа",
+      "damagedItemReceived": "Гэмтэлтэй ирсэн бараа",
+      "damagedItemsReturned": "Гэмтэлтэй {{quantity}} бараа буцаасан",
+      "receive": {
+        "action": "Бараа хүлээн авах",
+        "restockAll": "Бүх барааг үлдэгдэлд буцаан нэмэх",
+        "itemsLabel": "Хүлээн авсан бараа",
+        "title": "#{{returnId}} буцаалтын барааг хүлээн авах",
+        "sendNotificationHint": "Барааг буцаан авсныг харилцагчид мэдэгдэх",
+        "writeOffInputLabel": "Хэдэн бараа гэмтсэн бэ?",
+        "toast": {
+          "success": "Буцаасан барааг хүлээн авлаа.",
+          "errorLargeDamagedValue": "Гэмтэлтэй болон хэвийн барааны нийлбэр буцаах тоо хэмжээнээс хэтэрсэн байна. Хэвийн барааны тоог багасгана уу."
+        }
+      }
+    },
+    "claims": {
+      "create": "Гомдол бүртгэх",
+      "confirm": "Гомдлыг баталгаажуулах",
+      "confirmText": "Гомдлыг баталгаажуулах уу? Энэ үйлдлийг буцаах боломжгүй.",
+      "manage": "Гомдол шийдвэрлэх",
+      "outbound": "Илгээх бараа",
+      "outboundItemAdded": "Гомдлын дагуу {{itemsCount}} бараа нэмсэн",
+      "outboundTotal": "Илгээх барааны дүн",
+      "outboundShipping": "Илгээх зардал",
+      "outboundShippingHint": "Хүргэлтийн аргаа сонгоно уу.",
+      "carryOverPromotionHint": "Захиалгын урамшууллыг гомдлын дагуу илгээх бараанд хэрэглэх",
+      "carryOverPromotionTooltip": "Бараа тус бүрд (EACH) тогтмол дүнгээр тооцсон урамшуулал эсвэл бараа тус бүрд (EACH) болон нийт дүнд (ACROSS) хувиар тооцсон урамшууллыг шилжүүлж болно.",
+      "actions": {
+        "cancelClaim": {
+          "successToast": "Гомдлыг цуцаллаа."
+        }
+      },
+      "cancel": {
+        "title": "Гомдол цуцлах",
+        "description": "Гомдлыг цуцлах уу?"
+      },
+      "toast": {
+        "canceledSuccessfully": "Гомдлыг цуцаллаа.",
+        "confirmedSuccessfully": "Гомдлыг баталгаажууллаа."
+      },
+      "panel": {
+        "title": "Гомдол бүртгэсэн",
+        "description": "Шийдвэрлээгүй гомдол байна."
+      }
+    },
+    "exchanges": {
+      "create": "Бараа солих хүсэлт үүсгэх",
+      "manage": "Бараа солих хүсэлтийг засах",
+      "confirm": "Бараа солихыг баталгаажуулах",
+      "outbound": "Илгээх бараа",
+      "outboundTotal": "Илгээх барааны дүн",
+      "outboundShipping": "Илгээх зардал",
+      "outboundShippingHint": "Хүргэлтийн аргаа сонгоно уу.",
+      "carryOverPromotionHint": "Захиалгын урамшууллыг оронд нь илгээх бараанд хэрэглэх",
+      "carryOverPromotionTooltip": "Бараа тус бүрд (EACH) тогтмол дүнгээр тооцсон урамшуулал эсвэл бараа тус бүрд (EACH) болон нийт дүнд (ACROSS) хувиар тооцсон урамшууллыг орлуулах бараанд шилжүүлж болно.",
+      "cancel": {
+        "title": "Бараа солих хүсэлтийг цуцлах"
+      }
+    },
+    "allocateItems": {
+      "action": "Бараа хуваарилах",
+      "title": "Захиалсан барааг хуваарилах",
+      "itemsToAllocate": "Хуваарилах бараа",
+      "itemsToAllocateDesc": "Хуваарилах барааны тоог сонгоно уу.",
+      "search": "Бараа хайх",
+      "consistsOf": "Агуулахын {{num}} бараанаас бүрдэнэ",
+      "toast": {
+        "created": "Барааг хуваариллаа."
+      },
+      "error": {
+        "quantityNotAllocated": "Хуваарилаагүй бараа байна."
+      }
+    },
+    "shipment": {
+      "title": "Илгээсэн гэж тэмдэглэх",
+      "trackingNumber": "Илгээмжийн дугаар",
+      "trackingUrl": "Илгээмж хянах холбоос",
+      "addTracking": "Илгээмжийн дугаар нэмэх",
+      "sendNotificationHint": "Хүргэлтийн талаар харилцагчид мэдэгдэх"
+    },
+    "fulfillment": {
+      "cancelWarning": "Захиалгын бэлтгэлийг цуцлах уу? Энэ үйлдлийг буцаах боломжгүй.",
+      "markAsDeliveredWarning": "Хүлээлгэн өгсөн гэж тэмдэглэх үү? Энэ үйлдлийг буцаах боломжгүй.",
+      "differentOptionSelected": "Сонгосон хүргэлтийн сонголт нь харилцагчийн сонгосноос өөр байна.",
+      "disabledItemTooltip": "Сонгосон хүргэлтийн аргаар энэ барааг хүргэх боломжгүй.",
+      "unfulfilledItems": "Бэлтгээгүй бараа",
+      "statusLabel": "Бэлтгэл, хүргэлтийн төлөв",
+      "statusTitle": "Бэлтгэл, хүргэлтийн төлөв",
+      "fulfillItems": "Бараа бэлтгэх",
+      "awaitingFulfillmentBadge": "Бэлтгэхээр хүлээгдэж байна",
+      "number": "Захиалгын бэлтгэл #{{number}}",
+      "itemsToFulfill": "Бэлтгэх бараа",
+      "create": "Захиалга бэлтгэх",
+      "available": "Зарах боломжтой",
+      "inStock": "Агуулахад байгаа",
+      "markAsShipped": "Илгээсэн гэж тэмдэглэх",
+      "markAsPickedUp": "Худалдан авагч өөрөө авсан гэж тэмдэглэх",
+      "markAsDelivered": "Хүлээлгэн өгсөн гэж тэмдэглэх",
+      "itemsToFulfillDesc": "Бэлтгэх бараа болон тоо хэмжээг сонгоно уу.",
+      "locationUnavailable": "Байршил олдсонгүй",
+      "sendNotificationHint": "Захиалгыг бэлтгэсэн тухай харилцагчид мэдэгдэнэ.",
+      "methodDescription": "Харилцагчийн сонгосон хүргэлтийн аргыг өөр зүйлээр сонго",
+      "error": {
+        "wrongQuantity": "Зөвхөн нэг бараа бэлтгэх боломжтой.",
+        "wrongQuantity_one": "Зөвхөн нэг бараа бэлтгэх боломжтой.",
+        "noItems": "Бэлтгэх бараа алга.",
+        "noShippingOption": "Хүргэлтийн арга сонгоно уу.",
+        "noLocation": "Байршил сонгоно уу."
+      },
+      "status": {
+        "notFulfilled": "Бэлтгээгүй",
+        "partiallyFulfilled": "Хэсэгчлэн бэлтгэсэн",
+        "fulfilled": "Бэлтгэсэн",
+        "partiallyShipped": "Хэсэгчлэн илгээсэн",
+        "shipped": "Илгээсэн",
+        "delivered": "Хүргэсэн",
+        "partiallyDelivered": "Хэсэгчлэн хүргэсэн",
+        "awaitingPickup": "Худалдан авагч ирж авахыг хүлээж байна"
+      },
+      "toast": {
+        "created": "Захиалгын бэлтгэлийг бүртгэлээ.",
+        "canceled": "Захиалгын бэлтгэлийг цуцаллаа.",
+        "fulfillmentShipped": "Илгээсэн барааны бэлтгэлийг цуцлах боломжгүй.",
+        "fulfillmentDelivered": "Хүлээлгэн өгсөн гэж тэмдэглэлээ.",
+        "fulfillmentPickedUp": "Худалдан авагч өөрөө авсан гэж тэмдэглэлээ."
+      },
+      "trackingLabel": "Илгээмж хянах",
+      "shippingFromLabel": "Илгээх газар",
+      "itemsLabel": "Бараа"
+    },
+    "refund": {
+      "sendNotificationHint": "Буцаалтын талаар харилцагчид мэдэгдэх"
+    },
+    "customer": {
+      "transferOwnership": "Захиалгын эзэмшигчийг солих"
+    },
+    "activity": {
+      "header": "Үйл явдлын түүх",
+      "events": {
+        "fulfillment": {
+          "created": "Барааг бэлтгэсэн",
+          "canceled": "Захиалгын бэлтгэлийг цуцалсан",
+          "shipped": "Барааг илгээсэн",
+          "delivered": "Барааг хүргэсэн",
+          "items_one": "{{count}} бараа",
+          "items_other": "{{count}} бараа"
+        },
+        "return": {
+          "items_one": "{{count}} бараа буцаасан",
+          "items_other": "{{count}} бараа буцаасан"
+        },
+        "claim": {
+          "created": "Гомдол #{{claimId}} бүртгэгдсэн",
+          "canceled": "Гомдол #{{claimId}} цуцлагдсан",
+          "itemsInbound": "Буцаах бараа — {{count}}",
+          "itemsOutbound": "Илгээх бараа — {{count}}"
+        },
+        "exchange": {
+          "itemsInbound": "Буцаах бараа — {{count}}",
+          "itemsOutbound": "Илгээх бараа — {{count}}"
+        }
+      }
+    },
+    "fields": {
+      "displayId": "Захиалгын дугаар"
+    }
+  },
+  "draftOrders": {
+    "domain": "Ноорог захиалга",
+    "cartIdLabel": "Сагсны ID",
+    "markAsPaid": {
+      "label": "Төлсөн гэж тэмдэглэх",
+      "warningTitle": "Төлсөн гэж тэмдэглэх",
+      "warningDescription": "Ноорог захиалгын төлбөрийг төлсөн гэж тэмдэглэх үү? Үүнийг буцаах болон дахин төлбөр авах боломжгүй."
+    },
+    "create": {
+      "existingItemsLabel": "Бүртгэлтэй бараа",
+      "customItemsLabel": "Тусгай захиалгын бараа",
+      "customItemsHint": "Ноорог захиалгад тусгай захиалгын бараа нэмнэ үү.",
+      "addExistingItemsAction": "Бүртгэлтэй бараа нэмэх",
+      "addCustomItemAction": "Тусгай захиалгын бараа нэмэх",
+      "useExistingCustomerLabel": "Одоогийн харилцагчийг ашиглах",
+      "unitPriceOverrideLabel": "Нэгж үнийг өөрчлөх",
+      "sendNotificationHint": "Ноорог захиалга үүсэх үед харилцагчид мэдэгдэл илгээ."
+    },
+    "validation": {
+      "requiredEmailOrCustomer": "Имэйл эсвэл харилцагч шаардлагатай."
+    }
+  },
+  "stockLocations": {
+    "domain": "Агуулах ба хүргэлт",
+    "create": {
+      "header": "Агуулах нэмэх"
+    },
+    "edit": {
+      "header": "Агуулахын мэдээллийг засах"
+    },
+    "fulfillmentProviders": {
+      "header": "Захиалга бэлтгэх үйлчилгээ үзүүлэгч",
+      "label": "Захиалга бэлтгэх үйлчилгээ үзүүлэгчид",
+      "connectedTo": "Нийт {{total}} үйлчилгээ үзүүлэгчээс {{count}}-ыг холбосон",
+      "noProviders": "Энэ агуулахад захиалга бэлтгэх үйлчилгээ үзүүлэгч сонгоогүй байна.",
+      "successToast": "Агуулахад холбосон үйлчилгээ үзүүлэгчдийн мэдээллийг шинэчиллээ."
+    },
+    "fulfillmentSets": {
+      "pickup": {
+        "header": "Өөрөө очиж авах"
+      },
+      "enable": {
+        "pickup": "Өөрөө очиж авах боломжийг идэвхжүүллээ."
+      }
+    },
+    "sidebar": {
+      "shippingProfiles": {
+        "label": "Хүргэлтийн нөхцөлийн бүлэг"
+      }
+    },
+    "pickupOptions": {
+      "edit": {
+        "header": "Өөрөө очиж авах нөхцөлийг засах"
+      }
+    },
+    "shippingOptions": {
+      "create": {
+        "pickup": {
+          "label": "Өөрөө очиж авах сонголт"
+        },
+        "tabs": {
+          "prices": "Үнэ"
+        }
+      },
+      "conditionalPrices": {
+        "attributes": {
+          "cartItemTotal": "Сагсан дахь барааны нийт дүн"
+        },
+        "actions": {
+          "addPrice": "Үнэ нэмэх",
+          "manageConditionalPrices": "Нөхцөлт үнэ тохируулах"
+        },
+        "rules": {
+          "lte": "Сагсан дахь барааны нийт дүнгийн дээд хязгаар"
+        }
+      },
+      "fields": {
+        "count": {
+          "shipping_other": "{{count}} хүргэлтийн сонголт",
+          "pickup_one": "Өөрөө очиж авах {{count}} сонголт",
+          "pickup_other": "Өөрөө очиж авах {{count}} сонголт",
+          "returns_other": "{{count}} буцаалтын сонголт"
+        },
+        "provider": "Захиалга бэлтгэх үйлчилгээ үзүүлэгч",
+        "profile": "Хүргэлтийн нөхцөлийн бүлэг",
+        "fulfillmentOption": "Захиалга бэлтгэх арга"
+      }
+    }
+  },
+  "shippingProfile": {
+    "domain": "Хүргэлтийн нөхцөлийн бүлэг",
+    "create": {
+      "header": "Хүргэлтийн нөхцөлийн бүлэг үүсгэх"
+    },
+    "delete": {
+      "title": "Хүргэлтийн нөхцөлийн бүлэг устгах"
+    }
+  },
+  "taxRegions": {
+    "list": {
+      "hint": "Харилцагчид өөр өөр улс орон, бүс нутгаас худалдан авалт хийх үед ямар татвар авахыг удирдах."
+    },
+    "fields": {
+      "targets": {
+        "options": {
+          "customerGroup": "Харилцагчийн бүлэг"
+        },
+        "placeholders": {
+          "customerGroup": "Харилцагчийн бүлэг хайх"
+        },
+        "tags": {
+          "customerGroup": "Харилцагчийн бүлэг"
+        }
+      }
+    }
+  },
+  "promotions": {
+    "domain": "Урамшуулал",
+    "fields": {
+      "allocationTooltip": "«Бараа бүрд» гэвэл тоо хэмжээний хязгаар бараа тус бүрд үйлчилнэ. «Нэг удаа» гэвэл сагсанд бүхэлд нь үйлчилнэ.",
+      "targetSelectionStrategy": "Хөнгөлөлтөд хамрагдах бараа",
+      "conditions": {
+        "rules": {
+          "description": "Урамшууллын кодыг хэн ашиглах вэ? Хязгаар тавиагүй бол бүх харилцагч ашиглаж болно."
+        },
+        "buy-rules": {
+          "description": "Нөхцөл биелсэн тохиолдолд сонгосон бараанд урамшуулал үйлчилнэ."
+        }
+      }
+    },
+    "edit": {
+      "rules": {
+        "title": "Хэрэглэх нөхцөлийг засах"
+      },
+      "target-rules": {
+        "title": "Барааны нөхцөлийг засах"
+      },
+      "buy-rules": {
+        "title": "Худалдан авах нөхцөлийг засах"
+      }
+    },
+    "form": {
+      "status": {
+        "draft": {
+          "description": "Харилцагчид кодыг одоогоор ашиглах боломжгүй"
+        },
+        "active": {
+          "description": "Харилцагчид кодыг ашиглах боломжтой"
+        },
+        "inactive": {
+          "description": "Харилцагчид кодыг цаашид ашиглах боломжгүй"
+        }
+      },
+      "method": {
+        "code": {
+          "description": "Харилцагчид энэ кодыг төлбөрийн үед оруулах ёстой"
+        },
+        "automatic": {
+          "description": "Харилцагчид төлбөрийн үед энэ урамшууллыг харах болно"
+        }
+      },
+      "allocation": {
+        "each": {
+          "title": "Бараа бүрд"
+        }
+      },
+      "target_selection_strategy": {
+        "most_expensive_first": {
+          "title": "Хамгийн үнэтэйгээс"
+        },
+        "cheapest_first": {
+          "title": "Хамгийн хямдаас"
+        }
+      },
+      "code": {
+        "description": "Харилцагчид төлбөрийн үед оруулах код."
+      },
+      "value": {
+        "invalid": "Урамшууллын утга буруу байна."
+      },
+      "limit": {
+        "description": "Бүх захиалгад нийлээд хэдэн удаа ашиглаж болохыг заана. Хязгаар тавихгүй бол хоосон үлдээнэ үү."
+      }
+    }
+  },
+  "campaigns": {
+    "budget": {
+      "attribute": {
+        "customer_id": "харилцагч"
+      },
+      "fields": {
+        "budgetAttributeTooltip": "Урамшуулалыг харилцагч бүр эсвэл имэйл бүрд хэдэн удаа ашиглах боломжтойг тодорхойлох.",
+        "totalUsedByAttributeCustomerId": "Харилцагч тус бүрийн төсвийн хязгаар"
+      },
+      "type": {
+        "useByAttribute": {
+          "title": "Шинж чанараар ашиглалт (харилцагчийн id, имэйл гэх мэт)",
+          "titleCustomerId": "Харилцагч тус бүрийн ашиглалт",
+          "description": "Сонгосон үзүүлэлтийн утга бүрээр урамшууллыг хэдэн удаа ашиглаж болохыг тохируулна уу."
+        }
+      }
+    }
+  },
+  "priceLists": {
+    "domain": "Үнийн жагсаалт",
+    "create": {
+      "tabs": {
+        "products": "Бүтээгдэхүүн",
+        "prices": "Үнэ"
+      },
+      "products": {
+        "list": {
+          "noRecordsMessage": "Эхлээд бүтээгдэхүүн нэмнэ үү."
+        }
+      }
+    },
+    "products": {
+      "actions": {
+        "addProducts": "Бүтээгдэхүүн нэмэх"
+      },
+      "edit": {
+        "successToast": "Үнийг шинэчиллээ."
+      }
+    },
+    "quantityPricing": {
+      "description": "Сагсанд хийсэн тоо хэмжээнээс хамаарч энэ хувилбарын үнэ хэрхэн өөрчлөгдөхийг тохируулна уу.",
+      "rules": {
+        "minQuantity": "Сагсанд хийх доод тоо хэмжээ",
+        "maxQuantity": "Сагсанд хийх дээд тоо хэмжээ",
+        "qty": "Тоо хэмжээ"
+      },
+      "attributes": {
+        "quantity": "Сагсан дахь тоо хэмжээ"
+      }
+    },
+    "fields": {
+      "priceOverrides": {
+        "label": "Тусгай үнэ",
+        "header": "Тусгай үнэ"
+      },
+      "type": {
+        "options": {
+          "sale": {
+            "label": "Хямдрал"
+          },
+          "override": {
+            "label": "Үндсэн үнийг орлуулах",
+            "description": "Тухайн харилцагчид үндсэн үнээс өөр үнэ тогтоохдоо ашиглана."
+          }
+        }
+      },
+      "customerAvailability": {
+        "header": "Харилцагчийн бүлэг сонгох",
+        "label": "Хамрагдах харилцагчид",
+        "hint": "Үнийн жагсаалтыг ямар харилцагчийн бүлгүүдэд хэрэглэхийг сонгоно уу.",
+        "placeholder": "Харилцагчийн бүлэг хайх",
+        "attribute": "Харилцагчийн бүлэг"
+      }
+    }
+  },
+  "profile": {
+    "fields": {
+      "usageInsightsLabel": "Ашиглалтын мэдээлэл"
+    },
+    "mfa": {
+      "title": "Хоёр шаттай баталгаажуулалт",
+      "recoveryCodesTitle": "Нэвтрэх эрх сэргээх кодууд",
+      "recoveryCodesDescription": "Баталгаажуулах аппад нэвтрэх боломжгүй болсон үед ашиглах сэргээх кодуудаа хуулж хадгална уу.",
+      "recoveryCodesError": "Сэргээх код үүсгэж чадсангүй."
+    },
+    "toast": {
+      "edit": "Хувийн мэдээллийг хадгаллаа."
+    }
+  },
+  "roles": {
+    "permissions": {
+      "matrix": {
+        "groups": {
+          "customers": {
+            "label": "Харилцагчид",
+            "description": "Харилцагчид, хаягууд болон харилцагчийн бүлгүүд"
+          },
+          "shipping": {
+            "label": "Захиалга бэлтгэх, хүргэх",
+            "description": "Захиалга бэлтгэх, хүргэлтийн арга, нөхцөл, үйлчлэх бүс"
+          }
+        }
+      }
+    }
+  },
+  "translations": {
+    "domain": "Орчуулга",
+    "settings": {
+      "header": "Орчуулах мэдээллийн төрлийг сонгох"
+    },
+    "actions": {
+      "manage": "Орчуулга засах",
+      "manageEntities": "Мэдээллийн төрлийг тохируулах",
+      "manageLocales": "Хэл, бүсийн тохиргоог засах"
+    },
+    "list": {
+      "metrics": "Нийт {{total}} орчуулгаас {{translated}} бэлэн"
+    },
+    "edit": {
+      "unsavedChanges": {
+        "description": "Хадгалаагүй өөрчлөлт байна. Гарахаасаа өмнө хадгална уу."
+      }
+    },
+    "bulk": {
+      "header": "Олон орчуулгыг зэрэг засах",
+      "mainColumn": "Хэл, бүсийн тохиргоо"
+    }
+  },
+  "store": {
+    "defaultCurrency": "Үндсэн валют",
+    "defaultLocale": "Үндсэн хэл, бүсийн тохиргоо",
+    "defaultRegion": "Үндсэн бүс",
+    "defaultSalesChannel": "Үндсэн борлуулалтын суваг",
+    "defaultLocation": "Үндсэн байршил",
+    "locales": "Хэл, бүсийн тохиргоо",
+    "addCurrencies": "Валют нэмэх",
+    "removeLocaleWarning_one": "{{count}} хэл, бүсийн тохиргоог хасах уу? Холбогдох орчуулга устахыг анхаарна уу.",
+    "removeLocaleWarning_other": "{{count}} хэл, бүсийн тохиргоог хасах уу? Холбогдох орчуулга устахыг анхаарна уу.",
+    "toast": {
+      "localesUpdated": "Хэл, бүсийн тохиргоог шинэчиллээ.",
+      "localesRemoved": "Хэл, бүсийн тохиргоог хаслаа."
+    }
+  },
+  "regions": {
+    "shippingOption": {
+      "fulfillmentMethod": "Захиалга бэлтгэх арга",
+      "type": {
+        "outboundHint": "Бүтээгдэхүүнийг харилцагчид илгээх хүргэлтийн сонголт үүсгэж байгаа бол үүнийг ашигла.",
+        "returnHint": "Харилцагч бүтээгдэхүүнийг танд буцааж өгөх хүргэлтийн сонголт үүсгэж байгаа бол үүнийг ашигла."
+      }
+    }
+  },
+  "reservations": {
+    "domain": "Барааны нөөцлөлт",
+    "subtitle": "Бараа тус бүрээр нөөцөлсөн тоо хэмжээг хянана.",
+    "deleteWarning": "Нөөцлөлтийг цуцлах уу? Энэ үйлдлийг буцаах боломжгүй."
+  },
+  "salesChannels": {
+    "productAlreadyAdded": "Бүтээгдэхүүнийг энэ борлуулалтын сувагт нэмсэн байна."
+  },
+  "returnReasons": {
+    "fields": {
+      "description": {
+        "placeholder": "Харилцагч буруу хэмжээтэй бүтээгдэхүүн хүлээн авсан"
+      }
+    }
+  },
+  "refundReasons": {
+    "fields": {
+      "description": {
+        "placeholder": "Харилцагч муу худалдааны туршлагатай байсан"
+      }
+    }
+  },
+  "login": {
+    "forgotPassword": "Нууц үгээ мартсан уу? <0>Сэргээх</0>",
+    "hint": "Удирдлагын самбарт нэвтрэх",
+    "mfa": {
+      "title": "Хоёр шаттай баталгаажуулалт",
+      "recoveryCodePlaceholder": "Нэвтрэх эрх сэргээх код",
+      "useRecoveryCode": "Нэвтрэх эрх сэргээх код ашиглах"
+    }
+  },
+  "productTypes": {
+    "domain": "Бүтээгдэхүүний төрөл",
+    "subtitle": "Бүтээгдэхүүнийг төрлөөр нь бүлэглэнэ.",
+    "fields": {
+      "value": "Төрлийн нэр"
+    }
+  },
+  "productTags": {
+    "domain": "Бүтээгдэхүүний шошго",
+    "fields": {
+      "value": "Шошгоны нэр"
+    }
+  },
+  "errors": {
+    "invalidCredentials": "Имэйл хаяг эсвэл нууц үг буруу байна."
+  },
+  "labels": {
+    "prices": "Үнэ"
+  },
+  "fields": {
+    "refundAmount": "Буцаан олгох дүн",
+    "manageInventory": "Үлдэгдэл хөтлөх",
+    "inventoryKit": "Багц бараа",
+    "inventoryItems": "Агуулахын бараа",
+    "inventoryItem": "Агуулахын бараа",
+    "requiredQuantity": "Шаардлагатай тоо хэмжээ",
+    "categories": "Ангилал",
+    "configurations": "Тохиргоо",
+    "conditions": "Нөхцөл",
+    "discountable": "Хямдралд хамруулах",
+    "promotionCode": "Урамшууллын код",
+    "handle": "URL нэр",
+    "subtitle": "Товч тайлбар",
+    "by": "Гүйцэтгэсэн",
+    "qty": "Тоо ширхэг",
+    "tags": "Шошго",
+    "customer_groups": "Харилцагчийн бүлэг",
+    "product_tags": "Бүтээгдэхүүний шошго",
+    "product_types": "Бүтээгдэхүүний төрөл",
+    "product_collections": "Бүтээгдэхүүний цуглуулга",
+    "totalRedemptions": "Нийт ашигласан тоо",
+    "fulfillmentProviders": "Захиалга бэлтгэх үйлчилгээ үзүүлэгч",
+    "fulfillmentProvider": "Захиалга бэлтгэх үйлчилгээ үзүүлэгч",
+    "availability": "Бэлэн эсэх",
+    "optional": "Заавал бөглөхгүй",
+    "address2": "Байр, тоот",
+    "metadata": "Нэмэлт мэдээлэл",
+    "products": "Бүтээгдэхүүн",
+    "orders": "Захиалга",
+    "paidTotal": "Нийт төлсөн дүн",
+    "totalExclTax": "Татваргүй дүн",
+    "subtotal": "Завсрын дүн",
+    "outboundShipping": "Хүргэх зардал",
+    "returnShipping": "Буцаан хүргэх зардал",
+    "customer": "Харилцагч",
+    "fulfillment": "Захиалгын бэлтгэл",
+    "items": "Бараа",
+    "true": "Тийм",
+    "false": "Үгүй",
+    "midCode": "Үйлдвэрлэгчийн код (MID)",
+    "hsCode": "Гаалийн код (HS)",
+    "inventoryQuantity": "Үлдэгдэл",
+    "countryOfOrigin": "Үйлдвэрлэсэн улс",
+    "thumbnail": "Нүүр зураг",
+    "sku": "Барааны код (SKU)",
+    "managedInventory": "Үлдэгдэл хөтлөх",
+    "allowBackorder": "Үлдэгдэл хүрэлцэхгүй үед захиалга авах",
+    "inStock": "Үлдэгдэлтэй",
+    "quantity": "Тоо хэмжээ",
+    "parent": "Дээд түвшин",
+    "minSubtotal": "Завсрын дүнгийн доод хязгаар",
+    "maxSubtotal": "Завсрын дүнгийн дээд хязгаар",
+    "shippingProfile": "Хүргэлтийн нөхцөлийн бүлэг"
+  },
+  "permissions": {
+    "resources": {
+      "customer": "Харилцагч",
+      "customer_group": "Харилцагчийн бүлэг",
+      "customer_address": "Харилцагчийн хаягууд",
+      "reservation_item": "Барааны нөөцлөлт",
+      "fulfillment": "Захиалгын бэлтгэл",
+      "fulfillment_provider": "Захиалга бэлтгэх үйлчилгээ үзүүлэгч",
+      "fulfillment_set": "Захиалга бэлтгэх үйлчилгээний багц"
+    }
+  }
+}
