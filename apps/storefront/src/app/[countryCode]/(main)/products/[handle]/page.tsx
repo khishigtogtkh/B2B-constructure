@@ -49,7 +49,7 @@ export async function generateStaticParams() {
   } catch (error) {
     console.error(
       `Failed to generate static paths for product pages: ${
-        error instanceof Error ? error.message : "Unknown error"
+        error instanceof Error ? error.message : "Тодорхойгүй алдаа"
       }.`
     )
     return []
@@ -83,7 +83,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       canonical: productUrl,
       languages: Object.fromEntries(
         listCountryCodes(regions).map((code) => [
-          `en-${code.toUpperCase()}`,
+          `mn-${code.toUpperCase()}`,
           `${origin}/${code}${path}`,
         ])
       ),

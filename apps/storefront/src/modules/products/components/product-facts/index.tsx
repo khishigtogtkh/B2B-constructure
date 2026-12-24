@@ -22,20 +22,19 @@ const ProductFacts = ({ product }: { product: HttpTypes.StoreProduct }) => {
     <div className="flex flex-col gap-y-2 w-full">
       {hasManageInventory && (inventoryQuantity > 10 ? (
         <span className="flex items-center gap-x-2 text-neutral-600 text-sm">
-          <CheckCircleSolid className="text-green-500" /> Can be shipped
-          immediately ({inventoryQuantity} in stock)
+          <CheckCircleSolid className="text-green-500" /> Шууд илгээх боломжтой ({inventoryQuantity} үлдсэн)
         </span>
       ) : (
         <span className="flex items-center gap-x-2 text-neutral-600 text-sm ">
           <ExclamationCircleSolid className="text-orange-500" />
-          Limited quantity available ({inventoryQuantity} in stock)
+          Цөөн үлдсэн ({inventoryQuantity} үлдсэн)
         </span>
       ))}
       <span className="flex items-center gap-x-2 text-neutral-600 text-sm">
         {product.mid_code && (
           <>
             <InformationCircleSolid />
-            MID: {product.mid_code}
+            Үйлдвэрлэгчийн код (MID) {product.mid_code}
           </>
         )}
       </span>

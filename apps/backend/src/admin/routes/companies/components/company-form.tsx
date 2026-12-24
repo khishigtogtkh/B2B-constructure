@@ -15,7 +15,7 @@ export function CompanyForm({
   error: Error | null;
 }) {
   const [formData, setFormData] = useState<AdminUpdateCompany>(
-    company || ({} as AdminUpdateCompany)
+    company || ({ currency_code: "mnt", country: "mn" } as AdminUpdateCompany)
   );
 
   const { regions, isPending: regionsLoading } = useRegions();
@@ -47,6 +47,15 @@ export function CompanyForm({
             value={formData.name}
             onChange={handleChange}
             placeholder="Жишээ ХХК"
+          />
+          <Label size="xsmall">Регистрийн дугаар</Label>
+          <Input
+            type="text"
+            name="registration_number"
+            inputMode="numeric"
+            value={formData.registration_number || ""}
+            onChange={handleChange}
+            placeholder="1234567"
           />
           <Label size="xsmall">Байгууллагын утас</Label>
           <Input

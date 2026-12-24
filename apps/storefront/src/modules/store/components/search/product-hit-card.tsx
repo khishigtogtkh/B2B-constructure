@@ -69,7 +69,6 @@ const ProductHitCard = ({
                 </Text>
               )}
             </div>
-            <Text className="text-neutral-600 text-[0.6rem]">Excl. VAT</Text>
           </div>
         )}
       </div>

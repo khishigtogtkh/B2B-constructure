@@ -76,7 +76,7 @@ const CategoryBreadcrumb = ({
     )
 
     breadcrumbs.unshift(
-      <CategoryBreadcrumbItem title="Products" key={`base`} />
+      <CategoryBreadcrumbItem title="Бүтээгдэхүүн" key={`base`} />
     )
 
     return breadcrumbs

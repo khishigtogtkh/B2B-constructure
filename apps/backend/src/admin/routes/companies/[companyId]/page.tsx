@@ -11,7 +11,6 @@ import {
 import { QueryEmployee } from "../../../../types";
 import { useParams } from "react-router-dom";
 import { useAdminCustomerGroups, useCompany } from "../../../hooks/api";
-import { formatAmount } from "../../../utils";
 import { CompanyActionsMenu } from "../components";
 import {
   EmployeeCreateDrawer,
@@ -22,7 +21,7 @@ const CompanyDetails = () => {
   const { companyId } = useParams();
   const { data, isPending } = useCompany(companyId!, {
     fields:
-      "*employees,*employees.customer,*employees.company,*customer_group,*approval_settings",
+      "*employees,*employees.customer,*employees.company,*customer_group",
   });
 
   const { data: customerGroups } = useAdminCustomerGroups();
@@ -55,6 +54,12 @@ const CompanyDetails = () => {
             </div>
             <Table>
               <Table.Body>
+                <Table.Row>
+                  <Table.Cell className="font-medium font-sans txt-compact-small max-w-fit">
+                    Регистрийн дугаар
+                  </Table.Cell>
+                  <Table.Cell>{company?.registration_number || "-"}</Table.Cell>
+                </Table.Row>
                 <Table.Row>
                   <Table.Cell className="font-medium font-sans txt-compact-small max-w-fit">
                     Утас
@@ -107,33 +112,6 @@ const CompanyDetails = () => {
                     )}
                   </Table.Cell>
                 </Table.Row>
-                <Table.Row>
-                  <Table.Cell className="font-medium font-sans txt-compact-small">
-                    Худалдан авалт батлуулах тохиргоо
-                  </Table.Cell>
-                  <Table.Cell>
-                    <div className="flex gap-2">
-                      {company?.approval_settings?.requires_admin_approval && (
-                        <Badge size="small" color="purple">
-                          Байгууллагын админаар батлуулах
-                        </Badge>
-                      )}
-                      {company?.approval_settings
-                        ?.requires_sales_manager_approval && (
-                        <Badge size="small" color="purple">
-                          Борлуулалтын менежерээр батлуулах
-                        </Badge>
-                      )}
-                      {!company?.approval_settings?.requires_admin_approval &&
-                        !company?.approval_settings
-                          ?.requires_sales_manager_approval && (
-                          <Badge size="small" color="grey">
-                            Батлуулах шаардлагагүй
-                          </Badge>
-                        )}
-                    </div>
-                  </Table.Cell>
-                </Table.Row>
               </Table.Body>
             </Table>
           </>
@@ -157,7 +135,6 @@ const CompanyDetails = () => {
                     <Table.HeaderCell></Table.HeaderCell>
                     <Table.HeaderCell>Нэр</Table.HeaderCell>
                     <Table.HeaderCell>Цахим шуудан</Table.HeaderCell>
-                    <Table.HeaderCell>Худалдан авалтын дээд хязгаар</Table.HeaderCell>
                     <Table.HeaderCell>Үйлдэл</Table.HeaderCell>
                   </Table.Row>
                 </Table.Header>
@@ -192,12 +169,6 @@ const CompanyDetails = () => {
                         )}
                       </Table.Cell>
                       <Table.Cell>{employee.customer?.email}</Table.Cell>
-                      <Table.Cell>
-                        {formatAmount(
-                          employee.spending_limit,
-                          company?.currency_code || "USD"
-                        )}
-                      </Table.Cell>
                       <Table.Cell onClick={(e) => e.stopPropagation()}>
                         <EmployeesActionsMenu
                           company={company}

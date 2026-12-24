@@ -1,3 +1,4 @@
+import { storeErrorMessage } from "@/lib/util/store-error-message"
 import useToggleState from "@/lib/hooks/use-toggle-state"
 import Button from "@/modules/common/components/button"
 import { Disclosure } from "@headlessui/react"
@@ -22,7 +23,7 @@ const AccountInfo = ({
   isSuccess,
   isError,
   clearState,
-  errorMessage = "An error occurred, please try again",
+  errorMessage = "Алдаа гарлаа. Дахин оролдоно уу.",
   children,
   "data-testid": dataTestid,
 }: AccountInfoProps) => {
@@ -65,7 +66,7 @@ const AccountInfo = ({
             data-testid="edit-button"
             data-active={state}
           >
-            {state ? "Cancel" : "Edit"}
+            {state ? "Болих" : "Засах"}
           </Button>
         </div>
       </div>
@@ -84,7 +85,7 @@ const AccountInfo = ({
           data-testid="success-message"
         >
           <Badge className="p-2 my-4" color="green">
-            <span>{label} updated succesfully</span>
+            <span>{label} шинэчлэгдлээ</span>
           </Badge>
         </Disclosure.Panel>
       </Disclosure>
@@ -103,7 +104,7 @@ const AccountInfo = ({
           data-testid="error-message"
         >
           <Badge className="p-2 my-4" color="red">
-            <span>{errorMessage}</span>
+            <span>{storeErrorMessage(errorMessage)}</span>
           </Badge>
         </Disclosure.Panel>
       </Disclosure>
@@ -128,7 +129,7 @@ const AccountInfo = ({
                 type="submit"
                 data-testid="save-button"
               >
-                Save changes
+                Өөрчлөлтийг хадгалах
               </Button>
             </div>
           </div>

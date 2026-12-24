@@ -3,11 +3,11 @@
 import { StatusBadge } from "@medusajs/ui"
 
 const StatusTitles: Record<string, string> = {
-  accepted: "Accepted",
-  customer_rejected: "Customer Rejected",
-  merchant_rejected: "Merchant Rejected",
-  pending_merchant: "Pending Merchant",
-  pending_customer: "Pending Customer",
+  accepted: "Зөвшөөрсөн",
+  customer_rejected: "Харилцагч татгалзсан",
+  merchant_rejected: "Борлуулагч татгалзсан",
+  pending_merchant: "Борлуулагчийн хариуг хүлээж байна",
+  pending_customer: "Харилцагчийн хариуг хүлээж байна",
 }
 
 const StatusColors: Record<string, "green" | "orange" | "red" | "blue"> = {

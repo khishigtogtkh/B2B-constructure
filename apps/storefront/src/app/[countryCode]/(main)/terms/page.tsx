@@ -7,22 +7,19 @@ export const dynamic = "force-static"
 export const revalidate = 60
 
 export const metadata: Metadata = {
-  title: "Terms of service",
-  description: `Terms that apply to purchases from ${STORE_NAME}.`,
+  title: "Үйлчилгээний нөхцөл",
+  description: `${STORE_NAME} дэлгүүрээс худалдан авалт хийх нөхцөл.`,
 }
 
 export default function TermsPage() {
   return (
-    <PolicyPage title="Terms of service">
+    <PolicyPage title="Үйлчилгээний нөхцөл">
       <PlaceholderNotice />
       <p>
-        By placing an order with {STORE_NAME} you agree to these terms. Prices,
-        product availability and shipping options are shown on the product pages
-        and at checkout, and may change without notice.
+        Та {STORE_NAME} дэлгүүрт захиалга өгснөөр эдгээр нөхцөлийг зөвшөөрнө. Барааны үнэ, үлдэгдэл, хүргэлтийн сонголтыг бүтээгдэхүүний хуудас болон захиалга баталгаажуулах үед харуулна. Эдгээр нь урьдчилан мэдэгдэлгүйгээр өөрчлөгдөж болно.
       </p>
       <p>
-        Orders are confirmed by email once payment is received. Returns and
-        refunds are handled according to our return policy.
+        Төлбөр хүлээн авсны дараа захиалгыг имэйлээр баталгаажуулна. Бараа болон төлбөрийн буцаалтыг бараа буцаах нөхцөлийн дагуу шийдвэрлэнэ.
       </p>
     </PolicyPage>
   )

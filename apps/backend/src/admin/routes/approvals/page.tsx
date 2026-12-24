@@ -1,5 +1,3 @@
-import { defineRouteConfig } from "@medusajs/admin-sdk";
-import { CheckCircle } from "@medusajs/icons";
 import { Container, Heading, Toaster } from "@medusajs/ui";
 import { ApprovalsTable } from "./components/approvals-table";
 
@@ -17,9 +15,6 @@ const Approvals = () => {
   );
 };
 
-export const config = defineRouteConfig({
-  label: "Худалдан авах хүсэлт",
-  icon: CheckCircle,
-});
+// No route config: the store doesn't offer this yet, so it's kept out of the menu.
 
 export default Approvals;

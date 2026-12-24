@@ -29,14 +29,14 @@ export default async function Footer() {
               href="/"
               className="txt-compact-xlarge-plus text-ui-fg-subtle hover:text-ui-fg-base uppercase"
             >
-              Medusa Store
+              Medusa дэлгүүр
             </LocalizedClientLink>
           </div>
           <div className="text-small-regular gap-10 md:gap-x-16 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
             {product_categories && product_categories?.length > 0 && (
               <div className="flex flex-col gap-y-2">
                 <span className="txt-small-plus txt-ui-fg-base">
-                  Categories
+                  Ангилал
                 </span>
                 <ul
                   className="grid grid-cols-1 gap-2"
@@ -94,7 +94,7 @@ export default async function Footer() {
             {collections && collections.length > 0 && (
               <div className="flex flex-col gap-y-2">
                 <span className="txt-small-plus txt-ui-fg-base">
-                  Collections
+                  Цуглуулга
                 </span>
                 <ul
                   className={clx(
@@ -119,7 +119,7 @@ export default async function Footer() {
             )}
             <div className="flex flex-col gap-y-2">
               <span className="txt-small-plus txt-ui-fg-base">
-                Customer service
+                Харилцагчийн үйлчилгээ
               </span>
               <ul className="grid grid-cols-1 gap-y-2 text-ui-fg-subtle txt-small">
                 <li>
@@ -127,7 +127,7 @@ export default async function Footer() {
                     className="hover:text-ui-fg-base"
                     href="/shipping"
                   >
-                    Shipping information
+                    Хүргэлтийн мэдээлэл
                   </LocalizedClientLink>
                 </li>
                 <li>
@@ -135,7 +135,7 @@ export default async function Footer() {
                     className="hover:text-ui-fg-base"
                     href="/returns"
                   >
-                    Return policy
+                    Бараа буцаах нөхцөл
                   </LocalizedClientLink>
                 </li>
                 <li>
@@ -143,7 +143,7 @@ export default async function Footer() {
                     className="hover:text-ui-fg-base"
                     href="/terms"
                   >
-                    Terms of service
+                    Үйлчилгээний нөхцөл
                   </LocalizedClientLink>
                 </li>
                 <li>
@@ -151,7 +151,7 @@ export default async function Footer() {
                     className="hover:text-ui-fg-base"
                     href="/privacy"
                   >
-                    Privacy policy
+                    Нууцлалын бодлого
                   </LocalizedClientLink>
                 </li>
                 <li>
@@ -159,7 +159,7 @@ export default async function Footer() {
                     className="hover:text-ui-fg-base"
                     href="/contact"
                   >
-                    Contact
+                    Холбоо барих
                   </LocalizedClientLink>
                 </li>
                 <li>
@@ -167,7 +167,7 @@ export default async function Footer() {
                     className="hover:text-ui-fg-base"
                     href="/search"
                   >
-                    Search
+                    Хайх
                   </LocalizedClientLink>
                 </li>
               </ul>
@@ -192,7 +192,7 @@ export default async function Footer() {
                     rel="noreferrer"
                     className="hover:text-ui-fg-base"
                   >
-                    Documentation
+                    Гарын авлага
                   </a>
                 </li>
                 <li>
@@ -202,7 +202,7 @@ export default async function Footer() {
                     rel="noreferrer"
                     className="hover:text-ui-fg-base"
                   >
-                    Source code
+                    Эх код
                   </a>
                 </li>
               </ul>
@@ -211,7 +211,7 @@ export default async function Footer() {
         </div>
         <div className="flex w-full mb-16 justify-between text-ui-fg-muted">
           <Text className="txt-compact-small">
-            © {new Date().getFullYear()} Medusa Store. All rights reserved.
+            © {new Date().getFullYear()} Medusa дэлгүүр. Бүх эрх хуулиар хамгаалагдсан.
           </Text>
           <MedusaCTA />
         </div>

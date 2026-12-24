@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout(props: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-mode="light" className={GeistSans.variable}>
+    <html lang="mn" data-mode="light" className={GeistSans.variable}>
       <head>
         <link rel="ucp" href="/.well-known/ucp" />
       </head>

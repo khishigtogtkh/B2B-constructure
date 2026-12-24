@@ -29,17 +29,17 @@ export function cartToCsv(cart: B2BCart) {
 
   // Create CSV header
   const header = [
-    "Item ID",
-    "Variant ID",
-    "Product Title",
-    "Product Description",
-    "Variant SKU",
-    "Variant Title",
-    "Quantity",
-    "Unit Price",
-    "Tax Rate",
-    "Total Price",
-    "Total Tax",
+    "Барааны ID",
+    "Хувилбарын ID",
+    "Бүтээгдэхүүний нэр",
+    "Бүтээгдэхүүний тайлбар",
+    "Барааны код (SKU)",
+    "Хувилбарын нэр",
+    "Тоо хэмжээ",
+    "Нэгж үнэ",
+    "Татварын хувь",
+    "Нийт үнэ",
+    "Нийт татвар",
   ].join(",")
 
   // Create CSV rows

@@ -8,6 +8,7 @@ export const Company = model.define("company", {
     })
     .primaryKey(),
   name: model.text(),
+  registration_number: model.text().unique().nullable(),
   email: model.text(),
   phone: model.text().nullable(),
   address: model.text().nullable(),

@@ -1,9 +1,12 @@
+import { formatStoreDate } from "@/lib/util/store-date"
 import { convertToLocale } from "@/lib/util/money"
+import { getOrderStatus } from "@/lib/util/order-status"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import CalendarIcon from "@/modules/common/icons/calendar"
 import DocumentIcon from "@/modules/common/icons/document"
+import InvoiceButton from "@/modules/order/components/invoice-button"
 import { HttpTypes } from "@medusajs/types"
-import { Button, clx, Container } from "@medusajs/ui"
+import { Badge, Button, clx, Container } from "@medusajs/ui"
 import Image from "next/image"
 import { useMemo } from "react"
 
@@ -13,6 +16,7 @@ type OrderCardProps = {
 
 const OrderCard = ({ order }: OrderCardProps) => {
   const createdAt = new Date(order.created_at)
+  const status = getOrderStatus(order)
   const numberOfLines = useMemo(() => {
     return (
       order.items?.reduce((acc, item) => {
@@ -43,21 +47,26 @@ const OrderCard = ({ order }: OrderCardProps) => {
                     }
                   )}
                 >
-                  <Image
-                    src={i.thumbnail!}
-                    alt={i.title}
-                    className={clx("h-full w-full object-cover object-center", {
-                      "-rotate-3": index === 0 && numItems > 1,
-                      "rotate-0": index === 0 && numItems === 1,
-                      "rotate-3":
-                        (index === 1 && numItems === 2) ||
-                        (index === 2 && numItems > 2),
-                    })}
-                    draggable={false}
-                    quality={50}
-                    width={20}
-                    height={20}
-                  />
+                  {i.thumbnail && (
+                    <Image
+                      src={i.thumbnail}
+                      alt={i.title}
+                      className={clx(
+                        "h-full w-full object-cover object-center",
+                        {
+                          "-rotate-3": index === 0 && numItems > 1,
+                          "rotate-0": index === 0 && numItems === 1,
+                          "rotate-3":
+                            (index === 1 && numItems === 2) ||
+                            (index === 2 && numItems > 2),
+                        }
+                      )}
+                      draggable={false}
+                      quality={50}
+                      width={20}
+                      height={20}
+                    />
+                  )}
                 </div>
               )
             })}
@@ -68,11 +77,7 @@ const OrderCard = ({ order }: OrderCardProps) => {
             data-testid="order-created-at"
           >
             <CalendarIcon className="inline-block mr-1" />
-            {createdAt.toLocaleDateString("en-GB", {
-              year: "numeric",
-              month: "numeric",
-              day: "numeric",
-            })}
+            {formatStoreDate(createdAt)}
           </div>
 
           <div className="flex items-center text-small-regular">
@@ -90,26 +95,23 @@ const OrderCard = ({ order }: OrderCardProps) => {
               })}
             </span>
             {"·"}
-            <span className="px-2">{`${numberOfLines} ${
-              numberOfLines > 1 ? "items" : "item"
-            }`}</span>
+            <span className="px-2">{`${numberOfLines} бараа`}</span>
           </div>
 
           <div className="flex items-center gap-x-2 pl-4">
-            {/* <Button
-              data-testid="card-details-link"
-              variant="secondary"
-              className="rounded-full text-xs"
-            >
-              Export to PDF
-            </Button> */}
+            <Badge size="2xsmall" color={status.color}>
+              {status.label}
+            </Badge>
+            {!!order.metadata?.invoice && (
+              <InvoiceButton order={order} className="text-xs" />
+            )}
             <LocalizedClientLink href={`/account/orders/details/${order.id}`}>
               <Button
                 data-testid="card-details-link"
                 variant="secondary"
                 className="rounded-full text-xs"
               >
-                Details
+                Дэлгэрэнгүй
               </Button>
             </LocalizedClientLink>
           </div>

@@ -42,8 +42,8 @@ const ApprovalCardActions = ({
     if (!pendingAdminApproval) return
 
     const confirmed = await dialog({
-      title: "Are you sure you want to approve this cart?",
-      description: "This action cannot be undone.",
+      title: "Сагсанд байгаа барааг худалдан авахыг зөвшөөрөх үү?",
+      description: "Энэ үйлдлийг буцаах боломжгүй.",
     })
 
     if (!confirmed) return
@@ -57,8 +57,8 @@ const ApprovalCardActions = ({
     if (!pendingAdminApproval) return
 
     const confirmed = await dialog({
-      title: "Are you sure you want to reject this cart?",
-      description: "This action cannot be undone.",
+      title: "Худалдан авах хүсэлтээс татгалзах уу?",
+      description: "Энэ үйлдлийг буцаах боломжгүй.",
     })
 
     if (!confirmed) return
@@ -89,7 +89,7 @@ const ApprovalCardActions = ({
             isLoading={rejecting}
           >
             <XMarkMini className="inline-block" />
-            Reject
+            Татгалзах
           </Button>
           <Button
             size="small"
@@ -100,7 +100,7 @@ const ApprovalCardActions = ({
             isLoading={approving}
           >
             <CheckMini className="inline-block" />
-            Approve
+            Зөвшөөрөх
           </Button>
         </>
       ) : cartWithApprovals.approval_status?.status ===
@@ -109,7 +109,7 @@ const ApprovalCardActions = ({
           {"·"}
           <Button variant="primary" disabled>
             <LockClosedSolidMini className="inline-block" />
-            Awaiting External Approval
+            Борлуулалтын менежерийн зөвшөөрлийг хүлээж байна
           </Button>
         </>
       ) : cartWithApprovals.approval_status?.status ===
@@ -127,7 +127,7 @@ const ApprovalCardActions = ({
               <LocalizedClientLink
                 href={`/checkout?cart_id=${cartWithApprovals.id}&step=payment`}
               >
-                Place Order
+                Захиалах
                 <ArrowRightMini className="inline-block" />
               </LocalizedClientLink>
             </Button>

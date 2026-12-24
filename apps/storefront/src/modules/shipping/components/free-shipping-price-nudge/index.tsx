@@ -55,10 +55,10 @@ function FreeShippingInline({
             {price.target_reached ? (
               <div className="flex items-center gap-1.5">
                 <CheckCircleSolid className="text-green-500 inline-block" />{" "}
-                Free Shipping unlocked!
+                Хүргэлт үнэгүй боллоо!
               </div>
             ) : (
-              `Unlock Free Shipping`
+              `Үнэгүй хүргэлт`
             )}
           </div>
 
@@ -67,11 +67,11 @@ function FreeShippingInline({
               "opacity-0 invisible": price.target_reached,
             })}
           >
-            Only{" "}
+            Үнэгүй хүргүүлэхэд{" "}
             <span className="text-neutral-950">
               {formatAmount(price.target_remaining, cart.currency_code)}
             </span>{" "}
-            away
+            дутуу байна
           </div>
         </div>
         <div className="flex justify-between gap-1">
@@ -136,10 +136,10 @@ function FreeShippingPopup({
                 {price.target_reached ? (
                   <div className="flex items-center gap-1.5">
                     <CheckCircleSolid className="text-green-500 inline-block" />{" "}
-                    Free Shipping unlocked!
+                    Хүргэлт үнэгүй боллоо!
                   </div>
                 ) : (
-                  `Unlock Free Shipping`
+                  `Үнэгүй хүргэлт`
                 )}
               </div>
 
@@ -148,11 +148,11 @@ function FreeShippingPopup({
                   "opacity-0 invisible": price.target_reached,
                 })}
               >
-                Only{" "}
+                Үнэгүй хүргүүлэхэд{" "}
                 <span className="text-white">
                   {formatAmount(price.target_remaining, cart.currency_code)}
                 </span>{" "}
-                away
+                дутуу байна
               </div>
             </div>
             <div className="flex justify-between gap-1">
@@ -175,14 +175,14 @@ function FreeShippingPopup({
             className="rounded-2xl bg-transparent shadow-none outline-none border-[1px] border-white text-[15px] py-2.5 px-4"
             href="/cart"
           >
-            View cart
+            Сагс харах
           </LocalizedClientLink>
 
           <LocalizedClientLink
             className="flex-grow rounded-2xl bg-white text-neutral-950 shadow-none outline-none border-[1px] border-white text-[15px] py-2.5 px-4 text-center"
             href="/store"
           >
-            View Products
+            Бүтээгдэхүүн үзэх
           </LocalizedClientLink>
         </div>
       </div>

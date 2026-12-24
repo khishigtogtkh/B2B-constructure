@@ -2,7 +2,6 @@
 
 import { useCart } from "@/lib/context/cart-context"
 import { checkSpendingLimit } from "@/lib/util/check-spending-limit"
-import { getCheckoutStep } from "@/lib/util/get-checkout-step"
 import { convertToLocale } from "@/lib/util/money"
 import AppliedPromotions from "@/modules/cart/components/applied-promotions"
 import ApprovalStatusBanner from "@/modules/cart/components/approval-status-banner"
@@ -104,12 +103,7 @@ const CartDrawer = ({
     close()
   }, [pathname])
 
-  const checkoutStep = cart ? getCheckoutStep(cart) : undefined
-  const checkoutPath = customer
-    ? checkoutStep
-      ? `/checkout?step=${checkoutStep}`
-      : "/checkout"
-    : "/account"
+  const checkoutPath = customer ? "/checkout" : "/account?return_to=cart"
 
   return (
     <>
@@ -132,7 +126,7 @@ const CartDrawer = ({
                     amount: subtotal,
                     currency_code: cart.currency_code,
                   })
-                : "Cart"}
+                : "Сагс"}
             </span>
             <div className="bg-blue-500 text-white text-xs px-1.5 py-px rounded-full">
               {totalItems}
@@ -146,8 +140,8 @@ const CartDrawer = ({
           <Drawer.Header className="flex self-center">
             <Drawer.Title>
               {totalItems > 0
-                ? `You have ${totalItems} items in your cart`
-                : "Your cart is empty"}
+                ? `Таны сагсанд ${totalItems} бараа байна`
+                : "Таны сагс хоосон байна"}
             </Drawer.Title>
           </Drawer.Header>
           {cart?.approvals && cart.approvals.length > 0 && (
@@ -177,7 +171,7 @@ const CartDrawer = ({
                     />
                   )}
                   <div className="flex justify-between">
-                    <Text>Subtotal</Text>
+                    <Text>Завсрын дүн</Text>
                     <Text>
                       {convertToLocale({
                         amount: subtotal,
@@ -192,7 +186,7 @@ const CartDrawer = ({
                         className="w-full"
                         size="large"
                       >
-                        View Cart
+                        Сагс харах
                       </Button>
                     </LocalizedClientLink>
                     <LocalizedClientLink href={checkoutPath}>
@@ -204,17 +198,16 @@ const CartDrawer = ({
                         <LockClosedSolidMini />
                         {customer
                           ? spendLimitExceeded
-                            ? "Spending Limit Exceeded"
-                            : "Secure Checkout"
-                          : "Log in to checkout"}
+                            ? "Дээд хязгаар хэтэрсэн"
+                            : "Захиалга баталгаажуулах"
+                          : "Нэвтэрч захиалах"}
                       </Button>
                     </LocalizedClientLink>
                     {spendLimitExceeded && (
                       <div className="flex items-center gap-x-2 bg-neutral-100 p-3 rounded-md shadow-borders-base">
                         <ExclamationCircle className="text-orange-500 w-fit overflow-visible" />
                         <p className="text-neutral-950 text-xs">
-                          This order exceeds your spending limit. Please contact
-                          your manager for approval.
+                          Энэ захиалгын дүн таны худалдан авалтын дээд хязгаараас хэтэрсэн байна. Удирдлагаасаа зөвшөөрөл авна уу.
                         </p>
                       </div>
                     )}

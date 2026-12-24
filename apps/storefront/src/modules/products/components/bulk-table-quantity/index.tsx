@@ -71,7 +71,7 @@ const BulkTableQuantity = ({
     <div className="flex flex-row justify-between gap-2 w-full">
       <IconButton
         type="button"
-        aria-label={`Decrease ${label.toLowerCase()}`}
+        aria-label={`${label} — тоог хасах`}
         onClick={() => handleSubtract()}
         className="rounded-full hover:bg-neutral-200"
         variant="transparent"
@@ -90,7 +90,7 @@ const BulkTableQuantity = ({
       />
       <IconButton
         type="button"
-        aria-label={`Increase ${label.toLowerCase()}`}
+        aria-label={`${label} — тоог нэмэх`}
         onClick={() => handleAdd()}
         className="rounded-full hover:bg-neutral-200"
         variant="transparent"

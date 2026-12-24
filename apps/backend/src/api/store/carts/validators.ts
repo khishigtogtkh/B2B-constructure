@@ -17,3 +17,10 @@ export const StoreAddLineItemsBulk = z
     ),
   })
   .strict();
+
+export type StorePlaceOrderType = z.infer<typeof StorePlaceOrder>;
+export const StorePlaceOrder = z
+  .object({
+    notes: z.string().trim().max(1000).optional(),
+  })
+  .strict();

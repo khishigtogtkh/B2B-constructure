@@ -10,6 +10,7 @@ import {
   createProductCategoriesWorkflow,
   createProductsWorkflow,
   createRegionsWorkflow,
+  createShippingOptionsWorkflow,
   createStockLocationsWorkflow,
   createTaxRegionsWorkflow,
   linkSalesChannelsToStockLocationWorkflow,
@@ -21,6 +22,7 @@ import { DEFAULT_REGION_STORE_POLICIES } from "../utils/region-store-policies";
 const CURRENCY = "mnt";
 const COUNTRY = "mn";
 const WAREHOUSE = "Улаанбаатар агуулах";
+const PICKUP = "Агуулахаас авах";
 
 /** SKUs of the electronics that `initial-data-seed.ts` creates. */
 const DEMO_SKUS = [
@@ -62,8 +64,8 @@ const PRODUCTS = [
 ];
 
 /**
- * Sets the store up for Mongolia: currency, region, tax, warehouse, categories
- * and trial products. Existing records are left alone, so it can be run again.
+ * Sets the store up for Mongolia: currency, region, tax, warehouse, pickup,
+ * categories and trial products. Existing records are left alone, so it can be run again.
  *
  * Usage: pnpm medusa exec ./src/scripts/setup-mongolia.ts
  */
@@ -184,6 +186,69 @@ export default async function setupMongolia({ container }: ExecArgs) {
     logger.info(`Created the warehouse "${WAREHOUSE}".`);
   }
 
+  // Pickup from the warehouse. There's no delivery yet, so orders always use it.
+  const {
+    data: [shippingProfile],
+  } = await query.graph({
+    entity: "shipping_profile",
+    fields: ["id"],
+    filters: { type: "default" },
+  });
+  const { data: shippingOptions } = await query.graph({
+    entity: "shipping_option",
+    fields: ["id"],
+    filters: { name: PICKUP },
+  });
+
+  if (!shippingOptions.length) {
+    const fulfillmentModule = container.resolve(Modules.FULFILLMENT);
+    const [existingSet] = await fulfillmentModule.listFulfillmentSets(
+      { name: PICKUP },
+      { relations: ["service_zones"] }
+    );
+    let fulfillmentSet = existingSet;
+
+    if (!fulfillmentSet) {
+      fulfillmentSet = await fulfillmentModule.createFulfillmentSets({
+        name: PICKUP,
+        type: "pickup",
+        service_zones: [
+          {
+            name: "Монгол",
+            geo_zones: [{ country_code: COUNTRY, type: "country" }],
+          },
+        ],
+      });
+      await link.create({
+        [Modules.STOCK_LOCATION]: { stock_location_id: locationId },
+        [Modules.FULFILLMENT]: { fulfillment_set_id: fulfillmentSet.id },
+      });
+    }
+
+    await createShippingOptionsWorkflow(container).run({
+      input: [
+        {
+          name: PICKUP,
+          price_type: "flat",
+          provider_id: "manual_manual",
+          service_zone_id: fulfillmentSet.service_zones[0].id,
+          shipping_profile_id: shippingProfile.id,
+          type: {
+            label: PICKUP,
+            description: "Төлбөр баталгаажсаны дараа агуулахаас авна.",
+            code: "pickup",
+          },
+          prices: [{ currency_code: CURRENCY, amount: 0 }],
+          rules: [
+            { attribute: "enabled_in_store", value: "true", operator: "eq" },
+            { attribute: "is_return", value: "false", operator: "eq" },
+          ],
+        },
+      ],
+    });
+    logger.info(`Created the shipping option "${PICKUP}".`);
+  }
+
   // Categories. Names are trimmed because some were typed with a leading tab.
   const { data: categories } = await query.graph({
     entity: "product_category",
@@ -208,13 +273,6 @@ export default async function setupMongolia({ container }: ExecArgs) {
   }
 
   // Trial products
-  const {
-    data: [shippingProfile],
-  } = await query.graph({
-    entity: "shipping_profile",
-    fields: ["id"],
-    filters: { type: "default" },
-  });
   const { data: existingProducts } = await query.graph({
     entity: "product",
     fields: ["handle"],

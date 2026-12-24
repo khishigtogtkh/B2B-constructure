@@ -30,15 +30,15 @@ const priceLabelFor = (
   const max = item.refinements.find((r) => r.operator === "<=")?.value
 
   if (typeof min === "number" && typeof max === "number") {
-    return `Price ${format(min)} - ${format(max)}`
+    return `Үнэ ${format(min)} – ${format(max)}`
   }
 
   if (typeof max === "number") {
-    return `Price up to ${format(max)}`
+    return `Дээд үнэ ${format(max)}`
   }
 
   if (typeof min === "number") {
-    return `Price from ${format(min)}`
+    return `Доод үнэ ${format(min)}`
   }
 
   return undefined
@@ -84,7 +84,7 @@ const toLabel = (attribute: string, label: string) => {
   }
 
   if (attribute.startsWith("on_sale_")) {
-    return "On sale"
+    return "Хямдралтай"
   }
 
   return label
@@ -112,7 +112,7 @@ const AppliedRefinements = ({ currencyCode }: { currencyCode: string }) => {
       className="flex flex-wrap items-center gap-2"
       data-testid="applied-refinements"
     >
-      <Text className="text-xs text-neutral-500">Filters:</Text>
+      <Text className="text-xs text-neutral-500">Шүүлтүүр</Text>
 
       {priceLabel && (
         <PriceChip label={priceLabel} attribute={priceAttributeName} />
@@ -141,7 +141,7 @@ const AppliedRefinements = ({ currencyCode }: { currencyCode: string }) => {
         className="text-xs text-neutral-600 underline hover:text-neutral-900"
         data-testid="clear-refinements"
       >
-        Clear all
+        Бүгдийг арилгах
       </button>
     </div>
   )

@@ -112,7 +112,7 @@ const Payment = ({
                 !isOpen && !paymentReady,
             })}
           >
-            Payment Method
+            Төлбөрийн арга
             {!isOpen && paymentReady && <CheckCircleSolid />}
           </Heading>
           {!isOpen &&
@@ -124,7 +124,7 @@ const Payment = ({
                   className="text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
                   data-testid="edit-payment-button"
                 >
-                  Edit
+                  Засах
                 </button>
               </Text>
             )}
@@ -156,7 +156,7 @@ const Payment = ({
               {stripeReady && isCardPayment(selectedPaymentMethod) && (
                 <div className="mt-5 transition-all duration-150 ease-in-out">
                   <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                    Enter your payment details:
+                    Төлбөрийн мэдээллээ оруулна уу
                   </Text>
 
                   {/* Shows the payment methods the Stripe account has turned on, such as cards, wallets and bank redirects. */}
@@ -171,7 +171,7 @@ const Payment = ({
                       setCardComplete(false)
                       setError(
                         getPaymentErrorMessage(e.error) ??
-                          "Could not load the payment methods."
+                          "Төлбөрийн аргуудыг ачаалж чадсангүй."
                       )
                     }}
                   />
@@ -186,7 +186,7 @@ const Payment = ({
                 className="txt-medium text-ui-fg-subtle"
                 data-testid="payment-method-summary"
               >
-                Gift card
+                Бэлгийн карт
               </Text>
             </div>
           )}
@@ -209,8 +209,8 @@ const Payment = ({
               data-testid="submit-payment-button"
             >
               {!activeSession && isStripeLike(selectedPaymentMethod)
-                ? "Enter payment details"
-                : "Next step"}
+                ? "Төлбөрийн мэдээллээ оруулна уу"
+                : "Үргэлжлүүлэх"}
             </Button>
           </div>
         </div>
@@ -248,13 +248,13 @@ const Payment = ({
           ) : paidByGiftcard ? (
             <div className="flex flex-col w-1/3">
               <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                Payment method
+                Төлбөрийн арга
               </Text>
               <Text
                 className="txt-medium text-ui-fg-subtle"
                 data-testid="payment-method-summary"
               >
-                Gift card
+                Бэлгийн карт
               </Text>
             </div>
           ) : null}
@@ -266,6 +266,7 @@ const Payment = ({
 
 // Turns a Stripe payment method type, such as `card` or `apple_pay`, into a label.
 const formatStripeMethodType = (type: string) => {
+  if (type === "card") return "Банкны карт"
   const label = type.replace(/_/g, " ")
   return label.charAt(0).toUpperCase() + label.slice(1)
 }

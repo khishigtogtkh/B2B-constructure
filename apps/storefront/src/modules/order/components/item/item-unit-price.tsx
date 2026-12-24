@@ -13,7 +13,7 @@ const ItemUnitPrice = ({ item, style = "default" }: ItemUnitPriceProps) => {
       {hasReducedPrice && (
         <p>
           {style === "default" && (
-            <span className="text-ui-fg-muted">Original: </span>
+            <span className="text-ui-fg-muted">Анхны үнэ </span>
           )}
           <span
             className="line-through"

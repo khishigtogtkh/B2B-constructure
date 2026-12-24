@@ -2,6 +2,7 @@
 export const storeCompanyFields = [
   "id",
   "name",
+  "registration_number",
   "logo_url",
   "email",
   "phone",

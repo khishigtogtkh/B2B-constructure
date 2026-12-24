@@ -94,14 +94,14 @@ const ProductVariantsTable = ({
       {...{
         toolname: "add_to_cart",
         tooldescription:
-          "Add product variants to the shopping cart. Set a quantity for each variant to add.",
+          "Сагсанд нэмэх хувилбар бүрийн тоо хэмжээг оруулна уу.",
       }}
     >
       <div className="overflow-x-auto p-px">
         <Table className="w-full rounded-xl overflow-hidden shadow-borders-base border-none ">
           <Table.Header className="border-t-0">
             <Table.Row className="bg-neutral-100 border-none hover:!bg-neutral-100">
-              <Table.HeaderCell className="px-4">SKU</Table.HeaderCell>
+              <Table.HeaderCell className="px-4">Барааны код (SKU)</Table.HeaderCell>
               {product.options?.map((option) => {
                 if (option.title === "Default option") {
                   return null
@@ -113,12 +113,12 @@ const ProductVariantsTable = ({
                 )
               })}
               <Table.HeaderCell className="px-4 border-x">
-                Price
+                Үнэ
               </Table.HeaderCell>
               <Table.HeaderCell className="px-4 border-x">
-                Availability
+                Үлдэгдэл
               </Table.HeaderCell>
-              <Table.HeaderCell className="px-4">Quantity</Table.HeaderCell>
+              <Table.HeaderCell className="px-4">Тоо хэмжээ</Table.HeaderCell>
             </Table.Row>
           </Table.Header>
           <Table.Body className="border-none">
@@ -147,17 +147,23 @@ const ProductVariantsTable = ({
                     )
                   })}
                   <Table.Cell className="px-4 border-x">
-                    {variantPrice?.calculated_price}
+                    {variantPrice?.calculated_price ?? "—"}
                   </Table.Cell>
                   <Table.Cell className="px-4 border-x">
-                    {isVariantInStock(variant) ? "In stock" : "Out of stock"}
+                    {isVariantInStock(variant) ? "Үлдэгдэлтэй" : "Дууссан"}
                   </Table.Cell>
                   <Table.Cell className="pl-1 !pr-1">
-                    <BulkTableQuantity
-                      variantId={variant.id}
-                      label={`Quantity for ${variant.title ?? variant.sku}`}
-                      onChange={handleQuantityChange}
-                    />
+                    {variantPrice ? (
+                      <BulkTableQuantity
+                        variantId={variant.id}
+                        label={`${variant.title ?? variant.sku} хувилбарын тоо хэмжээ`}
+                        onChange={handleQuantityChange}
+                      />
+                    ) : (
+                      <span className="px-3 text-neutral-500">
+                        Үнэ тодорхойгүй
+                      </span>
+                    )}
                   </Table.Cell>
                 </Table.Row>
               )
@@ -178,8 +184,8 @@ const ProductVariantsTable = ({
           fill={totalQuantity === 0 ? "none" : "#fff"}
         />
         {isHydrated && totalQuantity === 0
-          ? "Choose product variant(s) above"
-          : "Add to cart"}
+          ? "Тоо хэмжээгээ оруулна уу"
+          : "Сагсанд нэмэх"}
       </Button>
     </form>
   )

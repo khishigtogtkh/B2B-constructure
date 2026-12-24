@@ -48,7 +48,7 @@ const QuoteDetails: React.FC<QuoteDetailsProps> = ({
           data-testid="back-to-overview-button"
         >
           <Button variant="secondary">
-            <ArrowUturnLeft /> Back
+            <ArrowUturnLeft /> Буцах
           </Button>
         </LocalizedClientLink>
       </div>
@@ -60,7 +60,7 @@ const QuoteDetails: React.FC<QuoteDetailsProps> = ({
               <div className="flex items-center justify-between px-6 py-4">
                 <Text className="txt-compact-small">
                   <CheckCircleSolid className="inline-block mr-2 text-green-500 text-lg" />
-                  Quote accepted by customer. Order is ready for processing.
+                  Харилцагч үнийн саналыг зөвшөөрсөн тул захиалгыг бэлтгэх боломжтой.
                 </Text>
 
                 <Button
@@ -71,7 +71,7 @@ const QuoteDetails: React.FC<QuoteDetailsProps> = ({
                     )
                   }
                 >
-                  View Order
+                  Захиалга харах
                 </Button>
               </div>
             </Container>
@@ -92,7 +92,7 @@ const QuoteDetails: React.FC<QuoteDetailsProps> = ({
             <div className="py-4">
               <div className="flex items-center justify-between mb-2 px-6">
                 <span className="txt-small text-ui-fg-subtle font-semibold">
-                  Current Total
+                  Одоогийн нийт дүн
                 </span>
 
                 <span className="txt-small text-ui-fg-subtle">
@@ -102,7 +102,7 @@ const QuoteDetails: React.FC<QuoteDetailsProps> = ({
 
               <div className="flex items-center justify-between px-6">
                 <span className="txt-small text-ui-fg-subtle font-semibold">
-                  New Total
+                  Шинэ нийт дүн
                 </span>
 
                 <span className="txt-small text-ui-fg-subtle">
@@ -115,8 +115,8 @@ const QuoteDetails: React.FC<QuoteDetailsProps> = ({
           {quote.status === "pending_customer" && (
             <div className="flex gap-x-3 justify-end my-4">
               <PromptModal
-                title="Reject Quote?"
-                description="Are you sure you want to reject quote? This action is irreversible."
+                title="Үнийн саналаас татгалзах уу?"
+                description="Татгалзсаны дараа энэ шийдвэрийг өөрчлөх боломжгүй."
                 handleAction={() => {
                   setIsRejecting(true)
 
@@ -127,13 +127,13 @@ const QuoteDetails: React.FC<QuoteDetailsProps> = ({
                 isLoading={isRejecting}
               >
                 <Button size="small" variant="secondary">
-                  Reject Quote
+                  Үнийн саналаас татгалзах
                 </Button>
               </PromptModal>
 
               <PromptModal
-                title="Accept Quote?"
-                description="Are you sure you want to accept quote? This action is irreversible."
+                title="Үнийн саналыг зөвшөөрөх үү?"
+                description="Зөвшөөрвөл захиалга үүснэ. Энэ үйлдлийг буцаах боломжгүй."
                 handleAction={() => {
                   setIsAccepting(true)
 
@@ -144,7 +144,7 @@ const QuoteDetails: React.FC<QuoteDetailsProps> = ({
                 isLoading={isAccepting}
               >
                 <Button size="small" variant="primary">
-                  Accept Quote
+                  Үнийн саналыг зөвшөөрөх
                 </Button>
               </PromptModal>
             </div>
@@ -156,7 +156,7 @@ const QuoteDetails: React.FC<QuoteDetailsProps> = ({
         <div className="col-span-2 flex flex-col gap-y-2">
           <Container className="flex gap-x-3 justify-between">
             <div className="text-sm">
-              <span className="font-semibold text-ui-fg-subtle">Quote ID:</span>{" "}
+              <span className="font-semibold text-ui-fg-subtle">Үнийн саналын дугаар</span>{" "}
               #<span>{quote.draft_order.display_id}</span>
             </div>
 
@@ -165,22 +165,22 @@ const QuoteDetails: React.FC<QuoteDetailsProps> = ({
 
           <Container>
             <Heading level="h3" className="mb-2">
-              Customer
+              Харилцагч
             </Heading>
 
             <div className="text-sm text-ui-fg-subtle">
               <div className="flex justify-between">
-                <Text>Email</Text>
+                <Text>Имэйл хаяг</Text>
                 <Text>{quote.customer?.email || "-"}</Text>
               </div>
 
               <div className="flex justify-between">
-                <Text>Phone</Text>
+                <Text>Утасны дугаар</Text>
                 <Text>{quote.customer?.phone || "-"}</Text>
               </div>
 
               <div className="flex justify-between">
-                <Text>Spend Limit</Text>
+                <Text>Худалдан авалтын дээд хязгаар</Text>
                 <Text>
                   {(quote.customer?.employee?.spending_limit &&
                     formatAmount(
@@ -195,12 +195,12 @@ const QuoteDetails: React.FC<QuoteDetailsProps> = ({
 
           <Container>
             <Heading level="h3" className="mb-2">
-              Company
+              Байгууллага
             </Heading>
 
             <div className="text-sm text-ui-fg-subtle">
               <div className="flex justify-between">
-                <Text>Name</Text>
+                <Text>Нэр</Text>
                 <Text>{quote.customer?.employee?.company?.name || "-"}</Text>
               </div>
             </div>

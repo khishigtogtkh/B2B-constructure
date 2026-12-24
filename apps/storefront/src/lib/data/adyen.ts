@@ -12,9 +12,9 @@ export type AdyenPaymentResult =
   | { error: string }
 
 const DECLINED_ERROR =
-  "Your payment was declined. Please try again or use a different payment method."
+  "Төлбөрийн хүсэлтийг зөвшөөрсөнгүй. Дахин оролдох эсвэл өөр төлбөрийн арга сонгоно уу."
 const GENERIC_ERROR =
-  "We couldn't process your payment. Please try again or use a different payment method."
+  "Төлбөр хийж чадсангүй. Дахин оролдох эсвэл өөр төлбөрийн арга сонгоно уу."
 
 const getAdyenSession = async (cartId: string) => {
   // The default fields include the payment collection and its sessions. Medusa Cloud's firewall

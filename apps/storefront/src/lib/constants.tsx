@@ -11,7 +11,7 @@ export const paymentInfoMap: Record<
   { title: string; icon: React.JSX.Element }
 > = {
   pp_stripe_stripe: {
-    title: "Credit card",
+    title: "Банкны карт",
     icon: <CreditCard />,
   },
   "pp_stripe-ideal_stripe": {
@@ -27,7 +27,7 @@ export const paymentInfoMap: Record<
     icon: <PayPal />,
   },
   pp_system_default: {
-    title: "Pay by invoice",
+    title: "Нэхэмжлэхээр төлөх",
     icon: <FilePlus />,
   },
   // Add more payment providers here
@@ -40,7 +40,7 @@ export const paymentInfoMap: Record<
 const MEDUSA_PAYMENTS_PREFIX = "pp_medusa-payments_"
 
 const medusaPaymentsInfo = {
-  title: "Credit card",
+  title: "Банкны карт",
   icon: <CreditCard />,
 }
 
@@ -51,7 +51,7 @@ const medusaPaymentsInfo = {
 const ADYEN_PREFIX = "pp_adyen_"
 
 const adyenInfo = {
-  title: "Card, Apple Pay, or Google Pay",
+  title: "Банкны карт, Apple Pay эсвэл Google Pay",
   icon: <CreditCard />,
 }
 

@@ -8,7 +8,8 @@ import { track } from "@vercel/analytics/server"
 import { revalidateTag } from "next/cache"
 import { redirect } from "next/navigation"
 import { retrieveCart, updateCart } from "./cart"
-import { createCompany, createEmployee } from "./companies"
+import { createCompany } from "./companies"
+import { getRegion } from "./regions"
 import {
   getAuthHeaders,
   getCacheOptions,
@@ -61,120 +62,228 @@ export const updateCustomer = async (body: HttpTypes.StoreUpdateCustomer) => {
   return updateRes
 }
 
-export async function signup(_currentState: unknown, formData: FormData) {
-  const password = formData.get("password") as string
-  const customerForm = {
-    email: formData.get("email") as string,
-    first_name: formData.get("first_name") as string,
-    last_name: formData.get("last_name") as string,
-    phone: formData.get("phone") as string,
-    company_name: formData.get("company_name") as string,
+const GENERIC_ERROR = "Алдаа гарлаа. Дахин оролдоно уу."
+
+// The company routes answer in Mongolian. Anything else isn't meant for customers.
+const toCustomerMessage = (error: any) => {
+  const message = error?.message ?? ""
+
+  if (/[а-яөү]/i.test(message)) {
+    return message
   }
 
-  try {
-    const token = await sdk.auth.register("customer", "emailpass", {
-      email: customerForm.email,
-      password: password,
-    })
+  console.error("Бүртгэлийн алдаа", error)
+  return GENERIC_ERROR
+}
 
-    const customHeaders = { authorization: `Bearer ${token}` }
+const isUnauthorized = (error: any) => error?.status === 401
 
-    const { customer: createdCustomer } = await sdk.store.customer.create(
-      customerForm,
-      {},
-      customHeaders
-    )
+const revalidateAccount = async () => {
+  const tags = await Promise.all(
+    ["customers", "products", "carts"].map(getCacheTag)
+  )
 
-    const loginToken = await sdk.auth.login("customer", "emailpass", {
-      email: customerForm.email,
-      password,
-    })
+  tags.forEach((tag) => revalidateTag(tag, { expire: 0 }))
+}
 
-    setAuthToken(loginToken as string)
+/**
+ * Gives a cart that was filled before logging in to the customer's company.
+ * Returns false when the cart was too old to keep, see `transferCart`.
+ */
+const claimCart = async (companyId?: string) => {
+  const isKept = await transferCart()
 
-    const companyForm = {
-      name: formData.get("company_name") as string,
-      email: formData.get("email") as string,
-      phone: formData.get("company_phone") as string,
-      address: formData.get("company_address") as string,
-      city: formData.get("company_city") as string,
-      state: formData.get("company_state") as string,
-      zip: formData.get("company_zip") as string,
-      country: formData.get("company_country") as string,
-      currency_code: formData.get("currency_code") as string,
-    }
+  if (isKept && companyId && (await getCartId())) {
+    await updateCart({ metadata: { company_id: companyId } })
+  }
 
-    const createdCompany = await createCompany(companyForm)
+  return isKept
+}
 
-    const createdEmployee = await createEmployee({
-      company_id: createdCompany?.id as string,
-      customer_id: createdCustomer.id,
-      is_admin: true,
-      spending_limit: 0,
-    }).catch((err) => {
-      console.log("error creating employee", err)
-    })
+/** Goes back to the cart when the customer came from it, or if it was reset. */
+const redirectAfterLogin = (formData: FormData, isCartKept: boolean) => {
+  const countryCode = formData.get("country_code")?.toString() ?? ""
 
-    const cacheTag = await getCacheTag("customers")
-    revalidateTag(cacheTag, { expire: 0 })
+  if (!/^[a-z]{2}$/.test(countryCode)) {
+    return
+  }
 
-    await transferCart()
+  if (!isCartKept) {
+    redirect(`/${countryCode}/cart?cart_reset=1`)
+  }
 
-    return {
-      customer: createdCustomer,
-      company: createdCompany,
-      employee: createdEmployee,
-    }
-  } catch (error: any) {
-    console.log("error", error)
-    return error.toString()
+  if (formData.get("return_to") === "cart") {
+    redirect(`/${countryCode}/cart`)
   }
 }
 
-export async function login(_currentState: unknown, formData: FormData) {
-  const email = formData.get("email") as string
-  const password = formData.get("password") as string
+/**
+ * Returns a token for a customer that exists. Continues an earlier sign up that
+ * stopped halfway, provided that the password matches.
+ */
+const getSignupToken = async (
+  customerForm: HttpTypes.StoreCreateCustomer & { email: string },
+  password: string
+) => {
+  const credentials = { email: customerForm.email, password }
 
-  try {
-    await sdk.auth
-      .login("customer", "emailpass", { email, password })
-      .then(async (token) => {
-        track("customer_logged_in")
-        setAuthToken(token as string)
+  let token = await sdk.auth
+    .register("customer", "emailpass", credentials)
+    .catch((error) => {
+      if (isUnauthorized(error)) {
+        return null
+      }
+      throw error
+    })
 
-        const [customerCacheTag, productsCacheTag, cartsCacheTag] =
-          await Promise.all([
-            getCacheTag("customers"),
-            getCacheTag("products"),
-            getCacheTag("carts"),
-          ])
-
-        revalidateTag(customerCacheTag, { expire: 0 })
-
-        const customer = await retrieveCustomer()
-        const cart = await retrieveCart()
-
-        if (customer?.employee?.company_id) {
-          await updateCart({
-            metadata: {
-              ...cart?.metadata,
-              company_id: customer.employee.company_id,
-            },
-          })
+  if (!token) {
+    const loginToken = await sdk.auth
+      .login("customer", "emailpass", credentials)
+      .catch((error) => {
+        if (isUnauthorized(error)) {
+          throw new Error(
+            "Энэ имэйл бүртгэлтэй байна. Нэвтрэх эсвэл өөр имэйл ашиглана уу."
+          )
         }
-
-        revalidateTag(productsCacheTag, { expire: 0 })
-        revalidateTag(cartsCacheTag, { expire: 0 })
+        throw error
       })
-  } catch (error: any) {
-    return error.toString()
+
+    if (typeof loginToken !== "string") {
+      throw new Error(GENERIC_ERROR)
+    }
+
+    const exists = await sdk.store.customer
+      .retrieve({}, { authorization: `Bearer ${loginToken}` })
+      .then(() => true)
+      .catch((error) => {
+        if (isUnauthorized(error)) {
+          return false
+        }
+        throw error
+      })
+
+    if (exists) {
+      return loginToken
+    }
+
+    token = loginToken
   }
+
+  await sdk.store.customer.create(
+    customerForm,
+    {},
+    { authorization: `Bearer ${token}` }
+  )
+
+  // The first token was issued before the customer existed
+  const customerToken = await sdk.auth.login(
+    "customer",
+    "emailpass",
+    credentials
+  )
+
+  if (typeof customerToken !== "string") {
+    throw new Error(GENERIC_ERROR)
+  }
+
+  return customerToken
+}
+
+export async function signup(
+  _currentState: string | null,
+  formData: FormData
+): Promise<string | null> {
+  const field = (name: string) => formData.get(name)?.toString().trim() ?? ""
+
+  const password = formData.get("password")?.toString() ?? ""
+  const registrationNumber = field("registration_number").replace(/\s/g, "")
+  const email = field("email")
+  const phone = field("phone")
+  const companyName = field("company_name")
+
+  if (!/^\d{7}$/.test(registrationNumber)) {
+    return "Регистрийн дугаар 7 оронтой тоо байх ёстой."
+  }
+
+  let isCartKept = true
 
   try {
-    await transferCart()
+    const token = await getSignupToken(
+      {
+        email,
+        phone,
+        first_name: field("first_name"),
+        last_name: field("last_name"),
+        company_name: companyName,
+      },
+      password
+    )
+
+    const company = await createCompany(
+      {
+        name: companyName,
+        registration_number: registrationNumber,
+        email,
+        phone,
+        address: field("company_address"),
+        city: field("company_city"),
+      },
+      token
+    )
+
+    await setAuthToken(token)
+    await revalidateAccount()
+
+    // The account is ready, so a cart problem shouldn't look like a failed sign up
+    isCartKept = await claimCart(company.id).catch((error) => {
+      console.error("Сагсыг таны бүртгэлтэй холбож чадсангүй.", error)
+      return true
+    })
   } catch (error: any) {
-    return error.toString()
+    return toCustomerMessage(error)
   }
+
+  redirectAfterLogin(formData, isCartKept)
+  return null
+}
+
+export async function login(
+  _currentState: string | null,
+  formData: FormData
+): Promise<string | null> {
+  const email = formData.get("email")?.toString().trim() ?? ""
+  const password = formData.get("password")?.toString() ?? ""
+
+  let isCartKept = true
+
+  try {
+    const token = await sdk.auth.login("customer", "emailpass", {
+      email,
+      password,
+    })
+
+    if (typeof token !== "string") {
+      return GENERIC_ERROR
+    }
+
+    track("customer_logged_in")
+    await setAuthToken(token)
+    await revalidateAccount()
+
+    const customer = await retrieveCustomer()
+
+    isCartKept = await claimCart(customer?.employee?.company_id).catch((error) => {
+      console.error("Сагсыг таны бүртгэлтэй холбож чадсангүй.", error)
+      return true
+    })
+  } catch (error: any) {
+    return isUnauthorized(error)
+      ? "Имэйл эсвэл нууц үг буруу байна."
+      : toCustomerMessage(error)
+  }
+
+  redirectAfterLogin(formData, isCartKept)
+  return null
 }
 
 export async function signout(countryCode: string, customerId: string) {
@@ -201,22 +310,52 @@ export async function signout(countryCode: string, customerId: string) {
   redirect(`/${countryCode}/account`)
 }
 
-export async function transferCart() {
+/**
+ * Moves the cart to the logged in customer. A cart from before the store's
+ * region changed, or with products that aren't sold anymore, can't be moved or
+ * ordered. The customer starts with a new one then, and this returns false.
+ */
+export async function transferCart(): Promise<boolean> {
   const cartId = await getCartId()
 
   if (!cartId) {
-    return
+    return true
   }
 
   const headers = {
     ...(await getAuthHeaders()),
   }
 
-  await sdk.store.cart.transferCart(cartId, {}, headers)
+  const [cart, region] = await Promise.all([
+    retrieveCart(),
+    getRegion(process.env.NEXT_PUBLIC_DEFAULT_REGION || "mn"),
+  ])
+  const isOutdated =
+    !!cart && !!region && cart.currency_code !== region.currency_code
+
+  const isMoved =
+    !isOutdated &&
+    (await sdk.store.cart
+      .transferCart(cartId, {}, headers)
+      .then(() => true)
+      .catch((error) => {
+        // Anything else, like a lost connection, may work the next time
+        if ([400, 404, 422].includes(error?.status)) {
+          console.error("The cart can't be moved to the customer", error)
+          return false
+        }
+        throw error
+      }))
+
+  if (!isMoved) {
+    await removeCartId()
+  }
 
   const cartCacheTag = await getCacheTag("carts")
 
   revalidateTag(cartCacheTag, { expire: 0 })
+
+  return isMoved
 }
 
 export const addCustomerAddress = async (

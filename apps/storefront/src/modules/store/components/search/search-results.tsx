@@ -22,11 +22,11 @@ const SearchResults = ({ currencyCode }: { currencyCode: string }) => {
     return (
       <Container className="flex flex-col gap-2 text-center text-sm">
         <Text className="text-ui-fg-error font-medium">
-          Couldn&apos;t load products{errorStatus ? ` (${errorStatus})` : ""}
+          Бүтээгдэхүүнийг ачаалж чадсангүй.{errorStatus ? ` (${errorStatus})` : ""}
         </Text>
         {error?.message && (
           <Text className="text-ui-fg-error text-xs break-words">
-            {error.message}
+            Дахин оролдоно уу.
           </Text>
         )}
       </Container>
@@ -45,7 +45,7 @@ const SearchResults = ({ currencyCode }: { currencyCode: string }) => {
 
       {items.length === 0 ? (
         <Container className="text-center text-sm text-neutral-500">
-          No products match these filters.
+          Шүүлтүүрт тохирох бараа олдсонгүй.
         </Container>
       ) : (
         <ul

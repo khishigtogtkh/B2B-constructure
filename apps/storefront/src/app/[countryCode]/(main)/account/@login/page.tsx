@@ -1,14 +1,11 @@
-import { listRegions } from "@/lib/data/regions"
 import LoginTemplate from "@/modules/account/templates/login-template"
 import { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Log in",
-  description: "Log in to your Medusa Store account.",
+  title: "Нэвтрэх",
+  description: "Байгууллагын эрхээр нэвтрэх, бүртгүүлэх.",
 }
 
-export default async function Login() {
-  const regions = await listRegions()
-
-  return <LoginTemplate regions={regions} />
+export default function Login() {
+  return <LoginTemplate />
 }

@@ -2,10 +2,14 @@
 
 import Login from "@/modules/account/components/login"
 import Register from "@/modules/account/components/register"
-import { HttpTypes } from "@medusajs/types"
 import { clx } from "@medusajs/ui"
 import Image from "next/image"
-import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import {
+  useParams,
+  usePathname,
+  useRouter,
+  useSearchParams,
+} from "next/navigation"
 import { useEffect, useState } from "react"
 
 export enum LOGIN_VIEW {
@@ -13,10 +17,12 @@ export enum LOGIN_VIEW {
   REGISTER = "register",
 }
 
-const LoginTemplate = ({ regions }: { regions: HttpTypes.StoreRegion[] }) => {
+const LoginTemplate = () => {
   const route = usePathname()
   const searchParams = useSearchParams()
   const router = useRouter()
+  const { countryCode } = useParams<{ countryCode: string }>()
+  const returnTo = searchParams.get("return_to") === "cart" ? "cart" : undefined
 
   const [imageLoaded, setImageLoaded] = useState(false)
   const [currentView, setCurrentView] = useState<LOGIN_VIEW>(() => {
@@ -47,23 +53,35 @@ const LoginTemplate = ({ regions }: { regions: HttpTypes.StoreRegion[] }) => {
 
   const updateView = (view: LOGIN_VIEW) => {
     setCurrentView(view)
-    router.push(`/account?view=${view}`)
+    router.push(
+      `/${countryCode}/account?view=${view}${
+        returnTo ? `&return_to=${returnTo}` : ""
+      }`
+    )
   }
 
   return (
     <div className="grid grid-cols-1 small:grid-cols-2 gap-2 m-2 min-h-[80vh]">
       <div className="flex justify-center items-center bg-neutral-100 p-6 small:p-0 h-full">
         {currentView === LOGIN_VIEW.LOG_IN ? (
-          <Login setCurrentView={updateView} />
+          <Login
+            setCurrentView={updateView}
+            countryCode={countryCode}
+            returnTo={returnTo}
+          />
         ) : (
-          <Register setCurrentView={updateView} regions={regions} />
+          <Register
+            setCurrentView={updateView}
+            countryCode={countryCode}
+            returnTo={returnTo}
+          />
         )}
       </div>
 
       <div className="relative">
         <Image
           src="/account-block.jpg"
-          alt="Login banner background"
+          alt="Нэвтрэх хуудасны дэвсгэр зураг"
           className={clx(
             "object-cover transition-opacity duration-300 w-full h-full",
             imageLoaded ? "opacity-100" : "opacity-0"

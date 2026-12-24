@@ -1,9 +1,6 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework";
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
-import {
-  deleteCompaniesWorkflow,
-  updateCompaniesWorkflow,
-} from "../../../../workflows/company/workflows/";
+import { updateCompaniesWorkflow } from "../../../../workflows/company/workflows/";
 import {
   StoreGetCompanyParamsType,
   StoreUpdateCompanyType,
@@ -37,8 +34,8 @@ export const POST = async (
 
   await updateCompaniesWorkflow.run({
     input: {
+      ...req.validatedBody,
       id,
-      ...req.body,
     },
     container: req.scope,
   });
@@ -55,16 +52,4 @@ export const POST = async (
   );
 
   res.json({ company });
-};
-
-export const DELETE = async (req: MedusaRequest, res: MedusaResponse) => {
-  const { id } = req.params;
-
-  await deleteCompaniesWorkflow.run({
-    input: { id },
-    container: req.scope,
-    throwOnError: true,
-  });
-
-  res.status(204).send();
 };

@@ -16,7 +16,7 @@ const ApprovalStatusBanner = ({ cart }: { cart: B2BCart }) => {
       {cartApprovalStatus === ApprovalStatusType.PENDING && (
         <>
           <LockClosedSolid className="w-4 h-4" />
-          <Text className="text-left">This cart is locked for approval.</Text>
+          <Text className="text-left">Хүсэлтийг шийдэх хүртэл сагсанд өөрчлөлт оруулах боломжгүй.</Text>
         </>
       )}
 
@@ -24,12 +24,12 @@ const ApprovalStatusBanner = ({ cart }: { cart: B2BCart }) => {
         <>
           <XMarkMini className="w-4 h-4" />
           <Text className="text-left">
-            This cart has been rejected. You can re-request approval from the{" "}
+            Худалдан авах хүсэлтийг зөвшөөрөөгүй байна.{" "}
             <LocalizedClientLink
               href="/checkout"
               className="text-ui-bg-interactive hover:text-ui-fg-interactive-hover"
             >
-              checkout page
+              Захиалга баталгаажуулах хэсгээс хүсэлтээ дахин илгээнэ үү
             </LocalizedClientLink>
             .
           </Text>
@@ -40,7 +40,7 @@ const ApprovalStatusBanner = ({ cart }: { cart: B2BCart }) => {
         <>
           <CheckMini className="w-4 h-4" />
           <Text className="text-left">
-            This cart has been approved and can now be completed.
+            Таны хүсэлтийг зөвшөөрлөө. Одоо захиалгаа баталгаажуулж болно.
           </Text>
         </>
       )}

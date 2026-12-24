@@ -7,8 +7,8 @@ export const dynamic = "force-static"
 export const revalidate = 60
 
 export const metadata: Metadata = {
-  title: "Return policy",
-  description: "How to return items and get a refund.",
+  title: "Бараа буцаах нөхцөл",
+  description: "Бараагаа хэрхэн буцааж, төлбөрөө буцаан авах вэ?",
 }
 
 export default async function ReturnsPage(props: {
@@ -18,17 +18,16 @@ export default async function ReturnsPage(props: {
   const { current } = await getStorePolicies(countryCode)
 
   return (
-    <PolicyPage title="Return policy">
+    <PolicyPage title="Бараа буцаах нөхцөл">
       {current ? (
         <>
           <p>
-            You can return items within {current.returnWindowDays} days of
-            delivery. Items are returned by mail.
+            Барааг хүлээн авснаас хойш {current.returnWindowDays} хоногийн дотор шуудангаар буцааж болно.
           </p>
           <p>
             {current.freeReturns
-              ? "Return shipping is free."
-              : "Return shipping costs are paid by the customer."}
+              ? "Буцаан илгээх зардалгүй."
+              : "Буцаан илгээх зардлыг худалдан авагч хариуцна."}
           </p>
         </>
       ) : (

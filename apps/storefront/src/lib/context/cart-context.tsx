@@ -84,7 +84,7 @@ export function CartProvider({
           (approval) => approval.status === ApprovalStatusType.PENDING
         )
       ) {
-        toast.error("Cart is locked for approval.")
+        toast.error("Худалдан авах хүсэлтийг шийдэх хүртэл сагсанд өөрчлөлт оруулах боломжгүй.")
         return
       }
 
@@ -171,14 +171,22 @@ export function CartProvider({
           })),
           countryCode: countryCode as string,
         })
-          .then(onCartUpdated)
-          .catch((e) => {
-            if (e.message === "Cart is pending approval") {
-              toast.error("Cart is locked for approval.")
-            } else {
-              toast.error("Failed to add to cart")
+          .then(async ({ error }) => {
+            if (error) {
+              toast.error("Барааг сагсанд нэмж чадсангүй", {
+                description: error,
+              })
+              setOptimisticCart(prevCart)
+              setIsUpdatingCart(false)
+              return
             }
+
+            await onCartUpdated?.()
+          })
+          .catch(() => {
+            toast.error("Барааг сагсанд нэмж чадсангүй.")
             setOptimisticCart(prevCart)
+            setIsUpdatingCart(false)
           })
       })
     },
@@ -222,7 +230,7 @@ export function CartProvider({
     await deleteLineItem(lineItem)
       .then(onCartUpdated)
       .catch((e) => {
-        toast.error("Failed to delete item")
+        toast.error("Барааг хасаж чадсангүй.")
         setOptimisticCart(prevCart)
       })
   }
@@ -285,7 +293,7 @@ export function CartProvider({
       })
         .then(onCartUpdated)
         .catch((e) => {
-          toast.error("Failed to update cart quantity")
+          toast.error("Барааны тоо хэмжээг өөрчилж чадсангүй.")
           setOptimisticCart(prevCart)
         })
     }
@@ -306,7 +314,7 @@ export function CartProvider({
     await emptyCart()
       .then(onCartUpdated)
       .catch((e) => {
-        toast.error("Failed to empty cart")
+        toast.error("Сагсыг хоосолж чадсангүй.")
         setOptimisticCart(prevCart)
       })
   }

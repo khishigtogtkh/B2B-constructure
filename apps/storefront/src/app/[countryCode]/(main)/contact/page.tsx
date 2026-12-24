@@ -7,17 +7,17 @@ export const dynamic = "force-static"
 export const revalidate = 60
 
 export const metadata: Metadata = {
-  title: "Contact",
-  description: `How to contact ${STORE_NAME}.`,
+  title: "Холбоо барих",
+  description: `${STORE_NAME} дэлгүүртэй холбоо барих мэдээлэл.`,
 }
 
 export default function ContactPage() {
   return (
-    <PolicyPage title="Contact">
+    <PolicyPage title="Холбоо барих">
       <PlaceholderNotice />
       <p>
-        Questions about an order, shipping or returns? Contact {STORE_NAME}{" "}
-        customer service and include your order number.
+        Захиалга, хүргэлт, буцаалтын талаар лавлах бол {STORE_NAME}{" "}
+        дэлгүүрийн харилцагчийн үйлчилгээтэй холбогдоорой. Захиалгын дугаараа заавал мэдэгдэнэ үү.
       </p>
     </PolicyPage>
   )

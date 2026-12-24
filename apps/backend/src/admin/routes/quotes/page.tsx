@@ -1,5 +1,3 @@
-import { defineRouteConfig } from "@medusajs/admin-sdk";
-import { DocumentText } from "@medusajs/icons";
 import { Container, Heading, Toaster } from "@medusajs/ui";
 import { QuotesTable } from "./components/quotes-table";
 
@@ -18,9 +16,6 @@ const Quotes = () => {
   );
 };
 
-export const config = defineRouteConfig({
-  label: "Үнийн санал",
-  icon: DocumentText,
-});
+// No route config: the store doesn't offer this yet, so it's kept out of the menu.
 
 export default Quotes;

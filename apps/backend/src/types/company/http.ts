@@ -24,6 +24,7 @@ export type AdminCompaniesResponse = PaginatedResponse<{
 
 export type AdminCreateCompany = {
   name: string;
+  registration_number: string | null;
   phone: string;
   email: string;
   address: string | null;
@@ -74,31 +75,16 @@ export type StoreCompanyPreviewResponse = {
 
 export type StoreCreateCompany = {
   name: string;
-  phone?: string | null;
+  registration_number: string;
   email: string;
-  address?: string | null;
-  city?: string | null;
-  state?: string | null;
-  zip?: string | null;
-  country?: string | null;
-  logo_url?: string | null;
-  currency_code: string;
+  phone: string;
+  address: string;
+  city: string;
 };
 
-export type StoreUpdateCompany = {
-  id: string;
-  name: string;
-  phone: string;
-  email: string;
-  address: string | null;
-  city: string | null;
-  state: string | null;
-  zip: string | null;
-  country: string | null;
-  logo_url: string | null;
-  currency_code: string;
-  spending_limit_reset_frequency?: ModuleCompanySpendingLimitResetFrequency;
-};
+export type StoreUpdateCompany = Partial<
+  Omit<StoreCreateCompany, "registration_number">
+> & { id: string };
 
 /* Employee */
 

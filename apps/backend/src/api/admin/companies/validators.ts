@@ -1,23 +1,31 @@
 import { createSelectParams } from "@medusajs/medusa/api/utils/validators";
 import { z } from "@medusajs/framework/zod";
+import { RegistrationNumber } from "../../../utils/registration-number";
 
 /* Company Validators */
 export type AdminGetCompanyParamsType = z.infer<typeof AdminGetCompanyParams>;
 export const AdminGetCompanyParams = createSelectParams();
 
+// Companies that signed up before the field existed don't have a number yet.
+const AdminRegistrationNumber = z.preprocess(
+  (value) => (value === "" ? null : value),
+  RegistrationNumber.nullish()
+);
+
 export type AdminCreateCompanyType = z.infer<typeof AdminCreateCompany>;
 export const AdminCreateCompany = z
   .object({
     name: z.string(),
+    registration_number: AdminRegistrationNumber,
     email: z.string(),
     currency_code: z.string(),
-    phone: z.string().optional(),
-    address: z.string().optional(),
-    city: z.string().optional(),
-    state: z.string().optional(),
-    zip: z.string().optional(),
-    country: z.string().optional(),
-    logo_url: z.string().optional(),
+    phone: z.string().nullish(),
+    address: z.string().nullish(),
+    city: z.string().nullish(),
+    state: z.string().nullish(),
+    zip: z.string().nullish(),
+    country: z.string().nullish(),
+    logo_url: z.string().nullish(),
   })
   .strict();
 
@@ -25,15 +33,16 @@ export type AdminUpdateCompanyType = z.infer<typeof AdminUpdateCompany>;
 export const AdminUpdateCompany = z
   .object({
     name: z.string().optional(),
+    registration_number: AdminRegistrationNumber,
     email: z.string().optional(),
     currency_code: z.string().optional(),
-    phone: z.string().optional(),
-    address: z.string().optional(),
-    city: z.string().optional(),
-    state: z.string().optional(),
-    zip: z.string().optional(),
-    country: z.string().optional(),
-    logo_url: z.string().optional().nullable(),
+    phone: z.string().nullish(),
+    address: z.string().nullish(),
+    city: z.string().nullish(),
+    state: z.string().nullish(),
+    zip: z.string().nullish(),
+    country: z.string().nullish(),
+    logo_url: z.string().nullish(),
   })
   .strict();
 

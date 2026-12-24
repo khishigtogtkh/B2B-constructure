@@ -19,7 +19,7 @@ const getQuery = (q?: string | string[]) =>
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const query = getQuery((await props.searchParams).q)
   return {
-    title: query ? `Search results for "${query}"` : "Search",
+    title: query ? `«${query}» хайлтын үр дүн` : "Хайх",
     robots: { index: false, follow: true },
   }
 }
@@ -48,7 +48,7 @@ export default async function SearchPage(props: Props) {
   return (
     <div className="content-container py-6" data-testid="search-container">
       <h1 className="text-2xl-semi mb-6">
-        {query ? `Search results for "${query}"` : "Search"}
+        {query ? `«${query}» хайлтын үр дүн` : "Хайх"}
       </h1>
       <SearchForm
         countryCode={countryCode}
@@ -57,12 +57,12 @@ export default async function SearchPage(props: Props) {
       />
       {query && (
         <p className="text-small-regular text-ui-fg-subtle mb-6">
-          {response.count} {response.count === 1 ? "product" : "products"} found
+          {response.count} бүтээгдэхүүн олдлоо
         </p>
       )}
       {query && response.products.length === 0 ? (
         <p className="text-ui-fg-subtle">
-          No products match your search. Try a different keyword.
+          Тохирох бараа олдсонгүй. Өөр үгээр хайж үзнэ үү.
         </p>
       ) : (
         <ul

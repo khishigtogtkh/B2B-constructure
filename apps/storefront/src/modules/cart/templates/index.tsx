@@ -8,10 +8,16 @@ import SignInPrompt from "@/modules/cart/components/sign-in-prompt"
 import ItemsTemplate from "@/modules/cart/templates/items"
 import Summary from "@/modules/cart/templates/summary"
 import { B2BCustomer } from "@/types/global"
-import { Heading } from "@medusajs/ui"
+import { Heading, Text } from "@medusajs/ui"
 import { useMemo } from "react"
 
-const CartTemplate = ({ customer }: { customer: B2BCustomer | null }) => {
+const CartTemplate = ({
+  customer,
+  isReset,
+}: {
+  customer: B2BCustomer | null
+  isReset?: boolean
+}) => {
   const { cart } = useCart()
 
   const spendLimitExceeded = useMemo(
@@ -32,7 +38,7 @@ const CartTemplate = ({ customer }: { customer: B2BCustomer | null }) => {
             <div className="flex flex-col py-6 gap-y-6">
               <div className="pb-3 flex items-center">
                 <Heading className="text-neutral-950">
-                  You have {totalItems} items in your cart
+                  Таны сагсанд {totalItems} бараа байна
                 </Heading>
               </div>
               <div className="grid grid-cols-1 small:grid-cols-[1fr_360px] gap-2">
@@ -58,6 +64,15 @@ const CartTemplate = ({ customer }: { customer: B2BCustomer | null }) => {
           </div>
         ) : (
           <div>
+            {isReset && (
+              <Text
+                className="bg-orange-100 text-orange-900 rounded-md p-4 mt-6"
+                data-testid="cart-reset-message"
+              >
+                Таны өмнөх сагсны үнэ, бараа хуучирсан тул шинэ сагс нээлээ.
+                Бараагаа дахин нэмнэ үү.
+              </Text>
+            )}
             <EmptyCartMessage />
           </div>
         )}

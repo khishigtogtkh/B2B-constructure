@@ -1,257 +1,112 @@
 "use client"
 
-import { currencySymbolMap } from "@/lib/constants"
 import { signup } from "@/lib/data/customer"
 import { LOGIN_VIEW } from "@/modules/account/templates/login-template"
 import ErrorMessage from "@/modules/checkout/components/error-message"
 import { SubmitButton } from "@/modules/checkout/components/submit-button"
 import Input from "@/modules/common/components/input"
-import { HttpTypes } from "@medusajs/types"
-import { Checkbox, Label, Select, Text } from "@medusajs/ui"
-import { ChangeEvent, useActionState, useState } from "react"
+import { Checkbox, Label, Text } from "@medusajs/ui"
+import {
+  ChangeEvent,
+  InputHTMLAttributes,
+  useActionState,
+  useState,
+} from "react"
 
 type Props = {
   setCurrentView: (view: LOGIN_VIEW) => void
-  regions: HttpTypes.StoreRegion[]
+  countryCode: string
+  returnTo?: string
 }
 
-interface FormData {
-  email: string
-  first_name: string
-  last_name: string
-  company_name: string
-  password: string
-  company_address: string
-  company_city: string
-  company_state: string
-  company_zip: string
-  company_country: string
-  currency_code: string
-}
+type Field = Pick<
+  InputHTMLAttributes<HTMLInputElement>,
+  "type" | "autoComplete" | "inputMode"
+> & { name: string; label: string }
 
-const initialFormData: FormData = {
-  email: "",
-  first_name: "",
-  last_name: "",
-  company_name: "",
-  password: "",
-  company_address: "",
-  company_city: "",
-  company_state: "",
-  company_zip: "",
-  company_country: "",
-  currency_code: "",
-}
+const COMPANY_FIELDS: Field[] = [
+  {
+    name: "company_name",
+    label: "Байгууллагын нэр",
+    autoComplete: "organization",
+  },
+  {
+    name: "registration_number",
+    label: "Регистрийн дугаар (7 орон)",
+    autoComplete: "off",
+    inputMode: "numeric",
+  },
+  { name: "company_address", label: "Хаяг", autoComplete: "street-address" },
+  {
+    name: "company_city",
+    label: "Хот, аймаг",
+    autoComplete: "address-level2",
+  },
+]
 
-const placeholder = ({
-  placeholder,
-  required,
-}: {
-  placeholder: string
-  required: boolean
-}) => {
-  return (
-    <span className="text-ui-fg-muted">
-      {placeholder}
-      {required && <span className="text-ui-fg-error">*</span>}
-    </span>
-  )
-}
+const CONTACT_FIELDS: Field[] = [
+  { name: "last_name", label: "Овог", autoComplete: "family-name" },
+  { name: "first_name", label: "Нэр", autoComplete: "given-name" },
+  { name: "phone", label: "Утас", type: "tel", autoComplete: "tel" },
+  { name: "email", label: "Имэйл", type: "email", autoComplete: "email" },
+  {
+    name: "password",
+    label: "Нууц үг",
+    type: "password",
+    autoComplete: "new-password",
+  },
+]
 
-const Register = ({ setCurrentView, regions }: Props) => {
+const Register = ({ setCurrentView, countryCode, returnTo }: Props) => {
   const [message, formAction] = useActionState(signup, null)
   const [termsAccepted, setTermsAccepted] = useState(false)
-  const [formData, setFormData] = useState<FormData>(initialFormData)
+  const [formData, setFormData] = useState<Record<string, string>>({
+    company_city: "Улаанбаатар",
+  })
 
-  const handleChange = (
-    e: ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }))
-  }
-
-  const handleSelectChange = (name: keyof FormData) => (value: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }))
+    setFormData((prev) => ({ ...prev, [name]: value }))
   }
 
   const isValid =
     termsAccepted &&
-    !!formData.email &&
-    !!formData.first_name &&
-    !!formData.last_name &&
-    !!formData.company_name &&
-    !!formData.password &&
-    !!formData.company_address &&
-    !!formData.company_city &&
-    !!formData.company_zip &&
-    !!formData.company_country &&
-    !!formData.currency_code
-
-  const countryNames = regions
-    .flatMap((region) =>
-      region.countries?.map((country) => country?.display_name || country?.name)
+    [...COMPANY_FIELDS, ...CONTACT_FIELDS].every(
+      ({ name }) => !!formData[name]?.trim()
     )
-    .filter((country) => country !== undefined)
 
-  const currencies = regions.map((region) => region.currency_code)
+  const renderField = (field: Field) => (
+    <Input
+      key={field.name}
+      {...field}
+      required
+      className="bg-white"
+      value={formData[field.name] ?? ""}
+      onChange={handleChange}
+      data-testid={`${field.name.replace(/_/g, "-")}-input`}
+    />
+  )
 
   return (
     <div
-      className="max-w-sm flex flex-col items-start gap-2 my-8"
+      className="max-w-sm w-full flex flex-col items-start gap-2 my-8"
       data-testid="register-page"
     >
       <Text className="text-4xl text-neutral-950 text-left mb-4">
-        Create your
+        Байгууллагаа
         <br />
-        company account.
+        бүртгүүлэх
       </Text>
       <form className="w-full flex flex-col" action={formAction}>
+        <input type="hidden" name="country_code" value={countryCode} />
+        <input type="hidden" name="return_to" value={returnTo ?? ""} />
         <div className="flex flex-col w-full gap-y-4">
-          <Input
-            label="Email"
-            name="email"
-            required
-            type="email"
-            autoComplete="email"
-            data-testid="email-input"
-            className="bg-white"
-            value={formData.email}
-            onChange={handleChange}
-          />
-          <Input
-            label="First name"
-            name="first_name"
-            required
-            autoComplete="given-name"
-            data-testid="first-name-input"
-            className="bg-white"
-            value={formData.first_name}
-            onChange={handleChange}
-          />
-          <Input
-            label="Last name"
-            name="last_name"
-            required
-            autoComplete="family-name"
-            data-testid="last-name-input"
-            className="bg-white"
-            value={formData.last_name}
-            onChange={handleChange}
-          />
-          <Input
-            label="Company name"
-            name="company_name"
-            required
-            autoComplete="organization"
-            data-testid="company-name-input"
-            className="bg-white"
-            value={formData.company_name}
-            onChange={handleChange}
-          />
-          <Input
-            label="Password"
-            name="password"
-            required
-            type="password"
-            autoComplete="new-password"
-            data-testid="password-input"
-            className="bg-white"
-            value={formData.password}
-            onChange={handleChange}
-          />
-          <Input
-            label="Company address"
-            name="company_address"
-            required
-            autoComplete="address"
-            data-testid="company-address-input"
-            className="bg-white"
-            value={formData.company_address}
-            onChange={handleChange}
-          />
-          <Input
-            label="Company city"
-            name="company_city"
-            required
-            autoComplete="city"
-            data-testid="company-city-input"
-            className="bg-white"
-            value={formData.company_city}
-            onChange={handleChange}
-          />
-          <Input
-            label="Company state"
-            name="company_state"
-            autoComplete="state"
-            data-testid="company-state-input"
-            className="bg-white"
-            value={formData.company_state}
-            onChange={handleChange}
-          />
-          <Input
-            label="Company zip"
-            name="company_zip"
-            required
-            autoComplete="postal-code"
-            data-testid="company-zip-input"
-            className="bg-white"
-            value={formData.company_zip}
-            onChange={handleChange}
-          />
-          <Select
-            name="company_country"
-            required
-            autoComplete="country"
-            data-testid="company-country-input"
-            value={formData.company_country}
-            onValueChange={handleSelectChange("company_country")}
-          >
-            <Select.Trigger className="rounded-full h-10 px-4">
-              <Select.Value
-                placeholder={placeholder({
-                  placeholder: "Select a country",
-                  required: true,
-                })}
-              />
-            </Select.Trigger>
-            <Select.Content>
-              {countryNames?.map((country) => (
-                <Select.Item key={country} value={country}>
-                  {country}
-                </Select.Item>
-              ))}
-            </Select.Content>
-          </Select>
-          <Select
-            name="currency_code"
-            required
-            autoComplete="currency"
-            data-testid="company-currency-input"
-            value={formData.currency_code}
-            onValueChange={handleSelectChange("currency_code")}
-          >
-            <Select.Trigger className="rounded-full h-10 px-4">
-              <Select.Value
-                placeholder={placeholder({
-                  placeholder: "Select a currency",
-                  required: true,
-                })}
-              />
-            </Select.Trigger>
-            <Select.Content>
-              {[...new Set(currencies)].map((currency) => (
-                <Select.Item key={currency} value={currency}>
-                  {currency.toUpperCase()} ({currencySymbolMap[currency]})
-                </Select.Item>
-              ))}
-            </Select.Content>
-          </Select>
+          <Text className="font-medium text-neutral-950">Байгууллага</Text>
+          {COMPANY_FIELDS.map(renderField)}
+          <Text className="font-medium text-neutral-950 mt-2">
+            Хариуцсан хүн
+          </Text>
+          {CONTACT_FIELDS.map(renderField)}
         </div>
         <div className="border-b border-neutral-200 my-6" />
         <ErrorMessage error={message} data-testid="register-error" />
@@ -262,14 +117,14 @@ const Register = ({ setCurrentView, regions }: Props) => {
             data-testid="terms-checkbox"
             checked={termsAccepted}
             onCheckedChange={(checked) => setTermsAccepted(!!checked)}
-          ></Checkbox>
+          />
           <Label
             id="terms-label"
             className="flex items-center text-ui-fg-base !text-xs hover:cursor-pointer !transform-none"
             htmlFor="terms-checkbox"
             data-testid="terms-label"
           >
-            I agree to the terms and conditions.
+            Үйлчилгээний нөхцөлийг зөвшөөрч байна.
           </Label>
         </div>
         <SubmitButton
@@ -277,18 +132,18 @@ const Register = ({ setCurrentView, regions }: Props) => {
           data-testid="register-button"
           disabled={!isValid}
         >
-          Register
+          Бүртгүүлэх
         </SubmitButton>
       </form>
       <span className="text-center text-ui-fg-base text-small-regular mt-6">
-        Already a member?{" "}
+        Бүртгэлтэй юу?{" "}
         <button
+          type="button"
           onClick={() => setCurrentView(LOGIN_VIEW.LOG_IN)}
           className="underline"
         >
-          Log in
+          Нэвтрэх
         </button>
-        .
       </span>
     </div>
   )

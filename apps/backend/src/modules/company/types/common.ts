@@ -3,6 +3,7 @@ import { CustomerDTO, CustomerGroupDTO } from "@medusajs/framework/types";
 export interface CompanyDTO {
   id: string;
   name: string;
+  registration_number: string | null;
   phone: string;
   email: string;
   address: string | null;

@@ -9,6 +9,7 @@ export enum ModuleCompanySpendingLimitResetFrequency {
 export type ModuleCompany = {
   id: string
   name: string
+  registration_number: string | null
   email: string
   phone: string | null
   address: string | null

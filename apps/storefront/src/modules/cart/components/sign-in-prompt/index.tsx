@@ -19,7 +19,7 @@ const BackgroundImage = () => {
     <div className="relative w-full h-full transition-opacity duration-300">
       <Image
         src="/login-banner-bg.png"
-        alt="Login banner background"
+        alt="Нэвтрэх хуудасны дэвсгэр зураг"
         className={clx(
           "absolute inset-0 object-cover object-center w-full h-full transition-opacity duration-300",
           imageLoaded ? "opacity-100" : "opacity-0"
@@ -38,27 +38,27 @@ const SignInPrompt = () => {
       <BackgroundImage />
       <div className="absolute inset-0 z-1 flex justify-between items-center text-center p-4">
         <Text className="small:text-4xl text-lg text-white text-left">
-          Log in for
+          Захиалахын тулд
           <br />
-          faster checkout.
+          нэвтэрнэ үү
         </Text>
         <div className="flex small:flex-row flex-col small:gap-4 gap-2">
-          <LocalizedClientLink href="/account?view=register">
+          <LocalizedClientLink href="/account?view=register&return_to=cart">
             <Button
               variant="secondary"
               className="small:h-10 h-8 small:min-w-36 min-w-24 rounded-full"
               data-testid="sign-in-button"
             >
-              Register
+              Бүртгүүлэх
             </Button>
           </LocalizedClientLink>
-          <LocalizedClientLink href="/account?view=log-in">
+          <LocalizedClientLink href="/account?view=log-in&return_to=cart">
             <Button
               variant="primary"
               className="small:h-10 h-8 small:min-w-36 min-w-24 rounded-full"
               data-testid="sign-in-button"
             >
-              Log in
+              Нэвтрэх
             </Button>
           </LocalizedClientLink>
         </div>

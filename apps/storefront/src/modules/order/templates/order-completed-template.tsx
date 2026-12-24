@@ -1,10 +1,9 @@
-import { Heading } from "@medusajs/ui"
+import { Container, Heading } from "@medusajs/ui"
 import CheckoutTotals from "@/modules/checkout/components/checkout-totals"
 import Help from "@/modules/order/components/help"
 import Items from "@/modules/order/components/items"
 import OrderDetails from "@/modules/order/components/order-details"
 import PaymentDetails from "@/modules/order/components/payment-details"
-import ShippingDetails from "@/modules/order/components/shipping-details"
 import { B2BOrder } from "@/types/global"
 
 type OrderCompletedTemplateProps = {
@@ -25,17 +24,18 @@ export default async function OrderCompletedTemplate({
             level="h1"
             className="flex flex-col gap-y-3 text-ui-fg-base text-3xl mb-4"
           >
-            <span>Thank you!</span>
-            <span>Your order was placed successfully.</span>
+            <span>Баярлалаа!</span>
+            <span>Таны захиалгыг хүлээн авлаа.</span>
           </Heading>
           <OrderDetails order={order} />
+          <Container className="my-2">
+            <PaymentDetails order={order} />
+          </Container>
           <Heading level="h2" className="flex flex-row text-3xl-regular">
-            Summary
+            Тойм
           </Heading>
           <Items items={order.items} order={order} />
           <CheckoutTotals cartOrOrder={order} />
-          <ShippingDetails order={order} />
-          <PaymentDetails order={order} />
           <Help />
         </div>
       </div>

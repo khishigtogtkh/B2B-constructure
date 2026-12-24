@@ -1,7 +1,6 @@
 import {
   Button,
   Container,
-  CurrencyInput,
   Drawer,
   Label,
   Table,
@@ -14,7 +13,6 @@ import {
   QueryEmployee,
 } from "../../../../../types";
 import { CoolSwitch } from "../../../../components/common";
-import { currencySymbolMap } from "../../../../utils";
 
 export function EmployeesUpdateForm({
   company,
@@ -106,24 +104,6 @@ export function EmployeesUpdateForm({
           </div>
           <div className="flex flex-col gap-4">
             <h2 className="h2-core">Эрхүүд</h2>
-            <div className="flex flex-col gap-2">
-              <Label size="xsmall" className="txt-compact-small font-medium">
-                Худалдан авалтын дээд хязгаар
-              </Label>
-              <CurrencyInput
-                symbol={currencySymbolMap[company.currency_code || "USD"]}
-                code={company.currency_code || "USD"}
-                name="spending_limit"
-                value={formData.spending_limit}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    spending_limit: e.target.value.replace(/[^0-9.]/g, ""),
-                  })
-                }
-                placeholder="1000"
-              />
-            </div>
             <div className="flex flex-col gap-2">
               <Label size="xsmall" className="txt-compact-small font-medium">
                 Админы эрх

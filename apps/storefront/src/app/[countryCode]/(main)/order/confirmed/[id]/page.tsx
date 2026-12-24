@@ -9,8 +9,8 @@ type Props = {
 }
 
 export const metadata: Metadata = {
-  title: "Order Confirmed",
-  description: "You purchase was successful",
+  title: "Захиалга баталгаажлаа",
+  description: "Таны захиалгыг хүлээн авлаа.",
 }
 
 export default async function OrderConfirmedPage(props: Props) {

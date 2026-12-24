@@ -1,6 +1,5 @@
 import {
   Button,
-  CurrencyInput,
   Drawer,
   Input,
   Label,
@@ -9,7 +8,6 @@ import {
 import { useState } from "react";
 import { AdminCreateEmployee, QueryCompany } from "../../../../../types";
 import { CoolSwitch } from "../../../../components/common";
-import { currencySymbolMap } from "../../../../utils";
 
 export function EmployeesCreateForm({
   handleSubmit,
@@ -111,25 +109,6 @@ export function EmployeesCreateForm({
         </div>
         <div className="flex flex-col gap-3">
           <h2 className="h2-core">Эрхүүд</h2>
-          <div className="flex flex-col gap-2">
-            <Label size="xsmall" className="txt-compact-small font-medium">
-              Худалдан авалтын дээд хязгаар ({company.currency_code?.toUpperCase() || "USD"})
-            </Label>
-            <CurrencyInput
-              symbol={currencySymbolMap[company.currency_code || "USD"]}
-              code={company.currency_code || "USD"}
-              type="text"
-              name="spending_limit"
-              value={formData.spending_limit ? formData.spending_limit : ""}
-              onChange={(e) =>
-                setFormData({
-                  ...formData,
-                  spending_limit: e.target.value.replace(/[^0-9]/g, ""),
-                })
-              }
-              placeholder="1000"
-            />
-          </div>
           <div className="flex flex-col gap-2">
             <Label size="xsmall" className="txt-compact-small font-medium">
               Админы эрх

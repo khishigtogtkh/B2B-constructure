@@ -3,3 +3,5 @@ export * from "./delete-companies";
 export * from "./update-companies";
 export * from "./add-company-employees-to-customer-group";
 export * from "./remove-company-employees-from-customer-group";
+export * from "./validate-customer-has-no-company";
+export * from "./validate-registration-numbers";

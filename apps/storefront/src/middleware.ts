@@ -10,6 +10,33 @@ const regionMapCache = {
   regionMapUpdated: Date.now(),
 }
 
+/**
+ * `pnpm dev` starts both apps together, and the backend restarts whenever its
+ * code changes. Pages opened in the meantime would fail with "fetch failed", so
+ * hold them until the backend answers. Gives up after 45 seconds.
+ */
+async function waitForBackendInDevelopment() {
+  if (process.env.NODE_ENV !== "development") {
+    return
+  }
+
+  for (let attempt = 0; attempt < 45; attempt++) {
+    try {
+      await fetch(`${BACKEND_URL}/health`, { cache: "no-store" })
+      return
+    } catch {
+      if (attempt === 0) {
+        console.log(`Waiting for the Medusa backend at ${BACKEND_URL}...`)
+      }
+      await new Promise((resolve) => setTimeout(resolve, 1000))
+    }
+  }
+
+  console.error(
+    `The Medusa backend at ${BACKEND_URL} isn't answering. Is it running?`
+  )
+}
+
 async function getRegionMap(cacheId: string) {
   const { regionMap, regionMapUpdated } = regionMapCache
 
@@ -115,6 +142,8 @@ async function setCacheId(request: NextRequest, response: NextResponse) {
  * Middleware to handle region selection and cache id.
  */
 export async function middleware(request: NextRequest) {
+  await waitForBackendInDevelopment()
+
   const searchParams = request.nextUrl.searchParams
   const cartId = searchParams.get("cart_id")
   const checkoutStep = searchParams.get("step")

@@ -12,11 +12,11 @@ type ProductTabsProps = {
 const ProductTabs = ({ product }: ProductTabsProps) => {
   const tabs = [
     {
-      label: "Description",
+      label: "Тайлбар",
       component: <ProductSpecsTab product={product} />,
     },
     {
-      label: "Specifications",
+      label: "Үзүүлэлтүүд",
       component: <ProductSpecificationsTab product={product} />,
     },
   ]
@@ -72,18 +72,18 @@ const ProductSpecificationsTab = ({ product }: ProductTabsProps) => {
           {product.weight && (
             <Table.Row>
               <Table.Cell className="border-r">
-                <span className="font-semibold">Weight</span>
+                <span className="font-semibold">Жин</span>
               </Table.Cell>
-              <Table.Cell className="px-4">{product.weight} grams</Table.Cell>
+              <Table.Cell className="px-4">{product.weight} г</Table.Cell>
             </Table.Row>
           )}
           {(product.height || product.width || product.length) && (
             <Table.Row>
               <Table.Cell className="border-r">
-                <span className="font-semibold">Dimensions (HxWxL)</span>
+                <span className="font-semibold">Хэмжээ (өндөр × өргөн × урт)</span>
               </Table.Cell>
               <Table.Cell className="px-4">
-                {product.height}mm x {product.width}mm x {product.length}mm
+                {product.height} мм × {product.width} мм × {product.length} мм
               </Table.Cell>
             </Table.Row>
           )}

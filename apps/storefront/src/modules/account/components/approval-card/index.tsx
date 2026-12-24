@@ -1,3 +1,4 @@
+import { formatStoreDate } from "@/lib/util/store-date"
 import { retrieveCart } from "@/lib/data/cart"
 import { convertToLocale } from "@/lib/util/money"
 import ApprovalCardActions from "@/modules/account/components/approval-card-actions"
@@ -75,11 +76,7 @@ export default async function ApprovalCard({
           data-testid="order-created-at"
         >
           <CalendarIcon className="inline-block mr-1" />
-          {createdAt.toLocaleDateString("en-GB", {
-            year: "numeric",
-            month: "numeric",
-            day: "numeric",
-          })}
+          {formatStoreDate(createdAt)}
         </div>
 
         <div className="flex items-center text-small-regular">
@@ -91,21 +88,13 @@ export default async function ApprovalCard({
           cartWithApprovals.completed_at ? (
             <Text className="flex items-center gap-x-1 text-xs text-grey-500">
               <CheckMini className="inline-block" />
-              Order completed at{" "}
-              {updatedAt.toLocaleDateString("en-GB", {
-                year: "numeric",
-                month: "numeric",
-                day: "numeric",
-              })}
+              Захиалга дууссан огноо{" "}
+              {formatStoreDate(updatedAt)}
             </Text>
           ) : (
             <Text className="flex items-center gap-x-1 text-xs text-grey-500">
-              Approved at{" "}
-              {updatedAt.toLocaleDateString("en-GB", {
-                year: "numeric",
-                month: "numeric",
-                day: "numeric",
-              })}
+              Зөвшөөрсөн огноо{" "}
+              {formatStoreDate(updatedAt)}
               <CheckMini className="inline-block" />
             </Text>
           )
@@ -116,12 +105,8 @@ export default async function ApprovalCard({
           <div className="flex items-center text-small-regular">
             <XMarkMini className="inline-block mr-1" />
             <span data-testid="order-display-id">
-              Rejected at{" "}
-              {updatedAt.toLocaleDateString("en-GB", {
-                year: "numeric",
-                month: "numeric",
-                day: "numeric",
-              })}
+              Татгалзсан огноо{" "}
+              {formatStoreDate(updatedAt)}
             </span>
           </div>
         )}
@@ -136,9 +121,7 @@ export default async function ApprovalCard({
             })}
           </span>
           {"·"}
-          <span className="px-2">{`${numberOfLines} ${
-            numberOfLines > 1 ? "items" : "item"
-          }`}</span>
+          <span className="px-2">{`${numberOfLines} бараа`}</span>
           {type === "admin" && (
             <ApprovalCardActions cartWithApprovals={cartWithApprovals} />
           )}

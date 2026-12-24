@@ -48,7 +48,7 @@ export async function POST(
 
   if (!items.length || items.length > MAX_LINE_ITEMS) {
     return new NextResponse(
-      "Enter a quantity for at least one product variant",
+      "Дор хаяж нэг хувилбарын тоо хэмжээг оруулна уу.",
       { status: 400 }
     )
   }
@@ -56,7 +56,7 @@ export async function POST(
   try {
     const cart = await getOrSetCart(countryCode)
     if (!cart) {
-      throw new Error("Could not create a cart")
+      throw new Error("Сагс үүсгэж чадсангүй.")
     }
     await addLineItemsBulk(
       cart.id,
@@ -65,7 +65,7 @@ export async function POST(
     )
   } catch (error) {
     return new NextResponse(
-      error instanceof Error ? error.message : "Could not add items to cart",
+      error instanceof Error ? error.message : "Барааг сагсанд нэмж чадсангүй.",
       { status: 400 }
     )
   }

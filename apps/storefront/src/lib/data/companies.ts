@@ -7,10 +7,8 @@ import {
   getCacheTag,
 } from "@/lib/data/cookies"
 import {
-  StoreCompaniesResponse,
   StoreCompanyResponse,
   StoreCreateCompany,
-  StoreCreateEmployee,
   StoreEmployeeResponse,
   StoreUpdateCompany,
   StoreUpdateEmployee,
@@ -43,22 +41,25 @@ export const retrieveCompany = async (companyId: string) => {
   return company
 }
 
-export const createCompany = async (data: StoreCreateCompany) => {
-  const headers = {
-    ...(await getAuthHeaders()),
-  }
-
-  const {
-    companies: [company],
-  } = await sdk.client.fetch<StoreCompaniesResponse>(`/store/companies`, {
-    method: "POST",
-    body: data,
-    headers,
-  })
+/**
+ * Registers the customer's company. Takes the token because the customer is only
+ * logged in once this succeeds.
+ */
+export const createCompany = async (
+  data: StoreCreateCompany,
+  token: string
+) => {
+  const { company } = await sdk.client.fetch<StoreCompanyResponse>(
+    `/store/companies`,
+    {
+      method: "POST",
+      body: data,
+      headers: { authorization: `Bearer ${token}` },
+    }
+  )
 
   track("company_created", {
     company_id: company.id,
-    company_name: company.name,
   })
 
   const cacheTag = await getCacheTag("companies")
@@ -87,32 +88,6 @@ export const updateCompany = async (data: StoreUpdateCompany) => {
   revalidateTag(cacheTag, { expire: 0 })
 
   return company
-}
-
-export const createEmployee = async (data: StoreCreateEmployee) => {
-  const { company_id, ...employeeData } = data
-
-  const headers = {
-    ...(await getAuthHeaders()),
-  }
-
-  const employee = await sdk.client.fetch<StoreEmployeeResponse>(
-    `/store/companies/${company_id}/employees`,
-    {
-      method: "POST",
-      body: employeeData,
-      headers,
-    }
-  )
-
-  track("employee_created", {
-    employee_id: employee.employee.id,
-  })
-
-  const cacheTag = await getCacheTag("companies")
-  revalidateTag(cacheTag, { expire: 0 })
-
-  return employee
 }
 
 export const updateEmployee = async (data: StoreUpdateEmployee) => {

@@ -2,6 +2,7 @@
 export const adminCompanyFields = [
   "id",
   "name",
+  "registration_number",
   "logo_url",
   "email",
   "phone",

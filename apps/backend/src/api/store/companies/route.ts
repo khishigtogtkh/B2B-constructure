@@ -3,32 +3,39 @@ import type {
   MedusaResponse,
 } from "@medusajs/framework";
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
-import { createCompaniesWorkflow } from "../../../workflows/company/workflows/create-companies";
+import { registerCompanyWorkflow } from "../../../workflows/company/workflows";
 import { StoreCreateCompanyType } from "./validators";
 
+/** Registers the logged in customer's company, with them as its admin. */
 export const POST = async (
-  req: AuthenticatedMedusaRequest<
-    StoreCreateCompanyType | StoreCreateCompanyType[]
-  >,
+  req: AuthenticatedMedusaRequest<StoreCreateCompanyType>,
   res: MedusaResponse
 ) => {
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY);
 
-  const { result: createdCompanies } = await createCompaniesWorkflow.run({
-    input: Array.isArray(req.validatedBody)
-      ? req.validatedBody.map((company) => ({ ...company }))
-      : [{ ...req.validatedBody }],
-    container: req.scope,
+  const { result: createdCompany } = await registerCompanyWorkflow(
+    req.scope
+  ).run({
+    input: {
+      customer_id: req.auth_context.actor_id,
+      company: {
+        ...req.validatedBody,
+        currency_code: "mnt",
+        country: "mn",
+      },
+    },
   });
 
-  const { data: companies } = await query.graph(
+  const {
+    data: [company],
+  } = await query.graph(
     {
       entity: "companies",
       fields: req.queryConfig.fields,
-      filters: { id: createdCompanies.map((company) => company.id) },
+      filters: { id: createdCompany.id },
     },
     { throwIfKeyNotFound: true }
   );
 
-  res.json({ companies });
+  res.json({ company });
 };

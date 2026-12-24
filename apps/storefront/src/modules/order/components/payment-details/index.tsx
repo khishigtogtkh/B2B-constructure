@@ -1,61 +1,40 @@
-import { Container, Heading, Text } from "@medusajs/ui"
-
-import { getPaymentInfo, isStripeLike } from "@/lib/constants"
-import Divider from "@/modules/common/components/divider"
 import { convertToLocale } from "@/lib/util/money"
+import { getOrderStatus } from "@/lib/util/order-status"
+import { formatStoreDate } from "@/lib/util/store-date"
+import InvoiceButton from "@/modules/order/components/invoice-button"
 import { HttpTypes } from "@medusajs/types"
+import { Badge, Heading, Text } from "@medusajs/ui"
 
-type PaymentDetailsProps = {
-  order: HttpTypes.StoreOrder
-}
-
-const PaymentDetails = ({ order }: PaymentDetailsProps) => {
-  const payment = order.payment_collections?.[0].payments?.[0]
+const PaymentDetails = ({ order }: { order: HttpTypes.StoreOrder }) => {
+  const status = getOrderStatus(order)
+  const invoice = order.metadata?.invoice as { due_at: string } | undefined
+  const isWaiting =
+    order.status !== "canceled" && order.payment_status !== "captured"
 
   return (
-    <div>
-      <Heading level="h2" className="flex flex-row text-3xl-regular my-6">
-        Payment
-      </Heading>
-      <div>
-        {payment && (
-          <div className="flex items-start gap-x-1 w-full">
-            <div className="flex flex-col w-1/3">
-              <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                Payment method
-              </Text>
-              <Text
-                className="txt-medium text-ui-fg-subtle"
-                data-testid="payment-method"
-              >
-                {getPaymentInfo(payment.provider_id)?.title || payment.provider_id}
-              </Text>
-            </div>
-            <div className="flex flex-col w-2/3">
-              <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                Payment details
-              </Text>
-              <div className="flex gap-2 txt-medium text-ui-fg-subtle items-center">
-                <Container className="flex items-center h-7 w-fit p-2 bg-ui-button-neutral-hover">
-                  {getPaymentInfo(payment.provider_id)?.icon}
-                </Container>
-                <Text data-testid="payment-amount">
-                  {isStripeLike(payment.provider_id) && payment.data?.card_last4
-                    ? `**** **** **** ${payment.data.card_last4}`
-                    : `${convertToLocale({
-                        amount: payment.amount,
-                        currency_code: order.currency_code,
-                      })} paid at ${new Date(
-                        payment.created_at ?? ""
-                      ).toLocaleString()}`}
-                </Text>
-              </div>
-            </div>
-          </div>
-        )}
+    <div className="flex flex-col gap-y-3" data-testid="payment-details">
+      <div className="flex items-center justify-between gap-x-2">
+        <Heading level="h3">Төлбөр</Heading>
+        <Badge color={status.color} data-testid="order-status">
+          {status.label}
+        </Badge>
       </div>
-
-      <Divider className="mt-8" />
+      <Text className="text-ui-fg-subtle" data-testid="payment-amount">
+        {isWaiting ? "Төлөх дүн" : "Дүн"}:{" "}
+        {convertToLocale({
+          amount: order.total,
+          currency_code: order.currency_code,
+        })}
+      </Text>
+      {isWaiting && invoice && (
+        <Text className="text-ui-fg-subtle text-sm">
+          {formatStoreDate(invoice.due_at)}-ны дотор нэхэмжлэх дээрх дансаар
+          төлнө үү. Гүйлгээний утга дээр INV-{order.display_id} гэж бичээрэй.
+        </Text>
+      )}
+      {invoice && (
+        <InvoiceButton order={order} variant="primary" className="w-full h-10" />
+      )}
     </div>
   )
 }

@@ -26,7 +26,7 @@ const CheckoutTotals: React.FC<{
       <div className="flex flex-col gap-y-2 txt-medium text-ui-fg-subtle ">
         <div className="flex items-center justify-between">
           <Text className="flex gap-x-1 items-center">
-            Subtotal (excl. shipping and taxes)
+            Барааны дүн
           </Text>
           <Text
             data-testid="cart-item-subtotal"
@@ -37,7 +37,7 @@ const CheckoutTotals: React.FC<{
         </div>
         {!!discount_total && (
           <div className="flex items-center justify-between">
-            <Text>Discount</Text>
+            <Text>Хямдрал</Text>
             <Text
               className="text-ui-fg-interactive"
               data-testid="cart-discount"
@@ -48,21 +48,25 @@ const CheckoutTotals: React.FC<{
             </Text>
           </div>
         )}
-        <div className="flex items-center justify-between">
-          <Text>Shipping</Text>
-          <Text data-testid="cart-shipping" data-value={shipping_total || 0}>
-            {convertToLocale({ amount: shipping_total ?? 0, currency_code })}
-          </Text>
-        </div>
-        <div className="flex justify-between">
-          <Text className="flex gap-x-1 items-center ">Taxes</Text>
-          <Text data-testid="cart-taxes" data-value={tax_total || 0}>
-            {convertToLocale({ amount: tax_total ?? 0, currency_code })}
-          </Text>
-        </div>
+        {!!shipping_total && (
+          <div className="flex items-center justify-between">
+            <Text>Хүргэлт</Text>
+            <Text data-testid="cart-shipping" data-value={shipping_total || 0}>
+              {convertToLocale({ amount: shipping_total ?? 0, currency_code })}
+            </Text>
+          </div>
+        )}
+        {!!tax_total && (
+          <div className="flex justify-between">
+            <Text className="flex gap-x-1 items-center ">Татвар</Text>
+            <Text data-testid="cart-taxes" data-value={tax_total || 0}>
+              {convertToLocale({ amount: tax_total ?? 0, currency_code })}
+            </Text>
+          </div>
+        )}
         {!!gift_card_total && (
           <div className="flex items-center justify-between">
-            <Text>Gift card</Text>
+            <Text>Бэлгийн карт</Text>
             <Text
               className="text-ui-fg-interactive"
               data-testid="cart-gift-card-amount"
@@ -76,7 +80,7 @@ const CheckoutTotals: React.FC<{
       </div>
       <Divider className="my-2" />
       <div className="flex items-center justify-between text-ui-fg-base mb-2 txt-medium ">
-        <Text className="font-medium">Total</Text>
+        <Text className="font-medium">Нийт дүн</Text>
         <Text
           className="txt-xlarge-plus"
           data-testid="cart-total"

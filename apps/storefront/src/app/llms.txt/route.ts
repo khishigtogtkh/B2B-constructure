@@ -43,7 +43,7 @@ URLs are prefixed with a two-letter country code that sets currency and pricing,
     ", "
   )}.
 
-Anyone can browse, add to cart and check out. Signed-in company employees also get company pricing, spending limits, approval workflows and quotes from their account.
+Anyone can browse and add to cart. Companies register an account to order and to get their company pricing.
 
 ## Shop
 - [All products](${base}/store)

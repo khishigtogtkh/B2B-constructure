@@ -19,7 +19,7 @@ const CartToCsvButton = ({ cart }: CartToCsvButtonProps) => {
     setError(null)
 
     const csv = cartToCsv(cart)
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" })
+    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" })
 
     try {
       if (window.showSaveFilePicker) {
@@ -27,7 +27,7 @@ const CartToCsvButton = ({ cart }: CartToCsvButtonProps) => {
           suggestedName: "cart.csv",
           startIn: "downloads",
           types: [
-            { description: "CSV File", accept: { "text/csv": [".csv"] } },
+            { description: "CSV файл", accept: { "text/csv": [".csv"] } },
           ],
         })
         const writable = await fileHandle.createWritable()
@@ -42,8 +42,8 @@ const CartToCsvButton = ({ cart }: CartToCsvButtonProps) => {
         link.click()
         URL.revokeObjectURL(url)
       }
-    } catch (error: any) {
-      setError(error.message)
+    } catch {
+      setError("Сагсны жагсаалтыг хадгалж чадсангүй.")
     }
 
     setIsExportingCart(false)
@@ -57,7 +57,7 @@ const CartToCsvButton = ({ cart }: CartToCsvButtonProps) => {
         onClick={handleExportCart}
         isLoading={isExportingCart}
       >
-        Export Cart (.csv)
+        Сагсны жагсаалт татах (.csv)
       </Button>
       {error && <Text className="text-red-500">{error}</Text>}
     </div>

@@ -2,6 +2,7 @@
 
 import { sdk } from "@/lib/config"
 import medusaError from "@/lib/util/medusa-error"
+import { storeErrorMessage } from "@/lib/util/store-error-message"
 import { StoreApprovalResponse } from "@/types/approval"
 import { B2BCart } from "@/types/global"
 import { HttpTypes, StoreCart } from "@medusajs/types"
@@ -59,7 +60,7 @@ export async function getOrSetCart(countryCode: string) {
   const customer = await retrieveCustomer()
 
   if (!region) {
-    throw new Error(`Region not found for country code: ${countryCode}`)
+    throw new Error(`${countryCode} улсад тохирох бүс олдсонгүй.`)
   }
 
   const headers = {
@@ -97,7 +98,7 @@ export async function updateCart(data: HttpTypes.StoreUpdateCart) {
   const cartId = await getCartId()
 
   if (!cartId) {
-    throw new Error("No existing cart found, please create one before updating")
+    throw new Error("Сагс олдсонгүй. Хуудсыг шинэчлээд дахин оролдоно уу.")
   }
 
   const headers = {
@@ -126,12 +127,12 @@ export async function addToCart({
   countryCode: string
 }) {
   if (!variantId) {
-    throw new Error("Missing variant ID when adding to cart")
+    throw new Error("Барааны хувилбар сонгоно уу.")
   }
 
   const cart = await getOrSetCart(countryCode)
   if (!cart) {
-    throw new Error("Error retrieving or creating cart")
+    throw new Error("Сагсыг нээж чадсангүй.")
   }
 
   const headers = {
@@ -157,17 +158,18 @@ export async function addToCart({
     .catch(medusaError)
 }
 
+/** Adds items to the cart. `error` tells the shopper why it wasn't possible. */
 export async function addToCartBulk({
   lineItems,
   countryCode,
 }: {
   lineItems: HttpTypes.StoreAddCartLineItem[]
   countryCode: string
-}) {
+}): Promise<{ error: string | null }> {
   const cart = await getOrSetCart(countryCode)
 
   if (!cart) {
-    throw new Error("Error retrieving or creating cart")
+    throw new Error("Сагсыг нээж чадсангүй.")
   }
 
   const headers = {
@@ -180,7 +182,7 @@ export async function addToCartBulk({
       process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY
   }
 
-  await fetch(
+  const response = await fetch(
     `${process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL}/store/carts/${cart.id}/line-items/bulk`,
     {
       method: "POST",
@@ -188,13 +190,20 @@ export async function addToCartBulk({
       body: JSON.stringify({ line_items: lineItems }),
     }
   )
-    .then(async () => {
-      const fullfillmentCacheTag = await getCacheTag("fulfillment")
-      revalidateTag(fullfillmentCacheTag, { expire: 0 })
-      const cartCacheTag = await getCacheTag("carts")
-      revalidateTag(cartCacheTag, { expire: 0 })
-    })
-    .catch(medusaError)
+
+  // Returned rather than thrown: Next.js hides messages of errors thrown in
+  // server actions in production
+  if (!response.ok) {
+    const { message } = await response.json().catch(() => ({ message: null }))
+    console.error("Couldn't add to the cart", response.status, message)
+
+    return { error: storeErrorMessage(message) }
+  }
+
+  const tags = await Promise.all(["fulfillment", "carts"].map(getCacheTag))
+  tags.forEach((tag) => revalidateTag(tag, { expire: 0 }))
+
+  return { error: null }
 }
 
 export async function updateLineItem({
@@ -205,13 +214,13 @@ export async function updateLineItem({
   data: HttpTypes.StoreUpdateCartLineItem
 }) {
   if (!lineId) {
-    throw new Error("Missing lineItem ID when updating line item")
+    throw new Error("Сагсан дахь бараа олдсонгүй.")
   }
 
   const cartId = await getCartId()
 
   if (!cartId) {
-    throw new Error("Missing cart ID when updating line item")
+    throw new Error("Сагс олдсонгүй. Хуудсыг шинэчлээд дахин оролдоно уу.")
   }
 
   const headers = {
@@ -231,12 +240,12 @@ export async function updateLineItem({
 
 export async function deleteLineItem(lineId: string) {
   if (!lineId) {
-    throw new Error("Missing lineItem ID when deleting line item")
+    throw new Error("Сагсан дахь бараа олдсонгүй.")
   }
 
   const cartId = await getCartId()
   if (!cartId) {
-    throw new Error("Missing cart ID when deleting line item")
+    throw new Error("Сагс олдсонгүй. Хуудсыг шинэчлээд дахин оролдоно уу.")
   }
 
   const headers = {
@@ -257,7 +266,7 @@ export async function deleteLineItem(lineId: string) {
 export async function emptyCart() {
   const cart = await retrieveCart()
   if (!cart) {
-    throw new Error("No existing cart found when emptying cart")
+    throw new Error("Сагс олдсонгүй. Хуудсыг шинэчлээд дахин оролдоно уу.")
   }
 
   for (const item of cart.items || []) {
@@ -312,7 +321,7 @@ export async function initiatePaymentSession(
 export async function applyPromotions(codes: string[]) {
   const cartId = await getCartId()
   if (!cartId) {
-    throw new Error("No existing cart found")
+    throw new Error("Сагс олдсонгүй. Хуудсыг шинэчлээд дахин оролдоно уу.")
   }
 
   await updateCart({ promo_codes: codes })
@@ -384,14 +393,14 @@ export async function submitPromotionForm(
 export async function setShippingAddress(formData: FormData) {
   try {
     if (!formData) {
-      throw new Error("No form data found when setting addresses")
+      throw new Error("Хаягийн мэдээлэл дутуу байна.")
     }
 
     const cartId = await getCartId()
     const customer = await retrieveCustomer()
 
     if (!cartId) {
-      throw new Error("No existing cart found when setting addresses")
+      throw new Error("Сагс олдсонгүй. Хуудсыг шинэчлээд дахин оролдоно уу.")
     }
 
     const data = {
@@ -420,7 +429,7 @@ export async function setBillingAddress(formData: FormData) {
   try {
     const cartId = getCartId()
     if (!cartId) {
-      throw new Error("No existing cart found when setting billing address")
+      throw new Error("Сагс олдсонгүй. Хуудсыг шинэчлээд дахин оролдоно уу.")
     }
 
     const data = {
@@ -451,7 +460,7 @@ export async function setContactDetails(
   try {
     const cartId = getCartId()
     if (!cartId) {
-      throw new Error("No existing cart found when setting contact details")
+      throw new Error("Сагс олдсонгүй. Хуудсыг шинэчлээд дахин оролдоно уу.")
     }
     const data = {
       email: formData.get("email") as string,
@@ -469,13 +478,58 @@ export async function setContactDetails(
   }
 }
 
+/** Orders the cart for the customer's company, to be paid by invoice. */
+export async function placeInvoiceOrder(
+  _currentState: string | null,
+  formData: FormData
+): Promise<string | null> {
+  const cartId = await getCartId()
+
+  if (!cartId) {
+    return "Сагс олдсонгүй. Хуудсыг шинэчлээд дахин оролдоно уу."
+  }
+
+  const countryCode = formData.get("country_code")?.toString() ?? ""
+  let orderId: string
+
+  try {
+    const { order } = await sdk.client.fetch<{ order: { id: string } }>(
+      `/store/carts/${cartId}/place-order`,
+      {
+        method: "POST",
+        body: { notes: formData.get("notes")?.toString() ?? "" },
+        headers: { ...(await getAuthHeaders()) },
+      }
+    )
+    orderId = order.id
+  } catch (error: any) {
+    console.error("Couldn't place the order", error)
+    return storeErrorMessage(error?.message)
+  }
+
+  track("order_completed", { order_id: orderId })
+
+  const tags = await Promise.all(
+    ["carts", "orders", "products"].map(getCacheTag)
+  )
+  tags.forEach((tag) => revalidateTag(tag, { expire: 0 }))
+
+  await removeCartId()
+
+  redirect(
+    `/${
+      /^[a-z]{2}$/.test(countryCode) ? countryCode : "mn"
+    }/order/confirmed/${orderId}`
+  )
+}
+
 export async function placeOrder(
   cartId?: string
 ): Promise<HttpTypes.StoreCompleteCartResponse> {
   const id = cartId || (await getCartId())
 
   if (!id) {
-    throw new Error("No existing cart found when placing an order")
+    throw new Error("Сагс олдсонгүй. Хуудсыг шинэчлээд дахин оролдоно уу.")
   }
 
   const headers = {
@@ -521,7 +575,7 @@ export async function updateRegion(countryCode: string, currentPath: string) {
   const region = await getRegion(countryCode)
 
   if (!region) {
-    throw new Error(`Region not found for country code: ${countryCode}`)
+    throw new Error(`${countryCode} улсад тохирох бүс олдсонгүй.`)
   }
 
   if (cartId) {

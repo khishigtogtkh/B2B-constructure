@@ -34,6 +34,7 @@ const Companies = () => {
             <Table.Row>
               <Table.HeaderCell></Table.HeaderCell>
               <Table.HeaderCell>Нэр</Table.HeaderCell>
+              <Table.HeaderCell>Регистр</Table.HeaderCell>
               <Table.HeaderCell>Утас</Table.HeaderCell>
               <Table.HeaderCell>Цахим шуудан</Table.HeaderCell>
               <Table.HeaderCell>Хаяг</Table.HeaderCell>
@@ -59,9 +60,14 @@ const Companies = () => {
                     />
                   </Table.Cell>
                   <Table.Cell>{company.name}</Table.Cell>
+                  <Table.Cell>{company.registration_number || "-"}</Table.Cell>
                   <Table.Cell>{company.phone}</Table.Cell>
                   <Table.Cell>{company.email}</Table.Cell>
-                  <Table.Cell>{`${company.address}, ${company.city}, ${company.state} ${company.zip}`}</Table.Cell>
+                  <Table.Cell>
+                    {[company.address, company.city, company.state, company.zip]
+                      .filter(Boolean)
+                      .join(", ") || "-"}
+                  </Table.Cell>
                   <Table.Cell>{company.employees?.length || 0}</Table.Cell>
                   <Table.Cell>
                     {company.customer_group?.name ? (

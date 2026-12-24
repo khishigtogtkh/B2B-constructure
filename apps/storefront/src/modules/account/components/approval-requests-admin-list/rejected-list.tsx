@@ -45,5 +45,5 @@ export default async function RejectedApprovalRequestsAdminList({
     )
   }
 
-  return <Text>No requests</Text>
+  return <Text>Хүсэлт алга</Text>
 }

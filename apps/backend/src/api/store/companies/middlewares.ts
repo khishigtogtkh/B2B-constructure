@@ -4,14 +4,14 @@ import {
   validateAndTransformQuery,
 } from "@medusajs/framework";
 import { authenticate } from "@medusajs/medusa";
-import { ensureRole } from "../../middlewares/ensure-role";
+import { ensureCompanyAccess } from "../../middlewares/ensure-company-access";
 import {
   storeCompanyQueryConfig,
   storeEmployeeQueryConfig,
 } from "./query-config";
 import {
   StoreCreateCompany,
-  StoreCreateEmployee,
+  StoreUpdateCompany,
   StoreGetCompanyParams,
   StoreGetEmployeeParams,
   StoreUpdateApprovalSettings,
@@ -24,16 +24,6 @@ export const storeCompaniesMiddlewares: MiddlewareRoute[] = [
     method: "ALL",
     matcher: "/store/companies*",
     middlewares: [authenticate("customer", ["session", "bearer"])],
-  },
-  {
-    method: ["GET"],
-    matcher: "/store/companies",
-    middlewares: [
-      validateAndTransformQuery(
-        StoreGetCompanyParams,
-        storeCompanyQueryConfig.list
-      ),
-    ],
   },
   {
     method: ["POST"],
@@ -50,6 +40,7 @@ export const storeCompaniesMiddlewares: MiddlewareRoute[] = [
     method: ["GET"],
     matcher: "/store/companies/:id",
     middlewares: [
+      ensureCompanyAccess("member"),
       validateAndTransformQuery(
         StoreGetCompanyParams,
         storeCompanyQueryConfig.retrieve
@@ -60,6 +51,8 @@ export const storeCompaniesMiddlewares: MiddlewareRoute[] = [
     method: ["POST"],
     matcher: "/store/companies/:id",
     middlewares: [
+      ensureCompanyAccess("admin"),
+      validateAndTransformBody(StoreUpdateCompany),
       validateAndTransformQuery(
         StoreGetCompanyParams,
         storeCompanyQueryConfig.retrieve
@@ -72,18 +65,7 @@ export const storeCompaniesMiddlewares: MiddlewareRoute[] = [
     method: ["GET"],
     matcher: "/store/companies/:id/employees",
     middlewares: [
-      validateAndTransformQuery(
-        StoreGetEmployeeParams,
-        storeEmployeeQueryConfig.list
-      ),
-    ],
-  },
-  {
-    method: ["POST"],
-    matcher: "/store/companies/:id/employees",
-    middlewares: [
-      ensureRole("company_admin"),
-      validateAndTransformBody(StoreCreateEmployee),
+      ensureCompanyAccess("member"),
       validateAndTransformQuery(
         StoreGetEmployeeParams,
         storeEmployeeQueryConfig.list
@@ -92,8 +74,9 @@ export const storeCompaniesMiddlewares: MiddlewareRoute[] = [
   },
   {
     method: ["GET"],
-    matcher: "/store/companies/:id/employees/:employee_id",
+    matcher: "/store/companies/:id/employees/:employeeId",
     middlewares: [
+      ensureCompanyAccess("member"),
       validateAndTransformQuery(
         StoreGetEmployeeParams,
         storeEmployeeQueryConfig.retrieve
@@ -102,9 +85,9 @@ export const storeCompaniesMiddlewares: MiddlewareRoute[] = [
   },
   {
     method: ["POST"],
-    matcher: "/store/companies/:id/employees/:employee_id",
+    matcher: "/store/companies/:id/employees/:employeeId",
     middlewares: [
-      ensureRole("company_admin"),
+      ensureCompanyAccess("admin"),
       validateAndTransformBody(StoreUpdateEmployee),
       validateAndTransformQuery(
         StoreGetEmployeeParams,
@@ -113,10 +96,15 @@ export const storeCompaniesMiddlewares: MiddlewareRoute[] = [
     ],
   },
   {
+    method: ["DELETE"],
+    matcher: "/store/companies/:id/employees/:employeeId",
+    middlewares: [ensureCompanyAccess("admin")],
+  },
+  {
     method: ["POST"],
     matcher: "/store/companies/:id/approval-settings",
     middlewares: [
-      ensureRole("company_admin"),
+      ensureCompanyAccess("admin"),
       validateAndTransformBody(StoreUpdateApprovalSettings),
     ],
   },

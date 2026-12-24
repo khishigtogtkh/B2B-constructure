@@ -8,8 +8,7 @@ import LocalizedClientLink from "@/modules/common/components/localized-client-li
 import Item from "@/modules/order/components/item"
 import OrderDetails from "@/modules/order/components/order-details"
 import OrderSummary from "@/modules/order/components/order-summary"
-import ShippingDetails from "@/modules/order/components/shipping-details"
-import BillingDetails from "@/modules/order/components/billing-details"
+import PaymentDetails from "@/modules/order/components/payment-details"
 
 type OrderDetailsTemplateProps = {
   order: HttpTypes.StoreOrder
@@ -27,7 +26,7 @@ const OrderDetailsTemplate: React.FC<OrderDetailsTemplateProps> = ({
           data-testid="back-to-overview-button"
         >
           <Button variant="secondary">
-            <ArrowUturnLeft /> Back
+            <ArrowUturnLeft /> Буцах
           </Button>
         </LocalizedClientLink>
       </div>
@@ -52,16 +51,9 @@ const OrderDetailsTemplate: React.FC<OrderDetailsTemplateProps> = ({
             <OrderDetails order={order} />
           </Container>
 
-          {(!!order.shipping_address || !!order.shipping_methods?.length) && (
-            <Container>
-              <ShippingDetails order={order} />
-            </Container>
-          )}
-          {!!order.billing_address && (
-            <Container>
-              <BillingDetails order={order} />
-            </Container>
-          )}
+          <Container>
+            <PaymentDetails order={order} />
+          </Container>
         </div>
       </div>
     </div>

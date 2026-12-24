@@ -1,6 +1,7 @@
 "use client"
 
 import { signout } from "@/lib/data/customer"
+import { QUOTES_APPROVALS_ENABLED } from "@/lib/features"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import ChevronDown from "@/modules/common/icons/chevron-down"
 import FilePlus from "@/modules/common/icons/file-plus"
@@ -38,13 +39,13 @@ const AccountNav = ({
           >
             <>
               <ChevronDown className="transform rotate-90" />
-              <span>Account</span>
+              <span>Миний бүртгэл</span>
             </>
           </LocalizedClientLink>
         ) : (
           <>
             <div className="text-xl-semi mb-4 px-8">
-              Hello {customer?.first_name}
+              Сайн байна уу, {customer?.first_name}
             </div>
             <div className="text-base-regular">
               <ul>
@@ -57,7 +58,7 @@ const AccountNav = ({
                     <>
                       <div className="flex items-center gap-x-2">
                         <User size={20} />
-                        <span>Profile</span>
+                        <span>Хувийн мэдээлэл</span>
                       </div>
                       <ChevronDown className="transform -rotate-90" />
                     </>
@@ -72,7 +73,7 @@ const AccountNav = ({
                     <>
                       <div className="flex items-center gap-x-2">
                         <BuildingStorefront width={20} />
-                        <span>Company</span>
+                        <span>Байгууллага</span>
                       </div>
                       <ChevronDown className="transform -rotate-90" />
                     </>
@@ -87,7 +88,7 @@ const AccountNav = ({
                     <>
                       <div className="flex items-center gap-x-2">
                         <MapPin size={20} />
-                        <span>Addresses</span>
+                        <span>Хаяг</span>
                       </div>
                       <ChevronDown className="transform -rotate-90" />
                     </>
@@ -101,12 +102,12 @@ const AccountNav = ({
                   >
                     <div className="flex items-center gap-x-2">
                       <Package size={20} />
-                      <span>Orders</span>
+                      <span>Захиалга</span>
                     </div>
                     <ChevronDown className="transform -rotate-90" />
                   </LocalizedClientLink>
                 </li>
-                {customer?.employee?.is_admin && (
+                {QUOTES_APPROVALS_ENABLED && customer?.employee?.is_admin && (
                   <li>
                     <LocalizedClientLink
                       href="/account/approvals"
@@ -115,25 +116,27 @@ const AccountNav = ({
                     >
                       <div className="flex items-center gap-x-2">
                         <FilePlus size={16} />
-                        <span>Approvals</span>
+                        <span>Худалдан авах хүсэлт</span>
                       </div>
                       <ChevronDown className="transform -rotate-90" />
                     </LocalizedClientLink>
                   </li>
                 )}
-                <li>
-                  <LocalizedClientLink
-                    href="/account/quotes"
-                    className="flex items-center justify-between py-4 border-b border-gray-200 px-8"
-                    data-testid="quotes-link"
-                  >
-                    <div className="flex items-center gap-x-2">
-                      <FilePlus size={16} />
-                      <span>Quotes</span>
-                    </div>
-                    <ChevronDown className="transform -rotate-90" />
-                  </LocalizedClientLink>
-                </li>
+                {QUOTES_APPROVALS_ENABLED && (
+                  <li>
+                    <LocalizedClientLink
+                      href="/account/quotes"
+                      className="flex items-center justify-between py-4 border-b border-gray-200 px-8"
+                      data-testid="quotes-link"
+                    >
+                      <div className="flex items-center gap-x-2">
+                        <FilePlus size={16} />
+                        <span>Үнийн санал</span>
+                      </div>
+                      <ChevronDown className="transform -rotate-90" />
+                    </LocalizedClientLink>
+                  </li>
+                )}
                 <li>
                   <button
                     type="button"
@@ -143,7 +146,7 @@ const AccountNav = ({
                   >
                     <div className="flex items-center gap-x-2">
                       <ArrowRightOnRectangle />
-                      <span>Log out</span>
+                      <span>Гарах</span>
                     </div>
                     <ChevronDown className="transform -rotate-90" />
                   </button>
@@ -162,7 +165,7 @@ const AccountNav = ({
                 route={route!}
                 data-testid="overview-link"
               >
-                Overview
+                Ерөнхий
               </AccountNavLink>
             </li>
             <li>
@@ -171,7 +174,7 @@ const AccountNav = ({
                 route={route!}
                 data-testid="profile-link"
               >
-                Profile
+                Хувийн мэдээлэл
               </AccountNavLink>
             </li>
             <li>
@@ -180,7 +183,7 @@ const AccountNav = ({
                 route={route!}
                 data-testid="company-link"
               >
-                Company
+                Байгууллага
               </AccountNavLink>
             </li>
             <li>
@@ -189,7 +192,7 @@ const AccountNav = ({
                 route={route!}
                 data-testid="addresses-link"
               >
-                Addresses
+                Хаяг
               </AccountNavLink>
             </li>
             <li>
@@ -198,17 +201,17 @@ const AccountNav = ({
                 route={route!}
                 data-testid="orders-link"
               >
-                Orders
+                Захиалга
               </AccountNavLink>
             </li>
-            {customer?.employee?.is_admin && (
+            {QUOTES_APPROVALS_ENABLED && customer?.employee?.is_admin && (
               <li>
                 <AccountNavLink
                   href="/account/approvals"
                   route={route!}
                   data-testid="approvals-link"
                 >
-                  Approvals{" "}
+                  Худалдан авах хүсэлт{" "}
                   {numPendingApprovals > 0 && (
                     <span className="bg-blue-500 text-white text-xs px-1.5 py-px rounded-full">
                       {numPendingApprovals}
@@ -217,22 +220,24 @@ const AccountNav = ({
                 </AccountNavLink>
               </li>
             )}
-            <li>
-              <AccountNavLink
-                href="/account/quotes"
-                route={route!}
-                data-testid="quotes-link"
-              >
-                Quotes
-              </AccountNavLink>
-            </li>
+            {QUOTES_APPROVALS_ENABLED && (
+              <li>
+                <AccountNavLink
+                  href="/account/quotes"
+                  route={route!}
+                  data-testid="quotes-link"
+                >
+                  Үнийн санал
+                </AccountNavLink>
+              </li>
+            )}
             <li className="text-neutral-400 hover:text-neutral-950">
               <button
                 type="button"
                 onClick={handleLogout}
                 data-testid="logout-button"
               >
-                Log out
+                Гарах
               </button>
             </li>
           </ul>

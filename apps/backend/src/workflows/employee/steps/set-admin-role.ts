@@ -24,7 +24,7 @@ export const setAdminRoleStep = createStep(
     );
 
     if (employee.customer?.has_account === false) {
-      return new StepResponse(undefined, input);
+      return new StepResponse(undefined, null);
     }
 
     const {
@@ -41,7 +41,7 @@ export const setAdminRoleStep = createStep(
     );
 
     if (!customer.email) {
-      return new StepResponse(undefined, input);
+      return new StepResponse(undefined, null);
     }
 
     const {
@@ -59,30 +59,45 @@ export const setAdminRoleStep = createStep(
       Modules.AUTH
     );
 
-    if (providerIdentity) {
-      await authModuleService.updateProviderIdentities([
-        {
-          id: providerIdentity.id,
-          user_metadata: {
-            role: "company_admin",
-          },
-        },
-      ]);
+    if (!providerIdentity) {
+      return new StepResponse(undefined, null);
     }
 
-    return new StepResponse(undefined, input);
+    const previousMetadata = providerIdentity.user_metadata ?? null;
+
+    await authModuleService.updateProviderIdentities([
+      {
+        id: providerIdentity.id,
+        user_metadata: {
+          role: "company_admin",
+        },
+      },
+    ]);
+
+    return new StepResponse(undefined, {
+      id: providerIdentity.id,
+      user_metadata: previousMetadata,
+    });
   },
-  async (input: { providerIdentityId: string }, { container }) => {
+  async (
+    previous: {
+      id: string;
+      user_metadata: Record<string, unknown> | null;
+    } | null,
+    { container }
+  ) => {
+    if (!previous) {
+      return;
+    }
+
     const authModuleService = container.resolve<IAuthModuleService>(
       Modules.AUTH
     );
 
     await authModuleService.updateProviderIdentities([
       {
-        id: input.providerIdentityId,
-        user_metadata: {
-          role: null,
-        },
+        id: previous.id,
+        user_metadata: previous.user_metadata ?? { role: null },
       },
     ]);
   }

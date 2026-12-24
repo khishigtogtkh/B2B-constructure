@@ -105,7 +105,7 @@ const AdyenPaymentButton = ({
         onError: (error) => {
           // Closing a wallet's payment sheet isn't an error worth showing.
           if (error.name !== "CANCEL") {
-            setErrorMessage("Could not process the payment. Please try again.")
+            setErrorMessage("Төлбөр хийж чадсангүй. Дахин оролдох эсвэл өөр төлбөрийн арга сонгоно уу.")
           }
         },
       })
@@ -130,7 +130,7 @@ const AdyenPaymentButton = ({
     }
 
     mount().catch(() => {
-      setErrorMessage("Could not load the payment methods.")
+      setErrorMessage("Төлбөрийн аргуудыг ачаалж чадсангүй.")
     })
 
     return () => {
@@ -144,7 +144,7 @@ const AdyenPaymentButton = ({
   if (notReady) {
     return (
       <Button className="w-full" disabled size="large" data-testid={dataTestId}>
-        Place order
+        Захиалах
       </Button>
     )
   }
@@ -156,7 +156,7 @@ const AdyenPaymentButton = ({
         error={
           clientKey
             ? errorMessage
-            : "Adyen client key is missing. Set the NEXT_PUBLIC_ADYEN_CLIENT_KEY environment variable."
+            : "Adyen төлбөрийн тохиргоо дутуу байна. Дэлгүүртэй холбогдоно уу."
         }
         data-testid="adyen-payment-error-message"
       />

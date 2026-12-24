@@ -6,8 +6,8 @@ import { notFound } from "next/navigation"
 export const dynamicParams = true
 
 export const metadata: Metadata = {
-  title: "Store",
-  description: "Explore all of our products.",
+  title: "Дэлгүүр",
+  description: "Бүх бүтээгдэхүүнтэй танилцаарай.",
 }
 
 export default async function StorePage(props: {

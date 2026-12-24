@@ -3,6 +3,7 @@
 import { isAdyen, isManual, isPaypal, isStripeLike } from "@/lib/constants"
 import { createCartApproval, placeOrder } from "@/lib/data/cart"
 import { getPaymentErrorMessage } from "@/lib/util/payment-error"
+import { storeErrorMessage } from "@/lib/util/store-error-message"
 import ErrorMessage from "@/modules/checkout/components/error-message"
 import Button from "@/modules/common/components/button"
 import Spinner from "@/modules/common/icons/spinner"
@@ -100,7 +101,7 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
         />
       )
     default:
-      return <Button disabled>Select a payment method</Button>
+      return <Button disabled>Төлбөрийн арга сонгох</Button>
   }
 }
 
@@ -125,7 +126,7 @@ const RequestApprovalButton = ({
     setSubmitting(true)
 
     await createCartApproval(cart.id, cart.customer!.id).catch((err) => {
-      toast.error(err.message)
+      toast.error(storeErrorMessage(err.message))
     })
 
     setSubmitting(false)
@@ -136,10 +137,10 @@ const RequestApprovalButton = ({
       <Container className="flex flex-col gap-y-2">
         <Text className="text-neutral-700-950 text-xs text-center">
           {requires_admin_approval && requires_sales_manager_approval
-            ? "This order requires approval by both a company admin and a sales manager."
+            ? "Энэ захиалгыг байгууллагын админ болон борлуулалтын менежер хоёулаа зөвшөөрөх шаардлагатай."
             : requires_admin_approval
-            ? "This order requires approval by a company admin."
-            : "This order requires approval by a sales manager."}
+            ? "Энэ захиалгыг байгууллагын админаар батлуулна уу."
+            : "Энэ захиалгыг борлуулалтын менежерээр батлуулна уу."}
         </Text>
         <Button
           className="w-full h-10 rounded-full shadow-none"
@@ -147,7 +148,7 @@ const RequestApprovalButton = ({
           onClick={createApproval}
           isLoading={submitting}
         >
-          {isPendingAdminApproval ? "Approval Requested" : "Request Approval"}
+          {isPendingAdminApproval ? "Хүсэлт илгээсэн" : "Зөвшөөрөл хүсэх"}
         </Button>
       </Container>
     </>
@@ -168,7 +169,7 @@ const GiftCardPaymentButton = ({ cart }: { cart: B2BCart }) => {
       isLoading={submitting}
       data-testid="submit-order-button"
     >
-      Place order
+      Захиалах
     </Button>
   )
 }
@@ -278,7 +279,7 @@ const StripePaymentButton = ({
         isLoading={submitting}
         data-testid={dataTestId}
       >
-        Place order
+        Захиалах
       </Button>
       <ErrorMessage
         error={errorMessage}
@@ -322,13 +323,13 @@ const PayPalPaymentButton = ({
       ?.authorize()
       .then((authorization) => {
         if (authorization.status !== "COMPLETED") {
-          setErrorMessage(`An error occurred, status: ${authorization.status}`)
+          setErrorMessage(`Төлбөрийн хүсэлт амжилтгүй боллоо. Төлөв — ${authorization.status}`)
           return
         }
         onPaymentCompleted()
       })
       .catch(() => {
-        setErrorMessage(`An unknown error occurred, please try again.`)
+        setErrorMessage(`Алдаа гарлаа. Дахин оролдоно уу.`)
         setSubmitting(false)
       })
   }
@@ -394,7 +395,7 @@ const ManualTestPaymentButton = ({
         size="large"
         data-testid="submit-order-button"
       >
-        Place order
+        Захиалах
       </Button>
       <ErrorMessage
         error={errorMessage}

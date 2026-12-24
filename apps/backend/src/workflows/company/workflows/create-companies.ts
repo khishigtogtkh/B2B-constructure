@@ -8,11 +8,13 @@ import { APPROVAL_MODULE } from "../../../modules/approval";
 import { COMPANY_MODULE } from "../../../modules/company";
 import { ModuleCreateCompany } from "../../../types";
 import { createApprovalSettingsStep } from "../../../workflows/approval/steps/create-approval-settings";
-import { createCompaniesStep } from "../steps";
+import { createCompaniesStep, validateRegistrationNumbersStep } from "../steps";
 
 export const createCompaniesWorkflow = createWorkflow(
   "create-companies",
   function (input: ModuleCreateCompany[]) {
+    validateRegistrationNumbersStep(input);
+
     const companies = createCompaniesStep(input);
 
     const approvalSettings = createApprovalSettingsStep(companies);

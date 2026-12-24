@@ -1,4 +1,5 @@
 import { fetchQuote, fetchQuotePreview } from "@/lib/data/quotes"
+import { QUOTES_APPROVALS_ENABLED } from "@/lib/features"
 import { notFound } from "next/navigation"
 import QuoteDetails from "../../components/quote-details"
 
@@ -7,6 +8,10 @@ type Props = {
 }
 
 export default async function QuoteDetailsPage(props: Props) {
+  if (!QUOTES_APPROVALS_ENABLED) {
+    return notFound()
+  }
+
   const params = await props.params
   const { quote } = await fetchQuote(params.id, {})
   const {

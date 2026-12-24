@@ -94,7 +94,7 @@ const ImageGallery = ({ product }: ImageGalleryProps) => {
         {images.length > 1 && (
           <div className="flex flex-row gap-x-2 self-end small:self-auto">
             <IconButton
-              aria-label="Previous image"
+              aria-label="Өмнөх зураг"
               disabled={selectedImageIndex === 0}
               className="rounded-full items-center justify-center"
               onClick={() => handleArrowClick("left")}
@@ -102,7 +102,7 @@ const ImageGallery = ({ product }: ImageGalleryProps) => {
               <ArrowLeftMini />
             </IconButton>
             <IconButton
-              aria-label="Next image"
+              aria-label="Дараагийн зураг"
               disabled={selectedImageIndex === images.length - 1}
               className="rounded-full items-center justify-center"
               onClick={() => handleArrowClick("right")}
@@ -118,7 +118,7 @@ const ImageGallery = ({ product }: ImageGalleryProps) => {
               className="flex aspect-[1/1] w-8 h-8 rounded-rounded"
               onClick={() => handleImageClick(image)}
               role="button"
-              aria-label={`Show image ${index + 1}`}
+              aria-label={`Зураг ${index + 1} харуулах`}
             >
               <Image
                 src={image.url}

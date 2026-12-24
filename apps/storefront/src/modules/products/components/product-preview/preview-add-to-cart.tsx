@@ -2,7 +2,7 @@
 
 import { addToCartEventBus } from "@/lib/data/cart-event-bus"
 import { StoreProduct, StoreRegion } from "@medusajs/types"
-import { Button } from "@medusajs/ui"
+import { Button, Text } from "@medusajs/ui"
 import ShoppingBag from "@/modules/common/icons/shopping-bag"
 import { useState } from "react"
 
@@ -14,6 +14,11 @@ const PreviewAddToCart = ({
   region: StoreRegion
 }) => {
   const [isAdding, setIsAdding] = useState(false)
+
+  // Products can be published before they have a price in this region
+  const hasPrice =
+    typeof product.variants?.[0]?.calculated_price?.calculated_amount ===
+    "number"
 
   const handleAddToCart = async () => {
     if (!product?.variants?.[0]?.id) return null
@@ -35,10 +40,18 @@ const PreviewAddToCart = ({
 
     setIsAdding(false)
   }
+  if (!hasPrice) {
+    return (
+      <Text className="text-neutral-600 text-xs self-center">
+        Үнэ тодорхойгүй
+      </Text>
+    )
+  }
+
   return (
     <Button
       className="rounded-full p-3 border-none shadow-none"
-      aria-label={`Add ${product.title} to cart`}
+      aria-label={`${product.title} барааг сагсанд нэмэх`}
       onClick={(e) => {
         e.preventDefault()
         handleAddToCart()

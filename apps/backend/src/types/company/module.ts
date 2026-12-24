@@ -15,6 +15,7 @@ export enum ModuleCompanySpendingLimitResetFrequency {
 export type ModuleCompany = {
   id: string;
   name: string;
+  registration_number: string | null;
   phone: string;
   email: string;
   address: string | null;
@@ -33,16 +34,17 @@ export type ModuleCompany = {
 
 export type ModuleCreateCompany = {
   name: string;
+  registration_number?: string | null;
   phone: string;
   email: string;
-  address: string | null;
-  city: string | null;
-  state: string | null;
-  zip: string | null;
-  country: string | null;
-  logo_url: string | null;
+  address?: string | null;
+  city?: string | null;
+  state?: string | null;
+  zip?: string | null;
+  country?: string | null;
+  logo_url?: string | null;
   currency_code: string;
-  spending_limit_reset_frequency: ModuleCompanySpendingLimitResetFrequency | null;
+  spending_limit_reset_frequency?: ModuleCompanySpendingLimitResetFrequency | null;
 };
 
 export interface ModuleUpdateCompany extends Partial<ModuleCompany> {

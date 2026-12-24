@@ -1,37 +1,40 @@
 import { retrieveCart } from "@/lib/data/cart"
+import { retrieveCompany } from "@/lib/data/companies"
 import { retrieveCustomer } from "@/lib/data/customer"
-import Wrapper from "@/modules/checkout/components/payment-wrapper"
-import CheckoutForm from "@/modules/checkout/templates/checkout-form"
-import CheckoutSummary from "@/modules/checkout/templates/checkout-summary"
-import { B2BCart } from "@/types/global"
+import InvoiceCheckout from "@/modules/checkout/templates/invoice-checkout"
 import { Metadata } from "next"
-import { notFound } from "next/navigation"
+import { redirect } from "next/navigation"
 
 export const metadata: Metadata = {
-  title: "Checkout",
+  title: "Захиалга баталгаажуулах",
 }
 
 export default async function Checkout(props: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
+  params: Promise<{ countryCode: string }>
 }) {
-  const searchParams = await props.searchParams
-  const cartId = searchParams.cartId as string
-  const cart = (await retrieveCart(cartId)) as B2BCart
+  const { countryCode } = await props.params
+  const [cart, customer] = await Promise.all([
+    retrieveCart(),
+    retrieveCustomer(),
+  ])
 
-  if (!cart) {
-    return notFound()
+  if (!cart?.items?.length) {
+    redirect(`/${countryCode}/cart`)
   }
 
-  const customer = await retrieveCustomer()
+  if (!customer) {
+    redirect(`/${countryCode}/account?return_to=cart`)
+  }
+
+  const companyId = customer.employee?.company_id
+  const company = companyId ? await retrieveCompany(companyId) : null
 
   return (
-    <Wrapper cart={cart}>
-      <div className="grid grid-cols-1 small:grid-cols-[1fr_416px] content-container gap-2 py-24 h-full">
-        <CheckoutForm cart={cart} customer={customer} />
-        <div className="relative">
-          <CheckoutSummary cart={cart} />
-        </div>
-      </div>
-    </Wrapper>
+    <InvoiceCheckout
+      cart={cart}
+      customer={customer}
+      company={company}
+      countryCode={countryCode}
+    />
   )
 }

@@ -1,4 +1,5 @@
 import { listApprovals } from "@/lib/data/approvals"
+import { QUOTES_APPROVALS_ENABLED } from "@/lib/features"
 import AccountNav from "@/modules/account/components/account-nav"
 import { B2BCustomer } from "@/types"
 import { ApprovalStatusType, ApprovalType } from "@/types/approval"
@@ -13,12 +14,16 @@ const AccountLayout: React.FC<AccountLayoutProps> = async ({
   customer,
   children,
 }) => {
-  const { carts_with_approvals } = await listApprovals({
-    type: ApprovalType.ADMIN,
-    status: ApprovalStatusType.PENDING,
-  })
+  let numPendingApprovals = 0
 
-  const numPendingApprovals = carts_with_approvals?.length || 0
+  if (QUOTES_APPROVALS_ENABLED) {
+    const { carts_with_approvals } = await listApprovals({
+      type: ApprovalType.ADMIN,
+      status: ApprovalStatusType.PENDING,
+    })
+
+    numPendingApprovals = carts_with_approvals?.length || 0
+  }
 
   return (
     <div

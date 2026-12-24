@@ -1,3 +1,4 @@
+import { formatStoreDate } from "@/lib/util/store-date"
 import { HttpTypes } from "@medusajs/types"
 import { Heading, Text } from "@medusajs/ui"
 
@@ -11,28 +12,29 @@ const OrderDetails = ({ order }: OrderDetailsProps) => {
   return (
     <>
       <Heading level="h3" className="mb-2">
-        Details
+        Дэлгэрэнгүй
       </Heading>
 
       <div className="text-sm text-ui-fg-subtle overflow-auto">
         <div className="flex justify-between">
-          <Text>Order Number</Text>
+          <Text>Захиалгын дугаар</Text>
           <Text>#{order.display_id}</Text>
         </div>
 
         <div className="flex justify-between mb-2">
-          <Text>Order Date</Text>
-          <Text>
-            {" "}
-            {createdAt.getDate()}-{createdAt.getMonth()}-
-            {createdAt.getFullYear()}
-          </Text>
+          <Text>Захиалсан огноо</Text>
+          <Text> {formatStoreDate(createdAt)}</Text>
         </div>
 
-        <Text>
-          We have sent the order confirmation details to{" "}
-          <span className="font-semibold">{order.email}</span>.
-        </Text>
+        <div className="flex justify-between">
+          <Text>Авах арга</Text>
+          <Text>Агуулахаас авах</Text>
+        </div>
+        {!!order.metadata?.notes && (
+          <Text className="mt-2 whitespace-pre-line">
+            Тэмдэглэл: {String(order.metadata.notes)}
+          </Text>
+        )}
       </div>
     </>
   )

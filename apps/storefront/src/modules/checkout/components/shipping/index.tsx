@@ -14,6 +14,12 @@ import { Container, Heading, Text, clx } from "@medusajs/ui"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useState } from "react"
 
+function shippingLabel(name?: string | null) {
+  if (name === "Standard Shipping") return "Энгийн хүргэлт"
+  if (name === "Express Shipping") return "Шуурхай хүргэлт"
+  return name
+}
+
 type ShippingProps = {
   cart: B2BCart
   availableShippingMethods: HttpTypes.StoreCartShippingOption[] | null
@@ -74,7 +80,7 @@ const Shipping: React.FC<ShippingProps> = ({
                 !isOpen && cart.shipping_methods?.length === 0,
             })}
           >
-            Delivery Method
+            Хүргэлтийн арга
             {!isOpen && (cart.shipping_methods?.length ?? 0) > 0 && (
               <CheckCircleSolid />
             )}
@@ -90,7 +96,7 @@ const Shipping: React.FC<ShippingProps> = ({
                   className="text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
                   data-testid="edit-delivery-button"
                 >
-                  Edit
+                  Засах
                 </button>
               </Text>
             )}
@@ -120,7 +126,7 @@ const Shipping: React.FC<ShippingProps> = ({
                       <Radio
                         checked={option.id === selectedShippingMethod?.id}
                       />
-                      <span className="text-base-regular">{option.name}</span>
+                      <span className="text-base-regular">{shippingLabel(option.name)}</span>
                     </div>
                     <span className="justify-self-end text-ui-fg-base">
                       {convertToLocale({
@@ -148,7 +154,7 @@ const Shipping: React.FC<ShippingProps> = ({
               disabled={!cart.shipping_methods?.[0]}
               data-testid="submit-delivery-option-button"
             >
-              Next step
+              Үргэлжлүүлэх
             </Button>
           </div>
         </div>
@@ -158,7 +164,7 @@ const Shipping: React.FC<ShippingProps> = ({
           <div className="text-small-regular pt-2">
             <div className="flex flex-col w-full">
               <Text className="txt-medium text-ui-fg-subtle">
-                {selectedShippingMethod?.name}{" "}
+                {shippingLabel(selectedShippingMethod?.name)}{" "}
                 {convertToLocale({
                   amount: selectedShippingMethod?.amount!,
                   currency_code: cart?.currency_code,

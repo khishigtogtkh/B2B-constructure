@@ -57,7 +57,7 @@ export async function GET(
   const resolved = await resolveRegion(country ?? undefined)
   if (!resolved) {
     return textResponse(
-      "This store does not ship to the requested country",
+      "Сонгосон улс руу хүргэлт хийх боломжгүй.",
       400
     )
   }
@@ -66,7 +66,7 @@ export async function GET(
     items.map((item) => item.variant_id)
   )
   if (missing.length) {
-    return textResponse(`Unknown items: ${missing.join(", ")}`, 404)
+    return textResponse(`Бараа олдсонгүй — ${missing.join(", ")}`, 404)
   }
 
   let cartId: string
@@ -74,7 +74,7 @@ export async function GET(
     cartId = await createCartWithItems(resolved.region.id, items)
   } catch {
     return textResponse(
-      "One or more items in this link can't be purchased",
+      "Холбоос дахь зарим барааг худалдан авах боломжгүй байна.",
       400
     )
   }
