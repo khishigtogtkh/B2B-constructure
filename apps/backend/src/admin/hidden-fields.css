@@ -1,0 +1,99 @@
+/*
+ * Product fields the store doesn't use: discounts, type, collection, tags and
+ * sales channels. The dashboard has no setting for hiding a field, so they are
+ * matched by input name. They keep their default values, and a new product still
+ * joins the store's default sales channel. Check after upgrading
+ * @medusajs/dashboard.
+ */
+
+/* Creating a product */
+#organize > div:has(input[name="discountable"]),
+#organize > div:has(input[name="type_id"]),
+#organize > div > div:has(input[name="tags"]),
+#organize:has(input[name="discountable"]) > div:last-child,
+/* Editing a product */
+form div.flex-col.gap-y-2:has(input[name="discountable"]),
+form div.flex-col.gap-y-2:has(input[name="type_id"]),
+form div.flex-col.gap-y-2:has(input[name="collection_id"]),
+form div.flex-col.gap-y-2:has(input[name="tag_ids"]) {
+  display: none;
+}
+
+/*
+ * The dashboard's own ways to add a product and a category. The
+ * `material-list` and `category-list` widgets replace them. Their pages
+ * still open by address.
+ */
+a[href$="/app/products/create"],
+a[href$="/app/categories/create"] {
+  display: none;
+}
+
+/*
+ * The product, category, order and stock pages are one table each, so the
+ * column on their right has nothing left in it. Without this it would still take up its width.
+ */
+div:has(> div > [data-material-page]),
+div:has(> div > [data-category-page]),
+div:has(> div > [data-order-page]),
+div:has(> div > [data-stock-page]) {
+  display: block;
+}
+
+/*
+ * The order list without its export button and the column with the country's
+ * flag, which is always the same. The list is told apart by that button's link.
+ */
+a[href*="/orders/export"],
+div:has(> div > a[href*="/orders/export"]) :is(th, td):last-child {
+  display: none;
+}
+
+/*
+ * The order list's filters and search go in its heading. Narrow screens keep
+ * them in a row of their own.
+ */
+@media (min-width: 1024px) {
+  div:has(> div > a[href*="/orders/export"]):has(> div > div input[name="q"]) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+
+    /* Puts what is inside the heading and the table straight into the grid */
+    > div {
+      display: contents;
+    }
+
+    > div:first-child > :first-child {
+      padding: 1rem 0 1rem 1.5rem;
+    }
+
+    /* The filters and the search */
+    > div:nth-child(2) > div:first-child {
+      grid-row: 1;
+      grid-column: 2;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      border: 0;
+      padding: 1rem 1.5rem 1rem 1rem;
+
+      > div:first-child {
+        width: auto;
+        max-width: none;
+
+        > div {
+          max-width: none;
+          justify-content: flex-end;
+        }
+      }
+    }
+
+    /* The table */
+    > div:nth-child(2) > div:last-child {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      min-width: 0;
+      border-top: 1px solid var(--border-base);
+    }
+  }
+}

@@ -2,7 +2,6 @@ import { defineRouteConfig } from "@medusajs/admin-sdk";
 import { BuildingStorefront } from "@medusajs/icons";
 import {
   Avatar,
-  Badge,
   Container,
   Heading,
   Table,
@@ -10,16 +9,14 @@ import {
   Toaster,
 } from "@medusajs/ui";
 import { QueryCompany } from "../../../types";
-import { useAdminCustomerGroups, useCompanies } from "../../hooks/api";
+import { useCompanies } from "../../hooks/api";
 import { CompanyActionsMenu, CompanyCreateDrawer } from "./components";
 
 const Companies = () => {
   const { data, isPending } = useCompanies({
     fields:
-      "*employees,*employees.customer,*employees.company,*customer_group,*approval_settings",
+      "*employees,*employees.customer,*employees.company,*approval_settings",
   });
-
-  const { data: customerGroups } = useAdminCustomerGroups();
 
   return (
     <>
@@ -39,7 +36,6 @@ const Companies = () => {
               <Table.HeaderCell>Цахим шуудан</Table.HeaderCell>
               <Table.HeaderCell>Хаяг</Table.HeaderCell>
               <Table.HeaderCell>Ажилтнууд</Table.HeaderCell>
-              <Table.HeaderCell>Харилцагчийн бүлэг</Table.HeaderCell>
               <Table.HeaderCell>Үйлдэл</Table.HeaderCell>
             </Table.Row>
           </Table.Header>
@@ -69,20 +65,8 @@ const Companies = () => {
                       .join(", ") || "-"}
                   </Table.Cell>
                   <Table.Cell>{company.employees?.length || 0}</Table.Cell>
-                  <Table.Cell>
-                    {company.customer_group?.name ? (
-                      <Badge size="small" color="blue">
-                        {company.customer_group.name}
-                      </Badge>
-                    ) : (
-                      "-"
-                    )}
-                  </Table.Cell>
                   <Table.Cell onClick={(e) => e.stopPropagation()}>
-                    <CompanyActionsMenu
-                      company={company}
-                      customerGroups={customerGroups}
-                    />
+                    <CompanyActionsMenu company={company} />
                   </Table.Cell>
                 </Table.Row>
               ))}

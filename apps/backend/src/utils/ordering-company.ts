@@ -5,8 +5,8 @@ import {
 } from "@medusajs/framework/utils";
 
 /**
- * The company a customer orders for. Orders are invoiced to it, so it has to
- * exist and have a registration number.
+ * The company a customer orders for. Orders are invoiced to it, so everything
+ * an invoice shows about the buyer has to be filled in.
  */
 export const getOrderingCompany = async (
   customerId: string | null | undefined,
@@ -44,10 +44,21 @@ export const getOrderingCompany = async (
     );
   }
 
-  if (!company.registration_number) {
+  const missing = Object.entries({
+    "регистрийн дугаар": company.registration_number,
+    "байгууллагын нэр": company.name,
+    "хот, аймаг": company.city,
+    хаяг: company.address,
+    утас: company.phone || customer.phone,
+    "холбоо барих хүний нэр": customer.first_name || customer.last_name,
+  })
+    .filter(([, value]) => !value?.trim())
+    .map(([label]) => label);
+
+  if (missing.length) {
     throw new MedusaError(
       MedusaError.Types.NOT_ALLOWED,
-      "Байгууллагын регистрийн дугаар бүртгэгдээгүй байна. Борлуулагчтай холбогдоно уу."
+      `Захиалахын тулд дараахыг бөглөнө үү: ${missing.join(", ")}.`
     );
   }
 

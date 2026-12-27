@@ -41,20 +41,18 @@ export const retrieveCompany = async (companyId: string) => {
   return company
 }
 
-/**
- * Registers the customer's company. Takes the token because the customer is only
- * logged in once this succeeds.
- */
-export const createCompany = async (
-  data: StoreCreateCompany,
-  token: string
-) => {
+/** Registers the logged in customer's company, with them as its admin. */
+export const createCompany = async (data: StoreCreateCompany) => {
+  const headers = {
+    ...(await getAuthHeaders()),
+  }
+
   const { company } = await sdk.client.fetch<StoreCompanyResponse>(
     `/store/companies`,
     {
       method: "POST",
       body: data,
-      headers: { authorization: `Bearer ${token}` },
+      headers,
     }
   )
 
@@ -62,8 +60,9 @@ export const createCompany = async (
     company_id: company.id,
   })
 
-  const cacheTag = await getCacheTag("companies")
-  revalidateTag(cacheTag, { expire: 0 })
+  // The customer now belongs to it as well
+  const tags = await Promise.all(["companies", "customers"].map(getCacheTag))
+  tags.forEach((tag) => revalidateTag(tag, { expire: 0 }))
 
   return company
 }

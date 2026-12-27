@@ -1,3 +1,4 @@
+import { loginHref, withoutCountry } from "@/lib/util/login"
 import { HttpTypes } from "@medusajs/types"
 import { NextRequest, NextResponse } from "next/server"
 
@@ -26,14 +27,14 @@ async function waitForBackendInDevelopment() {
       return
     } catch {
       if (attempt === 0) {
-        console.log(`Waiting for the Medusa backend at ${BACKEND_URL}...`)
+        console.log(`Waiting for the Barilga backend at ${BACKEND_URL}...`)
       }
       await new Promise((resolve) => setTimeout(resolve, 1000))
     }
   }
 
   console.error(
-    `The Medusa backend at ${BACKEND_URL} isn't answering. Is it running?`
+    `The Barilga backend at ${BACKEND_URL} isn't answering. Is it running?`
   )
 }
 
@@ -47,7 +48,7 @@ async function getRegionMap(cacheId: string) {
     let regions: HttpTypes.StoreRegion[] | undefined
 
     try {
-      // Fetch regions from Medusa. We can't use the JS client here because middleware is running on Edge and the client needs a Node environment.
+      // Fetch regions from Barilga. We can't use the JS client here because middleware is running on Edge and the client needs a Node environment.
       ;({ regions } = await fetch(`${BACKEND_URL}/store/regions`, {
         headers: {
           "x-publishable-api-key": PUBLISHABLE_API_KEY!,
@@ -76,7 +77,7 @@ async function getRegionMap(cacheId: string) {
 
     if (!regions?.length) {
       throw new Error(
-        "No regions found. Please set up regions in your Medusa Admin."
+        "No regions found. Please set up regions in your Barilga Admin."
       )
     }
 
@@ -120,7 +121,7 @@ async function getCountryCode(
   } catch (error) {
     if (process.env.NODE_ENV === "development") {
       console.error(
-        "Middleware.ts: Error getting the country code. Did you set up regions in your Medusa Admin and define a NEXT_PUBLIC_MEDUSA_BACKEND_URL environment variable?"
+        "Middleware.ts: Error getting the country code. Did you set up regions in your Barilga Admin and define a NEXT_PUBLIC_MEDUSA_BACKEND_URL environment variable?"
       )
     }
   }
@@ -136,6 +137,26 @@ async function setCacheId(request: NextRequest, response: NextResponse) {
   const newCacheId = crypto.randomUUID()
   response.cookies.set("_medusa_cache_id", newCacheId, { maxAge: 60 * 60 * 24 })
   return newCacheId
+}
+
+/** Guests who open a page of the account log in first, and then get there. */
+function loginInstead(request: NextRequest, countryCode?: string) {
+  const { pathname, search, searchParams } = request.nextUrl
+  const path = withoutCountry(pathname)
+
+  if (
+    request.cookies.get("_medusa_jwt")?.value ||
+    !/^\/account(\/|$)/.test(path)
+  ) {
+    return null
+  }
+
+  const next =
+    searchParams.get("return_to") === "checkout" ? "/checkout" : path + search
+  return NextResponse.redirect(
+    new URL(`/${countryCode}${loginHref(next)}`, request.url),
+    307
+  )
 }
 
 /**
@@ -170,6 +191,9 @@ export async function middleware(request: NextRequest) {
   // Serve the page directly instead of redirecting to set the cache cookie, and
   // serve the default region at "/", so cookieless agents and crawlers get content.
   if ((urlHasCountryCode && (!cartId || cartIdCookie)) || isRoot) {
+    const login = loginInstead(request, countryCode)
+    if (login) return login
+
     const pageResponse = isRoot
       ? NextResponse.rewrite(new URL(`/${countryCode}`, request.url))
       : NextResponse.next()

@@ -1,0 +1,41 @@
+.people {
+  max-width: 640px;
+  padding-top: 22px;
+}
+.people h2 {
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.people ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 30px;
+}
+.people li {
+  display: grid;
+  grid-template-columns: 36px auto;
+  column-gap: 10px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.people li > span {
+  display: grid;
+  place-items: center;
+  grid-row: span 2;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: white;
+  font-size: 13px;
+  font-weight: 650;
+}
+.people small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: #5b6c81;
+}

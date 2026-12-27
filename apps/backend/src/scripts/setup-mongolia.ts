@@ -3,18 +3,13 @@ import {
   ContainerRegistrationKeys,
   MedusaError,
   Modules,
-  ProductStatus,
 } from "@medusajs/framework/utils";
 import {
-  createInventoryLevelsWorkflow,
-  createProductCategoriesWorkflow,
-  createProductsWorkflow,
   createRegionsWorkflow,
   createShippingOptionsWorkflow,
   createStockLocationsWorkflow,
   createTaxRegionsWorkflow,
   linkSalesChannelsToStockLocationWorkflow,
-  updateProductsWorkflow,
   updateStoresWorkflow,
 } from "@medusajs/medusa/core-flows";
 import { DEFAULT_REGION_STORE_POLICIES } from "../utils/region-store-policies";
@@ -24,52 +19,16 @@ const COUNTRY = "mn";
 const WAREHOUSE = "Улаанбаатар агуулах";
 const PICKUP = "Агуулахаас авах";
 
-/** SKUs of the electronics that `initial-data-seed.ts` creates. */
-const DEMO_SKUS = [
-  "256-BLUE",
-  "WEBCAM-BLACK",
-  "PHONE-256-PURPLE",
-  "ACME-MONITOR-WHITE",
-  "HEADPHONE-BLACK",
-  "KEYBOARD-BLACK",
-  "MOUSE-BLACK",
-  "SPEAKER-BLACK",
-];
-
-/** Trial products, prices and stock. Replace them with real ones in the admin. */
-const PRODUCTS = [
-  {
-    title: "Плитаны цавуу A",
-    handle: "plitany-tsavuu-a",
-    category: "Заслын материал",
-    description: "Шал, хананы плита наах хуурай хольц. Туршилтын бараа.",
-    metadata: { "Зарах нэгж": "уут" },
-    option: "Савлагаа",
-    variants: [
-      { value: "25 кг / уут", sku: "GLUE-A-25", price: 30000, stock: 150 },
-      { value: "5 кг / уут", sku: "GLUE-A-05", price: 8000, stock: 40 },
-    ],
-  },
-  {
-    title: "Шалны плита B",
-    handle: "shalny-plita-b",
-    category: "Плита",
-    description: "60 × 60 см хэмжээтэй шалны плита. Туршилтын бараа.",
-    metadata: { "Зарах нэгж": "хайрцаг" },
-    option: "Хэмжээ",
-    variants: [
-      { value: "60 × 60 см / хайрцаг", sku: "TILE-B-60", price: 48000, stock: 80 },
-    ],
-  },
-];
-
 /**
- * Sets the store up for Mongolia: currency, region, tax, warehouse, pickup,
- * categories and trial products. Existing records are left alone, so it can be run again.
+ * Sets the store up for Mongolia: currency, region, tax, warehouse and pickup.
+ * Existing records are left alone, so it can be run again. A new database gets
+ * it from `src/migration-scripts/initial-data-seed.ts`.
  *
  * Usage: pnpm medusa exec ./src/scripts/setup-mongolia.ts
  */
-export default async function setupMongolia({ container }: ExecArgs) {
+export default async function setupMongolia({
+  container,
+}: Pick<ExecArgs, "container">) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER);
   const query = container.resolve(ContainerRegistrationKeys.QUERY);
   const link = container.resolve(ContainerRegistrationKeys.LINK);
@@ -247,121 +206,6 @@ export default async function setupMongolia({ container }: ExecArgs) {
       ],
     });
     logger.info(`Created the shipping option "${PICKUP}".`);
-  }
-
-  // Categories. Names are trimmed because some were typed with a leading tab.
-  const { data: categories } = await query.graph({
-    entity: "product_category",
-    fields: ["id", "name"],
-  });
-  const categoryIds = new Map(categories.map((c) => [c.name.trim(), c.id]));
-  const missingCategories = [
-    ...new Set(PRODUCTS.map((p) => p.category)),
-  ].filter((name) => !categoryIds.has(name));
-
-  if (missingCategories.length) {
-    const { result } = await createProductCategoriesWorkflow(container).run({
-      input: {
-        product_categories: missingCategories.map((name) => ({
-          name,
-          is_active: true,
-        })),
-      },
-    });
-    result.forEach((c) => categoryIds.set(c.name, c.id));
-    logger.info(`Created categories: ${missingCategories.join(", ")}.`);
-  }
-
-  // Trial products
-  const { data: existingProducts } = await query.graph({
-    entity: "product",
-    fields: ["handle"],
-    filters: { handle: PRODUCTS.map((p) => p.handle) },
-  });
-  const existingHandles = new Set(existingProducts.map((p) => p.handle));
-  const newProducts = PRODUCTS.filter((p) => !existingHandles.has(p.handle));
-
-  if (newProducts.length) {
-    await createProductsWorkflow(container).run({
-      input: {
-        products: newProducts.map((product) => ({
-          title: product.title,
-          handle: product.handle,
-          description: product.description,
-          metadata: product.metadata,
-          status: ProductStatus.PUBLISHED,
-          category_ids: [categoryIds.get(product.category)!],
-          shipping_profile_id: shippingProfile?.id,
-          sales_channels: [{ id: salesChannelId }],
-          options: [
-            {
-              title: product.option,
-              values: product.variants.map((v) => v.value),
-            },
-          ],
-          variants: product.variants.map((v) => ({
-            title: v.value,
-            sku: v.sku,
-            options: { [product.option]: v.value },
-            manage_inventory: true,
-            allow_backorder: false,
-            prices: [{ currency_code: CURRENCY, amount: v.price }],
-          })),
-        })),
-      },
-    });
-    logger.info(`Created ${newProducts.length} trial products.`);
-  }
-
-  // Opening stock, only for items that aren't stocked in the warehouse yet
-  const stockBySku = new Map(
-    PRODUCTS.flatMap((p) => p.variants).map((v) => [v.sku, v.stock])
-  );
-  const { data: inventoryItems } = await query.graph({
-    entity: "inventory_item",
-    fields: ["id", "sku", "location_levels.location_id"],
-    filters: { sku: [...stockBySku.keys()] },
-  });
-  const unstocked = inventoryItems.filter(
-    (item) =>
-      !item.location_levels?.some((level) => level?.location_id === locationId)
-  );
-
-  if (unstocked.length) {
-    await createInventoryLevelsWorkflow(container).run({
-      input: {
-        inventory_levels: unstocked.map((item) => ({
-          inventory_item_id: item.id,
-          location_id: locationId,
-          stocked_quantity: stockBySku.get(item.sku!)!,
-        })),
-      },
-    });
-    logger.info(`Set the opening stock of ${unstocked.length} items.`);
-  }
-
-  // Hide the demo electronics. They stay in the admin as drafts.
-  const { data: demoVariants } = await query.graph({
-    entity: "product_variant",
-    fields: ["product.id", "product.status"],
-    filters: { sku: DEMO_SKUS },
-  });
-  const demoProductIds = [
-    ...new Set(
-      demoVariants.flatMap(({ product }) =>
-        product?.status === ProductStatus.PUBLISHED ? [product.id] : []
-      )
-    ),
-  ];
-
-  if (demoProductIds.length) {
-    await updateProductsWorkflow(container).run({
-      input: {
-        selector: { id: demoProductIds },
-        update: { status: ProductStatus.DRAFT },
-      },
-    });
-    logger.info(`Moved ${demoProductIds.length} demo products to draft.`);
   }
 
   logger.info("Mongolia setup is complete.");

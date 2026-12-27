@@ -1,6 +1,6 @@
 /**
  * Product search index definition. Files under `src/search` are imported by
- * Medusa's search index loader before the app boots; `defineSearchIndex` does
+ * Barilga's search index loader before the app boots; `defineSearchIndex` does
  * the registering, so this file only has to declare the index.
  */
 import type { SearchTypes } from '@medusajs/framework/types'

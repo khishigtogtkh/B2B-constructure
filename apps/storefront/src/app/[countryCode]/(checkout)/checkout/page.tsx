@@ -23,7 +23,7 @@ export default async function Checkout(props: {
   }
 
   if (!customer) {
-    redirect(`/${countryCode}/account?return_to=cart`)
+    redirect(`/${countryCode}/login?next=/checkout`)
   }
 
   const companyId = customer.employee?.company_id

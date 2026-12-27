@@ -89,7 +89,11 @@ const CartDrawer = ({
     if (
       itemRef.current !== totalItems &&
       !pathname.includes("/cart") &&
-      !pathname.includes("/account")
+      !pathname.includes("/account") &&
+      // These pages confirm the change themselves.
+      !pathname.includes("/categories/") &&
+      !pathname.includes("/products/") &&
+      !/^\/[a-z]{2}\/?$/.test(pathname)
     ) {
       timedOpen()
       return
@@ -103,7 +107,7 @@ const CartDrawer = ({
     close()
   }, [pathname])
 
-  const checkoutPath = customer ? "/checkout" : "/account?return_to=cart"
+  const checkoutPath = customer ? "/checkout" : "/login?next=/checkout"
 
   return (
     <>

@@ -18,8 +18,9 @@ export function storeErrorMessage(message?: string | null) {
     return "Картын төлбөрийг зөвшөөрсөнгүй. Өөр төлбөрийн арга сонгоно уу."
   if (/card|cvc|expiry/i.test(message))
     return "Картын мэдээллээ шалгаад дахин оролдоно уу."
-  if (/shipping option|shipping method/i.test(message))
-    return "Хүргэлтийн хаяг, аргаа шалгана уу."
+  // There is no delivery to choose, so this is never the customer's mistake.
+  if (/shipping (option|method|profile)/i.test(message))
+    return "Сагсанд захиалах боломжгүй бараа байна. Борлуулагчтай холбогдоно уу."
   if (/network|failed to fetch/i.test(message))
     return "Холболт тасарлаа. Интернэт холболтоо шалгаад дахин оролдоно уу."
   return "Хүсэлтийг биелүүлж чадсангүй. Мэдээллээ шалгаад дахин оролдоно уу."

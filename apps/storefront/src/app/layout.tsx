@@ -1,6 +1,6 @@
 import { getBaseURL } from "@/lib/util/env"
 import { Toaster } from "@medusajs/ui"
-import { Analytics } from "@vercel/analytics/next"
+import Analytics from "@/modules/layout/components/analytics"
 import { GeistSans } from "geist/font/sans"
 import { Metadata } from "next"
 import "@/styles/globals.css"

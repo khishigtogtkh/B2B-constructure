@@ -1,0 +1,291 @@
+.wrap {
+  --blue: #104fc6;
+  --edge: #d9e0eb;
+  width: min(94%, 1500px);
+  margin: 20px auto 56px;
+  font-size: 14px;
+  color: #152139;
+  min-height: 70vh;
+}
+.wrap button,
+.wrap select,
+.wrap label {
+  cursor: pointer;
+}
+.wrap button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.wrap a:hover,
+.empty a,
+.empty button,
+.wrap td a {
+  color: var(--blue);
+}
+.wrap input[type="checkbox"] {
+  accent-color: var(--blue);
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+.wrap label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+}
+.crumbs {
+  color: #637086;
+  margin-bottom: 26px;
+  line-height: 1.8;
+}
+.crumbs b {
+  color: #233454;
+}
+.children,
+.chips,
+.pages,
+.top,
+.bar,
+.mode {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.children,
+.chips,
+.top {
+  flex-wrap: wrap;
+}
+.children {
+  display: none;
+}
+.children a,
+.wrap select,
+.mobile,
+.pages button,
+.mode {
+  border: 1px solid #cdd6e4;
+  border-radius: 7px;
+  background: white;
+  padding: 9px 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+.layout {
+  display: grid;
+  grid-template-columns: clamp(225px, 20vw, 295px) minmax(0, 1fr);
+  gap: 28px;
+}
+.layout aside {
+  border-right: 1px solid var(--edge);
+  padding-right: 22px;
+}
+/* Stays in place under the header (133px) while the products scroll by. When
+   the filters are taller than the screen, they scroll on their own. */
+.layout aside > * {
+  position: sticky;
+  top: 145px;
+  min-width: 0;
+  max-height: calc(100dvh - 157px);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.layout aside > *::-webkit-scrollbar {
+  display: none;
+}
+.top h1 {
+  font-size: clamp(23px, 2vw, 32px);
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  margin-right: auto;
+}
+.top span {
+  color: #617086;
+  font-size: 16px;
+  letter-spacing: 0;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.mode {
+  padding: 0;
+  overflow: hidden;
+  gap: 0;
+}
+.mode button {
+  padding: 11px;
+}
+.mode button[aria-pressed="true"],
+.primary,
+.chips button[aria-pressed="true"] {
+  background: var(--blue);
+  color: white;
+}
+.mobile {
+  display: none;
+}
+.chips {
+  margin: 16px 0;
+}
+.chips button {
+  padding: 6px 12px;
+  border-radius: 7px;
+  color: #153e79;
+  background: #e6efff;
+}
+.layout section {
+  scroll-margin-top: 145px;
+}
+.layout section[aria-busy="true"] {
+  opacity: 0.58;
+}
+.layout section > p {
+  font-size: 13px;
+  color: #566782;
+  margin-bottom: 12px;
+}
+.grid,
+.list {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+.wrap dialog h2 {
+  font-weight: 650;
+  font-size: 18px;
+  line-height: 1.35;
+}
+.wrap small {
+  font-size: 13px;
+  color: #59677b;
+}
+.primary {
+  padding: 10px;
+  border-radius: 7px;
+  font-weight: 600;
+  min-height: 40px;
+  font-size: 13px;
+}
+.primary:hover {
+  background: #083b9b;
+}
+.list {
+  grid-template-columns: 1fr;
+}
+.pages {
+  justify-content: center;
+  margin: 28px auto;
+}
+.empty {
+  padding: 50px 0;
+}
+.bar {
+  position: sticky;
+  bottom: 14px;
+  width: fit-content;
+  margin: auto;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: #102b56;
+  color: white;
+  z-index: 10;
+  gap: 20px;
+}
+.wrap dialog {
+  margin: auto;
+  border-radius: 12px;
+  padding: 22px;
+  max-width: 94vw;
+  max-height: 88dvh;
+  color: inherit;
+}
+.wrap dialog::backdrop {
+  background: #11244366;
+}
+.wrap table {
+  margin-top: 16px;
+}
+.wrap td,
+.wrap th {
+  text-align: left;
+  border: 1px solid var(--edge);
+  padding: 12px;
+  min-width: 110px;
+}
+.close {
+  display: block;
+  margin-left: auto;
+  color: var(--blue);
+}
+@media (max-width: 1120px) {
+  .layout {
+    gap: 16px;
+  }
+}
+@media (max-width: 900px) {
+  .children {
+    display: flex;
+    flex-wrap: nowrap;
+    margin-bottom: 14px;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  /* They scroll sideways, rather than squeeze together. */
+  .children a {
+    flex-shrink: 0;
+  }
+  .layout {
+    display: block;
+  }
+  .layout aside {
+    display: none;
+  }
+  .mobile {
+    display: block;
+  }
+  .wrap dialog {
+    width: min(440px, 96vw);
+  }
+  .wrap dialog .primary {
+    width: 100%;
+    /* How many are left is always in sight, however long the filters are. */
+    position: sticky;
+    bottom: 0;
+  }
+  .top h1 {
+    width: 100%;
+  }
+  .mode {
+    margin-left: auto;
+  }
+}
+@media (max-width: 620px) {
+  .wrap {
+    font-size: 13px;
+    margin-top: 10px;
+  }
+  .crumbs {
+    margin-bottom: 14px;
+  }
+  .grid,
+  .top,
+  .list {
+    gap: 8px;
+  }
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .top select,
+  .mobile {
+    padding: 8px 5px;
+  }
+  .mode button {
+    padding: 8px;
+  }
+  .wrap small {
+    font-size: 12px;
+  }
+}

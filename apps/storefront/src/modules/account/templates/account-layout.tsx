@@ -4,6 +4,7 @@ import AccountNav from "@/modules/account/components/account-nav"
 import { B2BCustomer } from "@/types"
 import { ApprovalStatusType, ApprovalType } from "@/types/approval"
 import React from "react"
+import styles from "./account-layout.module.css"
 
 interface AccountLayoutProps {
   customer: B2BCustomer | null
@@ -26,23 +27,16 @@ const AccountLayout: React.FC<AccountLayoutProps> = async ({
   }
 
   return (
-    <div
-      className="flex-1 small:py-12 bg-neutral-100"
-      data-testid="account-page"
-    >
-      <div className="flex-1 content-container h-full max-w-7xl mx-auto flex flex-col">
-        <div className="grid grid-cols-1  small:grid-cols-[240px_1fr] py-12">
-          <div>
-            {customer && (
-              <AccountNav
-                customer={customer}
-                numPendingApprovals={numPendingApprovals}
-              />
-            )}
-          </div>
-          <div className="flex-1">{children}</div>
-        </div>
+    <div className={styles.account} data-testid="account-page">
+      <div className={styles.menu}>
+        {customer && (
+          <AccountNav
+            customer={customer}
+            numPendingApprovals={numPendingApprovals}
+          />
+        )}
       </div>
+      <div className={styles.content}>{children}</div>
     </div>
   )
 }

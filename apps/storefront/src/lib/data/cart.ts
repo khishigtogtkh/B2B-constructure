@@ -2,6 +2,7 @@
 
 import { sdk } from "@/lib/config"
 import medusaError from "@/lib/util/medusa-error"
+import type { BuyerValues } from "@/lib/util/buyer"
 import { storeErrorMessage } from "@/lib/util/store-error-message"
 import { StoreApprovalResponse } from "@/types/approval"
 import { B2BCart } from "@/types/global"
@@ -17,6 +18,7 @@ import {
   removeCartId,
   setCartId,
 } from "./cookies"
+import { saveBuyer, type SaveBuyerResult } from "./buyer"
 import { retrieveCustomer } from "./customer"
 import { getRegion } from "./regions"
 
@@ -478,18 +480,31 @@ export async function setContactDetails(
   }
 }
 
-/** Orders the cart for the customer's company, to be paid by invoice. */
-export async function placeInvoiceOrder(
-  _currentState: string | null,
-  formData: FormData
-): Promise<string | null> {
+/**
+ * Orders the cart for the customer's company, to be paid by invoice. Details
+ * they filled in are saved first, and stay saved if the order itself fails.
+ */
+export async function placeInvoiceOrder({
+  countryCode,
+  notes,
+  buyer,
+}: {
+  countryCode: string
+  notes: string
+  buyer: BuyerValues
+}): Promise<SaveBuyerResult> {
   const cartId = await getCartId()
 
   if (!cartId) {
-    return "Сагс олдсонгүй. Хуудсыг шинэчлээд дахин оролдоно уу."
+    return { message: "Сагс олдсонгүй. Хуудсыг шинэчлээд дахин оролдоно уу." }
   }
 
-  const countryCode = formData.get("country_code")?.toString() ?? ""
+  const problem = await saveBuyer(buyer)
+
+  if (problem) {
+    return problem
+  }
+
   let orderId: string
 
   try {
@@ -497,14 +512,14 @@ export async function placeInvoiceOrder(
       `/store/carts/${cartId}/place-order`,
       {
         method: "POST",
-        body: { notes: formData.get("notes")?.toString() ?? "" },
+        body: { notes },
         headers: { ...(await getAuthHeaders()) },
       }
     )
     orderId = order.id
   } catch (error: any) {
     console.error("Couldn't place the order", error)
-    return storeErrorMessage(error?.message)
+    return { message: storeErrorMessage(error?.message) }
   }
 
   track("order_completed", { order_id: orderId })

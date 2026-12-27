@@ -1,7 +1,10 @@
 /dist
 .env
+.env.production
 .DS_Store
 /uploads
+/private
+/static/private-*
 /node_modules
 yarn-error.log
 

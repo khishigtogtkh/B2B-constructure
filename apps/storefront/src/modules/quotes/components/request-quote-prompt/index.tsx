@@ -28,7 +28,7 @@ export const RequestQuotePrompt = ({
               <Dialog.Close asChild>
                 <LocalizedClientLink
                   className="text-blue-500 cursor-pointer"
-                  href="/account"
+                  href="/login"
                 >
                   Нэвтрэх
                 </LocalizedClientLink>
@@ -37,7 +37,7 @@ export const RequestQuotePrompt = ({
               <Dialog.Close>
                 <LocalizedClientLink
                   className="text-blue-500 cursor-pointer"
-                  href="/account"
+                  href="/register"
                 >
                   бүртгэл үүсгэх
                 </LocalizedClientLink>

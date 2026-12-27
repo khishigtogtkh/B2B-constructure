@@ -17,9 +17,8 @@ export type StoreCreateCompany = {
   city: string
 }
 
-export type StoreUpdateCompany = Partial<
-  Omit<StoreCreateCompany, "registration_number">
-> & {
+/** A registration number can only be filled in while there is none. */
+export type StoreUpdateCompany = Partial<StoreCreateCompany> & {
   id: string
 }
 

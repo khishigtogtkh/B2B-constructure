@@ -1,15 +1,25 @@
 "use client"
 
+import { sizeAndUnit } from "@/lib/util/size-and-unit"
 import { placeInvoiceOrder } from "@/lib/data/cart"
-import ItemsPreviewTemplate from "@/modules/cart/templates/preview"
-import CheckoutTotals from "@/modules/checkout/components/checkout-totals"
-import ErrorMessage from "@/modules/checkout/components/error-message"
-import { SubmitButton } from "@/modules/checkout/components/submit-button"
-import Divider from "@/modules/common/components/divider"
+import {
+  BUYER_FIELDS,
+  BuyerErrors,
+  buyerErrors,
+  buyerValues,
+  canEditField,
+  missingFields,
+} from "@/lib/util/buyer"
+import { INVOICE_DUE_DAYS } from "@/lib/util/invoice"
+import { convertToLocale } from "@/lib/util/money"
+import BuyerFields, {
+  focusFirstError,
+} from "@/modules/checkout/components/buyer-fields"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
+import Thumbnail from "@/modules/products/components/thumbnail"
 import { B2BCart, B2BCustomer, QueryCompany } from "@/types"
-import { Container, Heading, Label, Text, Textarea } from "@medusajs/ui"
-import { useActionState } from "react"
+import { FormEvent, useState, useTransition } from "react"
+import styles from "./invoice-checkout.module.css"
 
 type InvoiceCheckoutProps = {
   cart: B2BCart
@@ -18,114 +28,277 @@ type InvoiceCheckoutProps = {
   countryCode: string
 }
 
-/** Checkout on one page: review the order, then get an invoice for it. */
-const InvoiceCheckout = ({
+/**
+ * Checkout on one page. Only details that aren't saved yet are asked for, so
+ * from the second order on there is nothing to fill in.
+ */
+export default function InvoiceCheckout({
   cart,
   customer,
   company,
   countryCode,
-}: InvoiceCheckoutProps) => {
-  const [message, formAction] = useActionState(placeInvoiceOrder, null)
+}: InvoiceCheckoutProps) {
+  const saved = buyerValues(customer, company)
+  const missing = missingFields(saved)
+  const editable = BUYER_FIELDS.filter((field) =>
+    canEditField(field, customer, company)
+  )
+  const blocked = missing.filter((field) => !editable.includes(field))
 
-  const details = company
-    ? [
-        ["Байгууллага", company.name],
-        ["Регистр", company.registration_number],
-        ["Хаяг", [company.city, company.address].filter(Boolean).join(", ")],
-        ["Утас", company.phone],
-        [
-          "Хариуцсан хүн",
-          [customer.last_name, customer.first_name].filter(Boolean).join(" "),
-        ],
-        ["Имэйл", customer.email],
-      ]
-    : []
+  const [edits, setEdits] = useState<Partial<typeof saved>>({})
+  const [errors, setErrors] = useState<BuyerErrors>({})
+  const [message, setMessage] = useState<string | null>(null)
+  const [isEditing, setEditing] = useState(false)
+  const [hasNotes, setHasNotes] = useState(false)
+  const [notes, setNotes] = useState("")
+  const [isPending, startTransition] = useTransition()
 
-  const problem = !company
-    ? "Таны эрх байгууллагад бүртгэлгүй байна. Гараад «Бүртгүүлэх» маягтыг ижил имэйл, нууц үгээр бөглөнө үү."
-    : !company.registration_number
-    ? "Байгууллагын регистрийн дугаар бүртгэгдээгүй байна. Борлуулагчтай холбогдоно уу."
-    : null
+  const values = {
+    ...saved,
+    city: saved.city || "Улаанбаатар",
+    ...edits,
+  }
+  const fields = isEditing
+    ? editable
+    : missing.filter((field) => editable.includes(field))
+  const isNew = !company
+
+  const money = (amount: number) =>
+    convertToLocale({ amount, currency_code: cart.currency_code })
+  const items = [...(cart.items ?? [])].sort((a, b) =>
+    (a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1
+  )
+  const total = money(cart.total ?? 0)
+
+  function changeErrors(changes: BuyerErrors) {
+    setErrors((current) => ({ ...current, ...changes }))
+  }
+
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault()
+    if (isPending || blocked.length) return
+
+    const found = buyerErrors(values, fields)
+    setErrors(found)
+    setMessage(null)
+    if (Object.keys(found).length) {
+      focusFirstError(found, fields)
+      return
+    }
+
+    startTransition(async () => {
+      const problem = await placeInvoiceOrder({
+        countryCode,
+        notes,
+        buyer: values,
+      }).catch((error) => {
+        // A redirect to the order that was placed
+        if (error?.digest?.startsWith?.("NEXT_REDIRECT")) throw error
+        return {
+          message:
+            "Холболт тасарлаа. Интернэт холболтоо шалгаад дахин оролдоно уу.",
+          errors: undefined,
+        }
+      })
+      if (!problem) return
+
+      if (problem.errors) {
+        setErrors(problem.errors)
+        focusFirstError(problem.errors, BUYER_FIELDS)
+      } else {
+        // The details are saved by now, only the order didn't go through
+        setEditing(false)
+      }
+      setMessage(problem.message ?? null)
+    })
+  }
+
+  const line = [saved.city, saved.address].filter(Boolean).join(", ")
+  const contact = [saved.contact_name, saved.phone].filter(Boolean).join(", ")
+  const canEdit = editable.some((field) => saved[field])
 
   return (
     <form
-      action={formAction}
-      className="grid grid-cols-1 small:grid-cols-[1fr_416px] content-container gap-2 py-12"
+      noValidate
+      onSubmit={handleSubmit}
+      className={styles.checkout}
       data-testid="invoice-checkout"
     >
-      <input type="hidden" name="country_code" value={countryCode} />
+      <div>
+        <p className={styles.mini}>
+          <span>{items.length} бараа</span>
+          <span>{total}</span>
+        </p>
+        <h1>Захиалга баталгаажуулах</h1>
+        <p className={styles.lead}>
+          {blocked.length
+            ? "Байгууллагын мэдээлэл дутуу байна."
+            : isNew
+            ? "Эдгээрийг нэг л удаа бөглөнө. Дараагийн захиалгад бэлэн байна."
+            : missing.length
+            ? "Дутууг нь бөглөөд захиална уу. Дараагийн захиалгад бэлэн байна."
+            : "Мэдээлэл бэлэн. Шалгаад захиална уу."}
+        </p>
 
-      <div className="flex flex-col gap-y-2">
-        <LocalizedClientLink
-          href="/cart"
-          className="text-sm text-neutral-500 hover:text-neutral-700 mb-2"
-        >
-          ← Сагс руу буцах
-        </LocalizedClientLink>
-
-        {company && (
-          <Container className="p-6">
-            <div className="flex items-center justify-between mb-4">
-              <Heading level="h2">Нэхэмжлэх авах байгууллага</Heading>
-              <LocalizedClientLink
-                href="/account/company"
-                className="text-sm underline text-neutral-500"
+        {fields.length > 0 && (
+          <div className={styles.section} data-testid="buyer-fields">
+            <BuyerFields
+              fields={fields}
+              values={values}
+              errors={errors}
+              onChange={(changes) =>
+                setEdits((current) => ({ ...current, ...changes }))
+              }
+              onErrors={changeErrors}
+            />
+            {isEditing && (
+              <button
+                type="button"
+                className={styles.link}
+                onClick={() => {
+                  setEditing(false)
+                  setEdits({})
+                  setErrors({})
+                }}
               >
-                Засах
-              </LocalizedClientLink>
-            </div>
-            <div className="grid small:grid-cols-2 gap-4">
-              {details.map(([label, value]) => (
-                <div key={label}>
-                  <Text className="text-neutral-500 text-sm">{label}</Text>
-                  <Text className="text-neutral-950">{value || "-"}</Text>
-                </div>
-              ))}
-            </div>
-          </Container>
+                Болих
+              </button>
+            )}
+          </div>
         )}
 
-        <Container className="p-6">
-          <Label htmlFor="notes">Тэмдэглэл (заавал биш)</Label>
-          <Textarea
-            id="notes"
-            name="notes"
-            maxLength={1000}
-            className="mt-2"
-            placeholder="Борлуулагчид хэлэх зүйл"
-          />
-        </Container>
+        {!isNew && !isEditing && (
+          <section className={styles.section}>
+            <h2>Захиалагч</h2>
+            <div className={styles.buyer} data-testid="buyer-summary">
+              <div>
+                <b>{saved.company_name}</b>
+                {saved.registration_number && (
+                  <span>Регистр {saved.registration_number}</span>
+                )}
+                {line && <span>{line}</span>}
+                {contact && <span>{contact}</span>}
+                <span>{customer.email}</span>
+              </div>
+              {canEdit && !blocked.length && (
+                <button
+                  type="button"
+                  className={styles.link}
+                  aria-label="Захиалагчийн мэдээллийг засах"
+                  onClick={() => setEditing(true)}
+                >
+                  Засах
+                </button>
+              )}
+            </div>
+          </section>
+        )}
+        {isNew && <p className={styles.email}>Имэйл: {customer.email}</p>}
+
+        <div className={styles.section}>
+          {hasNotes ? (
+            <>
+              <label htmlFor="notes" className={styles.notesLabel}>
+                Борлуулагчид үлдээх тэмдэглэл <small>заавал биш</small>
+              </label>
+              <textarea
+                id="notes"
+                className={styles.notes}
+                rows={3}
+                maxLength={1000}
+                autoFocus
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+            </>
+          ) : (
+            <button
+              type="button"
+              className={styles.link}
+              onClick={() => setHasNotes(true)}
+            >
+              + Борлуулагчид тэмдэглэл бичих
+            </button>
+          )}
+        </div>
       </div>
 
-      <Container className="h-fit small:sticky small:top-2 flex flex-col gap-y-2 small:mt-9">
-        <ItemsPreviewTemplate
-          items={cart.items}
-          currencyCode={cart.currency_code}
-        />
-        <Divider className="my-2" />
-        <CheckoutTotals cartOrOrder={cart} />
-        <Text className="text-neutral-500 text-xs">
-          Захиалсны дараа нэхэмжлэхээ PDF-ээр татаж, дансаар төлнө. Төлбөр
-          баталгаажсаны дараа бараагаа агуулахаас авна. Захиалснаар{" "}
-          <LocalizedClientLink href="/terms" className="underline">
+      <aside className={styles.order} aria-label="Таны захиалга">
+        <h2>Таны захиалга</h2>
+        <ul className={styles.items}>
+          {items.map((item) => {
+            const { size, unit } = sizeAndUnit(item.variant)
+            return (
+              <li key={item.id}>
+                <Thumbnail
+                  size="square"
+                  thumbnail={item.thumbnail}
+                  className={styles.photo}
+                />
+                <div>
+                  <p>{item.product_title ?? item.title}</p>
+                  <span>
+                    {size && size + " · "}
+                    {item.quantity} {unit}
+                  </span>
+                </div>
+                <em>{money(item.unit_price * item.quantity)}</em>
+              </li>
+            )
+          })}
+        </ul>
+        <dl className={styles.sums}>
+          {[
+            ["Хямдрал", -(cart.discount_total ?? 0)],
+            ["Хүргэлт", cart.shipping_total ?? 0],
+            ["Татвар", cart.tax_total ?? 0],
+          ].map(
+            ([label, amount]) =>
+              !!amount && (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{money(Number(amount))}</dd>
+                </div>
+              )
+          )}
+          <div className={styles.total}>
+            <dt>Нийт төлөх</dt>
+            <dd>{total}</dd>
+          </div>
+        </dl>
+
+        <div className={styles.bar}>
+          {(message || blocked.length > 0) && (
+            <p
+              className={styles.message}
+              role="alert"
+              data-testid="place-order-error"
+            >
+              {blocked.length
+                ? "Захиалахын тулд байгууллагын админ дутуу мэдээллийг бөглөнө."
+                : message}
+            </p>
+          )}
+          <button
+            type="submit"
+            className={styles.submit}
+            disabled={isPending || blocked.length > 0}
+            data-testid="submit-order-button"
+          >
+            {isPending ? "Захиалж байна…" : "Захиалах"}
+            {!isPending && <span>{total}</span>}
+          </button>
+        </div>
+        <p className={styles.note}>
+          Захиалсны дараа нэхэмжлэхээ татаж, {INVOICE_DUE_DAYS} хоногийн дотор
+          дансаар төлнө. Төлбөр баталгаажмагц бараагаа агуулахаас авна.
+          Захиалснаар{" "}
+          <LocalizedClientLink href="/terms">
             үйлчилгээний нөхцөлийг
           </LocalizedClientLink>{" "}
-          зөвшөөрч байна.
-        </Text>
-        <ErrorMessage
-          error={problem ?? message}
-          data-testid="place-order-error"
-        />
-        <SubmitButton
-          className="w-full mt-2"
-          disabled={!!problem}
-          data-testid="submit-order-button"
-        >
-          Захиалж, нэхэмжлэх авах
-        </SubmitButton>
-      </Container>
+          зөвшөөрнө.
+        </p>
+      </aside>
     </form>
   )
 }
-
-export default InvoiceCheckout

@@ -10,7 +10,7 @@ import {
 } from "@medusajs/ui";
 import { QueryEmployee } from "../../../../types";
 import { useParams } from "react-router-dom";
-import { useAdminCustomerGroups, useCompany } from "../../../hooks/api";
+import { useCompany } from "../../../hooks/api";
 import { CompanyActionsMenu } from "../components";
 import {
   EmployeeCreateDrawer,
@@ -20,11 +20,8 @@ import {
 const CompanyDetails = () => {
   const { companyId } = useParams();
   const { data, isPending } = useCompany(companyId!, {
-    fields:
-      "*employees,*employees.customer,*employees.company,*customer_group",
+    fields: "*employees,*employees.customer,*employees.company",
   });
-
-  const { data: customerGroups } = useAdminCustomerGroups();
 
   const company = data?.company;
 
@@ -47,10 +44,7 @@ const CompanyDetails = () => {
                   {company?.name}
                 </Heading>
               </div>
-              <CompanyActionsMenu
-                company={company}
-                customerGroups={customerGroups}
-              />
+              <CompanyActionsMenu company={company} />
             </div>
             <Table>
               <Table.Body>
@@ -96,20 +90,6 @@ const CompanyDetails = () => {
                   </Table.Cell>
                   <Table.Cell>
                     {company?.currency_code?.toUpperCase()}
-                  </Table.Cell>
-                </Table.Row>
-                <Table.Row>
-                  <Table.Cell className="font-medium font-sans txt-compact-small">
-                    Харилцагчийн бүлэг
-                  </Table.Cell>
-                  <Table.Cell>
-                    {company?.customer_group ? (
-                      <Badge size="small" color="blue">
-                        {company?.customer_group?.name}
-                      </Badge>
-                    ) : (
-                      "-"
-                    )}
                   </Table.Cell>
                 </Table.Row>
               </Table.Body>

@@ -1,10 +1,7 @@
 import { retrieveCustomer } from "@/lib/data/customer"
-import { listRegions } from "@/lib/data/regions"
-import ProfileCard from "@/modules/account/components/profile-card"
-import SecurityCard from "@/modules/account/components/security-card"
-import { Heading } from "@medusajs/ui"
+import { personLines } from "@/lib/util/profile"
+import ProfileLines from "@/modules/account/components/profile-lines"
 import { Metadata } from "next"
-import { notFound } from "next/navigation"
 
 export const metadata: Metadata = {
   title: "Хувийн мэдээлэл",
@@ -13,30 +10,9 @@ export const metadata: Metadata = {
 
 export default async function Profile() {
   const customer = await retrieveCustomer()
-  const regions = await listRegions()
 
-  if (!customer || !regions) {
-    notFound()
-  }
+  // Rendered next to the login form, which is what guests get to see
+  if (!customer) return null
 
-  return (
-    <div className="w-full" data-testid="profile-page-wrapper">
-      <div className="mb-8 flex flex-col gap-y-4">
-        <Heading level="h2" className="text-lg text-neutral-950">
-          Дэлгэрэнгүй
-        </Heading>
-        <ProfileCard customer={customer} />
-      </div>
-      <div className="mb-8 flex flex-col gap-y-4">
-        <Heading level="h2" className="text-lg text-neutral-950">
-          Аюулгүй байдал
-        </Heading>
-        <SecurityCard customer={customer} />
-      </div>
-    </div>
-  )
-}
-
-const Divider = () => {
-  return <div className="w-full h-px bg-gray-200" />
+  return <ProfileLines lines={personLines(customer)} />
 }

@@ -1,22 +1,16 @@
+import CompanyProfile from "@/modules/account/components/company-profile"
 import { Metadata } from "next"
-
-import { retrieveCustomer } from "@/lib/data/customer"
-import { listOrders } from "@/lib/data/orders"
-import Overview from "@/modules/account/components/overview"
-import { notFound } from "next/navigation"
 
 export const metadata: Metadata = {
   title: "Миний бүртгэл",
-  description: "Бүртгэлийн үйл ажиллагааны тойм.",
+  description: "Байгууллагын мэдээлэл, захиалга хийх эрхтэй хүмүүс.",
 }
 
-export default async function OverviewTemplate() {
-  const customer = await retrieveCustomer().catch(() => null)
-  const orders = await listOrders().catch(() => null)
-
-  if (!customer) {
-    notFound()
-  }
-
-  return <Overview customer={customer} orders={orders} />
+export default function Overview() {
+  return (
+    <CompanyProfile
+      lines={["name", "number", "address", "person", "phone", "email"]}
+      hasPeople
+    />
+  )
 }

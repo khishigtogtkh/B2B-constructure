@@ -1,0 +1,151 @@
+.filters {
+  font-size: 14px;
+  color: #152139;
+}
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 4px 0 12px;
+}
+.head b {
+  font-size: 18px;
+  font-weight: 650;
+}
+.head button,
+.more {
+  color: #104fc6;
+  font-weight: 500;
+}
+.head button:hover,
+.more:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.filters .switch,
+.filters details {
+  border-top: 1px solid #d9e0eb;
+}
+.filters .switch {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0;
+  font-weight: 600;
+}
+.filters .switch input[type="checkbox"] {
+  appearance: none;
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: 11px;
+  background: #b7c2d1;
+  transition: background 0.15s;
+}
+.switch input::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+  transition: transform 0.15s;
+}
+.filters .switch input[type="checkbox"]:checked {
+  background: #104fc6;
+}
+.switch input:checked::after {
+  transform: translateX(16px);
+}
+.filters details {
+  padding: 13px 0 11px;
+}
+.filters summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.filters summary::-webkit-details-marker {
+  display: none;
+}
+.filters summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-right: 3px;
+  border: solid #637086;
+  border-width: 0 1.8px 1.8px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.filters details[open] > summary {
+  margin-bottom: 6px;
+}
+.filters details[open] > summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+/* The whole line can be clicked, not only its box. */
+.filters .row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 -8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  line-height: 1.35;
+}
+.filters .row:hover {
+  background: #f1f5fb;
+  color: inherit;
+}
+.row span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.row small {
+  font-variant-numeric: tabular-nums;
+}
+.row:has(input:checked) span {
+  font-weight: 600;
+}
+.filters .row[data-empty] {
+  opacity: 0.45;
+  background: none;
+  cursor: default;
+}
+.more {
+  padding: 6px 0 2px;
+}
+.back {
+  display: block;
+  padding: 6px 0;
+  color: #104fc6;
+  font-weight: 500;
+}
+.back:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.filters input[type="search"] {
+  width: 100%;
+  height: 36px;
+  margin-bottom: 4px;
+  padding: 0 11px;
+  border: 1px solid #cdd6e4;
+  border-radius: 6px;
+  background: white;
+}
+.filters :is(input, button, summary, a):focus-visible {
+  outline: 2px solid #104fc6;
+  outline-offset: 2px;
+}
+@media (max-width: 900px) {
+  .filters .row {
+    padding-block: 10px;
+  }
+}

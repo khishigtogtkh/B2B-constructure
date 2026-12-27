@@ -17,7 +17,7 @@ const GENERIC_ERROR =
   "Төлбөр хийж чадсангүй. Дахин оролдох эсвэл өөр төлбөрийн арга сонгоно уу."
 
 const getAdyenSession = async (cartId: string) => {
-  // The default fields include the payment collection and its sessions. Medusa Cloud's firewall
+  // The default fields include the payment collection and its sessions. Barilga Cloud's firewall
   // rejects a `fields` query that names `payment_collection` more than once, so none is passed.
   const { cart } = await sdk.client.fetch<HttpTypes.StoreCartResponse>(
     `/store/carts/${cartId}`,

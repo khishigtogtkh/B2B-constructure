@@ -1,6 +1,7 @@
 import translation from "./mn.json";
+import "../hidden-fields.css";
 
-// Set the dashboard's initial language before Medusa initializes i18next.
+// Set the dashboard's initial language before Barilga initializes i18next.
 // Keep any language the administrator selects afterwards.
 if (typeof window !== "undefined") {
   const initializedKey = "b2b-admin-language-initialized";

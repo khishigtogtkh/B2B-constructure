@@ -1,0 +1,215 @@
+.login,
+.register {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  color: #102541;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.register {
+  max-width: 560px;
+}
+.login h1,
+.register h1 {
+  margin-bottom: 22px;
+  font-size: 26px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.login h1:has(+ .lead),
+.register h1:has(+ .lead) {
+  margin-bottom: 8px;
+}
+.lead {
+  margin-bottom: 22px;
+  color: #4a5c76;
+  text-wrap: pretty;
+}
+.lead b {
+  font-weight: 600;
+  color: #102541;
+  overflow-wrap: anywhere;
+}
+.field {
+  position: relative;
+  min-width: 0;
+  margin-bottom: 16px;
+}
+.field label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.field small {
+  font-size: 13px;
+  font-weight: 400;
+  color: #5b6c81;
+}
+.action {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: 14px;
+}
+.input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid #b4c0cf;
+  border-radius: 10px;
+  background: white;
+  /* Below 16px, an iPhone zooms in on the field. */
+  font-size: 16px;
+  outline: none;
+}
+.input:hover {
+  border-color: #6f86a5;
+}
+.input:focus {
+  border-color: #1054c6;
+  box-shadow: 0 0 0 1px #1054c6;
+}
+.input[aria-invalid="true"] {
+  border-color: #c62f2f;
+  box-shadow: 0 0 0 1px #c62f2f;
+}
+.password {
+  position: relative;
+}
+.password .input {
+  padding-right: 50px;
+}
+.password button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: #5b6c81;
+}
+.password button:hover {
+  color: #1054c6;
+}
+.password svg {
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+/* Browsers that have their own button would show two. */
+.password input::-ms-reveal {
+  display: none;
+}
+.error,
+.warning {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #c62f2f;
+}
+.warning {
+  color: #a34e08;
+}
+.message {
+  margin-bottom: 14px;
+  font-weight: 500;
+  color: #c62f2f;
+}
+.notice {
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #eef7f1;
+  font-weight: 500;
+  color: #147648;
+  text-wrap: balance;
+}
+.lead a,
+.action a,
+.other a,
+.link {
+  font-weight: 500;
+  color: #1054c6;
+}
+.lead a:hover,
+.action a:hover,
+.other a:hover,
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.link:disabled {
+  color: #5b6c81;
+  text-decoration: none;
+}
+.error a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 50px;
+  margin-top: 22px;
+  border-radius: 10px;
+  background: #1054c6;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  transition: background 0.15s;
+}
+.submit:hover {
+  background: #093e9a;
+}
+.submit:disabled {
+  background: #e4e9f0;
+  color: #66758a;
+}
+:is(.login, .register) :is(a, button):focus-visible {
+  outline: 2px solid #1054c6;
+  outline-offset: 2px;
+}
+.more {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.other {
+  margin-top: 22px;
+  text-align: center;
+  color: #4a5c76;
+}
+.note {
+  margin-top: 12px;
+  font-size: 13px;
+  text-align: center;
+  color: #5b6c81;
+}
+.note a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (min-width: 640px) {
+  .login h1,
+  .register h1 {
+    font-size: 30px;
+  }
+}
+@media (min-width: 768px) {
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 14px;
+  }
+}

@@ -1,0 +1,319 @@
+/* These join the panel's own column, so phones can show the price first. */
+.buy,
+.order {
+  display: contents;
+}
+.sizes {
+  margin-top: 30px;
+  min-width: 0;
+}
+.label {
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.cards[data-wide] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 118px;
+  padding: 16px 14px 14px;
+  border-radius: 14px;
+  background: #f3f5f8;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.card:hover {
+  background: #e9eef5;
+}
+.card input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.card b {
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.cards[data-wide] b {
+  font-size: 17px;
+}
+.card > span {
+  margin-top: 3px;
+  font-size: 14px;
+  color: #5b6c81;
+}
+.card em {
+  margin-top: auto;
+  padding-top: 12px;
+  font-style: normal;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.card i {
+  position: absolute;
+  top: -8px;
+  right: -4px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border: 2px solid white;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: #1054c6;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  font-style: normal;
+  line-height: 1;
+}
+.card:has(input:checked) {
+  background: white;
+  box-shadow: inset 0 0 0 2px #1054c6;
+}
+.card:has(input:checked) em {
+  color: #1054c6;
+}
+.card:has(input:focus-visible),
+.pick:focus-within,
+.stepper:focus-within,
+.bar .add:focus-visible {
+  outline: 2px solid #1054c6;
+  outline-offset: 2px;
+}
+.card:has(input:disabled) {
+  background: #f9fafb;
+  cursor: default;
+}
+.card:has(input:disabled) :is(b, span, em) {
+  color: #a9b3bf;
+}
+.pick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 60px;
+  padding: 0 18px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 2px #1054c6;
+  font-size: 17px;
+  font-weight: 600;
+}
+.pick select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+.pick option {
+  color: #102541;
+  background: white;
+  font-weight: 400;
+}
+.pick option:disabled {
+  color: #98a3b1;
+}
+.price {
+  margin-top: 28px;
+  font-size: 38px;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.price small {
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #5b6c81;
+}
+.bar {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+.stepper {
+  display: flex;
+  flex: none;
+  width: 156px;
+  height: 60px;
+  border-radius: 14px;
+  background: #f3f5f8;
+  overflow: hidden;
+}
+.stepper button {
+  flex: none;
+  width: 48px;
+  font-size: 23px;
+}
+.stepper button:hover:enabled {
+  background: #e4eaf3;
+}
+.stepper button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.stepper input {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  background: transparent;
+  outline: none;
+}
+.bar .add {
+  flex: 1;
+  min-width: 0;
+  height: 60px;
+  border-radius: 14px;
+  display: flex;
+  /* The total drops to a second line when both don't fit. */
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  gap: 0 12px;
+  line-height: 1.25;
+  background: #1054c6;
+  color: white;
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+.bar .add:hover {
+  background: #093e9a;
+}
+.bar .add[data-added] {
+  background: #147648;
+}
+.bar .add:disabled {
+  background: #e9edf2;
+  color: #7f8c9c;
+  cursor: default;
+}
+.total {
+  font-weight: 500;
+  opacity: 0.88;
+  font-variant-numeric: tabular-nums;
+}
+.limit,
+.inCart {
+  margin-top: 14px;
+  color: #4a5c76;
+}
+.inCart {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.inCart a {
+  color: #1054c6;
+  font-weight: 600;
+}
+.inCart a:hover {
+  text-decoration: underline;
+}
+.buy[data-out] :is(.label, .price, .price small, .stepper, .pick) {
+  color: #a9b3bf;
+}
+.buy[data-out] .stepper {
+  background: #f9fafb;
+}
+.buy[data-out] .pick {
+  box-shadow: inset 0 0 0 1px #e8ecf1;
+}
+
+@media (max-width: 1180px) {
+  .cards,
+  .cards[data-wide] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .price {
+    order: 1;
+    margin-top: 14px;
+    font-size: 28px;
+  }
+  .price small {
+    font-size: 15px;
+  }
+  .sizes {
+    order: 2;
+    margin-top: 20px;
+  }
+  .inCart,
+  .limit {
+    order: 3;
+  }
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .card {
+    min-height: 100px;
+    padding: 12px 10px;
+  }
+  .card b {
+    font-size: 18px;
+  }
+  .cards[data-wide] b {
+    font-size: 16px;
+  }
+  .card > span {
+    font-size: 13px;
+  }
+  .card em {
+    font-size: 14px;
+  }
+  .bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+    gap: 8px;
+    margin: 0;
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+    background: white;
+    box-shadow: 0 -4px 24px #1025411f;
+  }
+  .stepper {
+    width: 126px;
+    height: 54px;
+  }
+  .stepper button {
+    width: 40px;
+  }
+  .bar .add {
+    height: 54px;
+    font-size: 15px;
+    column-gap: 8px;
+  }
+  /* Keeps the bar off the end of the page. */
+  body:has(.bar) {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .bar .add {
+    transition: none;
+  }
+}

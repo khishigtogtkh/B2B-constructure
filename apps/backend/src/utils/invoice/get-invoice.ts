@@ -85,6 +85,7 @@ export const getInvoice = async (
         "customer_id",
         "metadata",
         "total",
+        "credit_line_total",
         "item_total",
         "shipping_total",
         "discount_total",
@@ -135,6 +136,7 @@ export const getInvoice = async (
     })),
     shipping_total: Number(order.shipping_total ?? 0),
     discount_total: Number(order.discount_total ?? 0),
-    total: Number(order.total),
+    // Canceling a paid order takes what was refunded off its total
+    total: Number(order.total) + Number(order.credit_line_total ?? 0),
   };
 };

@@ -5,6 +5,7 @@ import { listOrders } from "@/lib/data/orders"
 import { QUOTES_APPROVALS_ENABLED } from "@/lib/features"
 import OrderOverview from "@/modules/account/components/order-overview"
 import PendingCustomerApprovals from "@/modules/account/components/pending-customer-approvals"
+import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import { ApprovalStatusType } from "@/types/approval"
 import { Heading } from "@medusajs/ui"
 import { Metadata } from "next"
@@ -46,25 +47,38 @@ const PendingApprovals = async () => {
   )
 }
 
-export default async function Orders() {
-  const orders = await listOrders()
+const PAGE_SIZE = 10
+
+export default async function Orders(props: {
+  searchParams: Promise<{ page?: string }>
+}) {
+  const { page: pageParam } = await props.searchParams
+  const page = /^[1-9]\d{0,4}$/.test(pageParam ?? "") ? Number(pageParam) : 1
+  // One more than is shown tells whether there is a next page
+  const orders = await listOrders(PAGE_SIZE + 1, (page - 1) * PAGE_SIZE)
+  const href = (number: number) => `/account/orders?page=${number}`
 
   return (
-    <div
-      className="w-full flex flex-col gap-y-4"
-      data-testid="orders-page-wrapper"
-    >
-      <div className="mb-4">
-        <Heading>Захиалга</Heading>
-      </div>
+    <div data-testid="orders-page-wrapper">
       {QUOTES_APPROVALS_ENABLED && <PendingApprovals />}
-      <div>
-        <Heading level="h2" className="text-neutral-700 mb-4">
-          Дууссан захиалга
-        </Heading>
-
-        <OrderOverview orders={orders} />
-      </div>
+      <OrderOverview orders={orders.slice(0, PAGE_SIZE)} />
+      {(page > 1 || orders.length > PAGE_SIZE) && (
+        <nav
+          className="flex gap-6 pt-5 font-medium text-[#1054c6]"
+          aria-label="Хуудас"
+        >
+          {page > 1 && (
+            <LocalizedClientLink href={href(page - 1)}>
+              ← Өмнөх
+            </LocalizedClientLink>
+          )}
+          {orders.length > PAGE_SIZE && (
+            <LocalizedClientLink href={href(page + 1)}>
+              Дараах →
+            </LocalizedClientLink>
+          )}
+        </nav>
+      )}
     </div>
   )
 }

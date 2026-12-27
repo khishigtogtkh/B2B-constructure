@@ -12,7 +12,7 @@ type PrepareCartForOrderInput = {
 };
 
 /**
- * Checks that the customer can order the cart, and gathers what Medusa needs
+ * Checks that the customer can order the cart, and gathers what Barilga needs
  * for an order but customers aren't asked for: addresses and a shipping option.
  */
 export const prepareCartForOrderStep = createStep(
@@ -29,6 +29,10 @@ export const prepareCartForOrderStep = createStep(
         "currency_code",
         "completed_at",
         "items.id",
+        "items.title",
+        "items.product_title",
+        "items.requires_shipping",
+        "items.variant.product.shipping_profile.id",
         "payment_collection.id",
       ],
       filters: { id: input.cart_id },
@@ -60,7 +64,11 @@ export const prepareCartForOrderStep = createStep(
 
     const { data: shippingOptions } = await query.graph({
       entity: "shipping_option",
-      fields: ["id", "service_zone.fulfillment_set.type"],
+      fields: [
+        "id",
+        "shipping_profile_id",
+        "service_zone.fulfillment_set.type",
+      ],
     });
     const pickup = shippingOptions.find(
       (option) => option.service_zone?.fulfillment_set?.type === "pickup"
@@ -73,13 +81,32 @@ export const prepareCartForOrderStep = createStep(
       );
     }
 
+    // Pickup only covers products of its own shipping profile. The dashboard's
+    // product form sets it, but a product added in another way may lack it.
+    const uncovered = (cart.items ?? []).flatMap((item) =>
+      item?.requires_shipping &&
+      item.variant?.product?.shipping_profile?.id !== pickup.shipping_profile_id
+        ? [item.product_title ?? item.title]
+        : []
+    );
+
+    if (!cart.completed_at && uncovered.length) {
+      const names = [...new Set(uncovered)].map((name) => `«${name}»`);
+      throw new MedusaError(
+        MedusaError.Types.NOT_ALLOWED,
+        `${names.join(
+          ", "
+        )} барааг одоогоор захиалах боломжгүй байна. Сагснаасаа хасах эсвэл борлуулагчтай холбогдоно уу.`
+      );
+    }
+
     const address = {
       first_name: customer.first_name ?? "",
       last_name: customer.last_name ?? "",
       company: company.name,
       address_1: company.address ?? "",
       city: company.city ?? "",
-      phone: company.phone ?? customer.phone ?? "",
+      phone: company.phone || customer.phone || "",
       country_code: "mn",
     };
 

@@ -14,7 +14,7 @@ const toQuantity = (value: FormDataEntryValue | null) => {
 }
 
 /**
- * Accepts `quantity[{variant_id}]=n` fields from the product variants table,
+ * Accepts `quantity[{variant_id}]=n` fields from the product page,
  * or a single `variant_id` with an optional `quantity`.
  */
 const parseLineItems = (form: FormData) => {

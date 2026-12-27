@@ -405,6 +405,7 @@
     }
   },
   "inventory": {
+    "domain": "Агуулахын үлдэгдэл",
     "subtitle": "Агуулах тус бүрийн барааны үлдэгдлийг хянана.",
     "export": {
       "success": {
@@ -756,8 +757,8 @@
       "differentOptionSelected": "Сонгосон хүргэлтийн сонголт нь харилцагчийн сонгосноос өөр байна.",
       "disabledItemTooltip": "Сонгосон хүргэлтийн аргаар энэ барааг хүргэх боломжгүй.",
       "unfulfilledItems": "Бэлтгээгүй бараа",
-      "statusLabel": "Бэлтгэл, хүргэлтийн төлөв",
-      "statusTitle": "Бэлтгэл, хүргэлтийн төлөв",
+      "statusLabel": "Барааны төлөв",
+      "statusTitle": "Барааны төлөв",
       "fulfillItems": "Бараа бэлтгэх",
       "awaitingFulfillmentBadge": "Бэлтгэхээр хүлээгдэж байна",
       "number": "Захиалгын бэлтгэл #{{number}}",
@@ -780,13 +781,13 @@
         "noLocation": "Байршил сонгоно уу."
       },
       "status": {
-        "notFulfilled": "Бэлтгээгүй",
-        "partiallyFulfilled": "Хэсэгчлэн бэлтгэсэн",
-        "fulfilled": "Бэлтгэсэн",
+        "notFulfilled": "Гаргаагүй",
+        "partiallyFulfilled": "Хэсэгчлэн гаргасан",
+        "fulfilled": "Гаргасан",
         "partiallyShipped": "Хэсэгчлэн илгээсэн",
         "shipped": "Илгээсэн",
-        "delivered": "Хүргэсэн",
-        "partiallyDelivered": "Хэсэгчлэн хүргэсэн",
+        "delivered": "Өгсөн",
+        "partiallyDelivered": "Хэсэгчлэн өгсөн",
         "awaitingPickup": "Худалдан авагч ирж авахыг хүлээж байна"
       },
       "toast": {
@@ -860,7 +861,7 @@
     }
   },
   "stockLocations": {
-    "domain": "Агуулах ба хүргэлт",
+    "domain": "Агуулах",
     "create": {
       "header": "Агуулах нэмэх"
     },
@@ -1260,7 +1261,7 @@
     "outboundShipping": "Хүргэх зардал",
     "returnShipping": "Буцаан хүргэх зардал",
     "customer": "Харилцагч",
-    "fulfillment": "Захиалгын бэлтгэл",
+    "fulfillment": "Барааны төлөв",
     "items": "Бараа",
     "true": "Тийм",
     "false": "Үгүй",

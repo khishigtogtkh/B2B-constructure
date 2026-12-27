@@ -1,88 +1,123 @@
-import CategoryBreadcrumb from "@/modules/categories/category-breadcrumb"
-import Button from "@/modules/common/components/button"
-import LocalizedClientLink from "@/modules/common/components/localized-client-link"
-import SkeletonProductGrid from "@/modules/skeletons/templates/skeleton-product-grid"
-import RefinementList from "@/modules/store/components/refinement-list"
-import { SortOptions } from "@/modules/store/components/refinement-list/sort-products"
-import PaginatedProducts from "@/modules/store/templates/paginated-products"
-import { ArrowUturnLeft } from "@medusajs/icons"
-import { HttpTypes } from "@medusajs/types"
-import { Container, Text } from "@medusajs/ui"
-import { notFound } from "next/navigation"
-import { Suspense } from "react"
+import { sdk } from "@/lib/config"
+import { getRegion } from "@/lib/data/regions"
+import { listProducts } from "@/lib/data/products"
+import { notFound, redirect } from "next/navigation"
+import Listing from "./listing"
 
-export default function CategoryTemplate({
-  categories,
-  currentCategory,
-  sortBy,
-  page,
+type Category = { name: string; handle: string; id: string }
+type PriceRange = { min: number; max: number | null }
+export type Results = {
+  trail: Category[] | null
+  /** With how many products each has, further down included. */
+  children: (Category & { n: number })[] | null
+  total: number
+  stocked: number
+  prices: (PriceRange & { n: number })[] | null
+  facets: { k: string; val: string; n: number }[] | null
+  items: { id: string; vid: string }[] | null
+}
+export default async function CategoryTemplate({
   countryCode,
+  handle,
+  query,
 }: {
-  categories: HttpTypes.StoreProductCategory[]
-  currentCategory: HttpTypes.StoreProductCategory
-  sortBy?: SortOptions
-  page?: string
   countryCode: string
+  /** Without it, products of every category are listed. */
+  handle?: string
+  query: Record<string, string | string[] | undefined>
 }) {
-  const pageNumber = page ? parseInt(page) : 1
-  const sort = sortBy || "created_at"
-
-  if (!currentCategory || !countryCode) notFound()
-
+  const region = await getRegion(countryCode)
+  if (!region) notFound()
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(query))
+    for (const part of [value].flat()) if (part) params.append(key, part)
+  const number = (key: string) =>
+    /^\d{1,12}$/.test(params.get(key) || "") ? Number(params.get(key)) : null
+  const choices = params
+    .getAll("f")
+    .flatMap((raw) => {
+      try {
+        const pair = JSON.parse(raw)
+        if (
+          Array.isArray(pair) &&
+          pair.length === 2 &&
+          pair.every((x) => typeof x === "string") &&
+          pair[0].length <= 120 &&
+          pair[1].length <= 250
+        )
+          return [pair]
+      } catch {}
+      return []
+    })
+    .slice(0, 60)
+  const prices = params
+    .getAll("price")
+    .flatMap((raw): PriceRange[] => {
+      const [, min, max] = raw.match(/^(\d{1,12})-(\d{1,12})?$/) ?? []
+      return min && (!max || +max > +min)
+        ? [{ min: +min, max: max ? +max : null }]
+        : []
+    })
+    .slice(0, 10)
+  const limit = [48, 96].includes(number("limit") || 0)
+    ? Number(params.get("limit"))
+    : 24
+  const page = Math.min(number("page") || 1, 100000)
+  const sort =
+    ["asc", "desc", "title"].find((s) => s === params.get("sort")) || "new"
+  const results = await sdk.client.fetch<Results>("/store/category-list", {
+    method: "POST",
+    cache: "no-store",
+    body: {
+      handle,
+      currency: region.currency_code,
+      choices,
+      limit,
+      page,
+      sort,
+      stock: params.get("stock") === "1",
+      prices,
+    },
+  })
+  if (handle && !results.trail?.length) notFound()
+  if (page > 1 && !results.items?.length) {
+    params.delete("page")
+    redirect(
+      "/" +
+        countryCode +
+        "/categories" +
+        (handle
+          ? "/" + handle.split("/").map(encodeURIComponent).join("/")
+          : "") +
+        "?" +
+        params
+    )
+  }
+  const ids = results.items?.map((item) => item.id) || []
+  const products = ids.length
+    ? (
+        await listProducts({
+          countryCode,
+          queryParams: {
+            id: ids,
+            limit,
+            fields:
+              "*variants.calculated_price,*variants.options,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder,+variants.metadata,+metadata",
+          },
+        })
+      ).response.products
+    : []
+  const byId = new Map(products.map((p) => [p.id, p]))
+  const ordered = ids.flatMap((id) => byId.get(id) || [])
   return (
-    <div className="bg-neutral-100">
-      <div
-        className="flex flex-col py-6 content-container gap-4"
-        data-testid="category-container"
-      >
-        <CategoryBreadcrumb
-          categories={categories}
-          category={currentCategory}
-        />
-        <div className="flex flex-col small:flex-row small:items-start gap-3">
-          <RefinementList
-            sortBy={sort}
-            categories={categories}
-            currentCategory={currentCategory}
-            listName={currentCategory.name}
-            data-testid="sort-by-container"
-            hideOptionsPicker
-          />
-          <div className="w-full">
-            {currentCategory.products?.length === 0 ? (
-              <Container className="flex flex-col gap-2 justify-center text-center items-center text-sm text-neutral-500">
-                <Text className="font-medium">
-                  Энэ ангилалд бүтээгдэхүүн олдсонгүй.
-                </Text>
-                <LocalizedClientLink
-                  href="/store"
-                  className="flex gap-2 items-center"
-                >
-                  <Button variant="secondary">
-                    Бүх бүтээгдэхүүн рүү буцах
-                    <ArrowUturnLeft className="w-4 h-4" />
-                  </Button>
-                </LocalizedClientLink>
-              </Container>
-            ) : (
-              <Suspense
-                fallback={
-                  <SkeletonProductGrid
-                    count={currentCategory.products?.length}
-                  />
-                }
-              >
-                <PaginatedProducts
-                  sortBy={sort}
-                  page={pageNumber}
-                  categoryId={currentCategory.id}
-                  countryCode={countryCode}
-                />
-              </Suspense>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
+    <Listing
+      results={results}
+      currency={region.currency_code}
+      regionId={region.id}
+      products={ordered}
+      page={page}
+      limit={limit}
+      sort={sort}
+    />
   )
 }

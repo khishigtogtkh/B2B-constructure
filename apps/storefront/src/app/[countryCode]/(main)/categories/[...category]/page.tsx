@@ -1,89 +1,41 @@
-import { getCategoryByHandle, listCategories } from "@/lib/data/categories"
-import { listRegions } from "@/lib/data/regions"
 import CategoryTemplate from "@/modules/categories/templates"
-import { SortOptions } from "@/modules/store/components/refinement-list/sort-products"
-import { Metadata } from "next"
+import { listCategories } from "@/lib/data/categories"
+import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
-export const dynamicParams = true
+function categoryHandle(parts: string[]) {
+  try {
+    const handle = parts.map(decodeURIComponent).join("/")
+    if (handle.length <= 512 && !handle.includes("\0")) return handle
+  } catch {}
+  notFound()
+}
 
 type Props = {
   params: Promise<{ category: string[]; countryCode: string }>
-  searchParams: Promise<{
-    sortBy?: SortOptions
-    page?: string
-  }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
-
-export async function generateMetadata(props: Props): Promise<Metadata> {
-  const params = await props.params
-
-  try {
-    const product_category = await getCategoryByHandle(params.category)
-
-    const title = product_category.name
-
-    const description = product_category.description ?? `${title} ангиллын бараа.`
-
-    return {
-      title: `${title} | Medusa дэлгүүр`,
-      description,
-      alternates: {
-        canonical: `${params.category.join("/")}`,
-      },
-    }
-  } catch (error) {
-    notFound()
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { category, countryCode } = await params
+  const handle = categoryHandle(category)
+  const [item] = await listCategories({
+    handle,
+    fields: "name,handle,description",
+    limit: 1,
+  })
+  return {
+    title: item?.name || "Ангилал",
+    description: item?.description || undefined,
+    alternates: { canonical: "/" + countryCode + "/categories/" + handle },
   }
 }
-
-export async function generateStaticParams() {
-  const countryCodes = await listRegions().then(
-    (regions) =>
-      regions
-        ?.map((r) => r.countries?.map((c) => c.iso_2))
-        .flat()
-        .filter(Boolean) as string[]
-  )
-
-  if (!countryCodes) {
-    return null
-  }
-
-  const categories = await listCategories()
-
-  return countryCodes
-    .map((countryCode) =>
-      categories.map((category) => ({
-        countryCode,
-        category: category.handle.split("/"),
-      }))
-    )
-    .flat()
-}
-
-export default async function CategoryPage(props: Props) {
-  const searchParams = await props.searchParams
-  const params = await props.params
-  const { sortBy, page } = searchParams
-
-  const categories = await listCategories()
-
-  const currentCategory = categories.find(
-    (category) => category.handle === params.category.join("/")
-  )
-
-  if (!currentCategory) {
-    notFound()
-  }
-
+export default async function CategoryPage({ params, searchParams }: Props) {
+  const { category, countryCode } = await params
   return (
     <CategoryTemplate
-      categories={categories}
-      currentCategory={currentCategory}
-      sortBy={sortBy}
-      page={page}
-      countryCode={params.countryCode}
+      countryCode={countryCode}
+      handle={categoryHandle(category)}
+      query={await searchParams}
     />
   )
 }

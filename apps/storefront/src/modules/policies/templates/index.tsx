@@ -46,6 +46,6 @@ export const ShippingSummary = ({
 
 export const PlaceholderNotice = () => (
   <p className="text-ui-fg-subtle" data-testid="policy-placeholder">
-    Энэ бол Medusa загварын жишээ мэдээлэл. Дэлгүүрээ нээхээс өмнө өөрийн нөхцөлөөр солино уу.
+    Энэ бол Barilga загварын жишээ мэдээлэл. Дэлгүүрээ нээхээс өмнө өөрийн нөхцөлөөр солино уу.
   </p>
 )

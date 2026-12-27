@@ -1,5 +1,4 @@
-import { HttpTypes } from "@medusajs/framework/types";
-import { Link, PencilSquare, Trash } from "@medusajs/icons";
+import { PencilSquare, Trash } from "@medusajs/icons";
 import { toast } from "@medusajs/ui";
 import { QueryCompany } from "../../../../types";
 import { useState } from "react";
@@ -7,20 +6,10 @@ import { useNavigate } from "react-router-dom";
 import { ActionMenu } from "../../../components/common";
 import { DeletePrompt } from "../../../components/common/delete-prompt";
 import { useDeleteCompany } from "../../../hooks/api";
-import {
-  CompanyCustomerGroupDrawer,
-  CompanyUpdateDrawer,
-} from "./";
+import { CompanyUpdateDrawer } from "./";
 
-export const CompanyActionsMenu = ({
-  company,
-  customerGroups,
-}: {
-  company: QueryCompany;
-  customerGroups?: HttpTypes.AdminCustomerGroup[];
-}) => {
+export const CompanyActionsMenu = ({ company }: { company: QueryCompany }) => {
   const [editOpen, setEditOpen] = useState(false);
-  const [customerGroupOpen, setCustomerGroupOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const { mutateAsync: mutateDelete, isPending: loadingDelete } =
     useDeleteCompany(company.id);
@@ -47,11 +36,6 @@ export const CompanyActionsMenu = ({
                 label: "Мэдээлэл засах",
                 onClick: () => setEditOpen(true),
               },
-              {
-                icon: <Link />,
-                label: "Харилцагчийн бүлэг удирдах",
-                onClick: () => setCustomerGroupOpen(true),
-              },
             ],
           },
           {
@@ -70,12 +54,6 @@ export const CompanyActionsMenu = ({
         company={company}
         open={editOpen}
         setOpen={setEditOpen}
-      />
-      <CompanyCustomerGroupDrawer
-        company={company}
-        customerGroups={customerGroups}
-        open={customerGroupOpen}
-        setOpen={setCustomerGroupOpen}
       />
       <DeletePrompt
         handleDelete={handleDelete}

@@ -1,0 +1,144 @@
+.page {
+  width: min(94%, 1500px);
+  margin: 0 auto 72px;
+  color: #102541;
+  font-size: 15px;
+}
+.crumbs {
+  padding: 16px 0;
+  font-size: 14px;
+  color: #5b6c81;
+}
+.crumbs a:hover {
+  color: #1054c6;
+}
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 680px) minmax(0, 620px);
+  gap: clamp(28px, 4.5vw, 72px);
+  align-items: start;
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+}
+.page h1 {
+  font-size: clamp(29px, 2.9vw, 40px);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.intro {
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #4a5c76;
+  max-width: 60ch;
+}
+:is(.specs, .description) h2 {
+  font-size: 25px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.specs {
+  order: 9;
+  margin-top: 32px;
+  padding-top: 26px;
+  border-top: 1px solid #e1e7ef;
+}
+.page .specs > h2 {
+  /* Beside the photo the values speak for themselves. */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.specs dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 24px;
+}
+.specs dt {
+  font-size: 14px;
+  color: #5b6c81;
+}
+.specs dd {
+  margin-top: 2px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.description {
+  margin-top: 64px;
+  max-width: 70ch;
+  font-size: 16px;
+  line-height: 1.65;
+}
+.description > * + * {
+  margin-top: 14px;
+}
+.description :is(h3, h4, strong) {
+  font-weight: 600;
+}
+.description ul {
+  list-style: disc;
+  padding-left: 22px;
+}
+.description ol {
+  list-style: decimal;
+  padding-left: 22px;
+}
+
+@media (max-width: 1023px) {
+  .top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .page {
+    width: auto;
+    margin: 0 16px 40px;
+  }
+  .crumbs {
+    display: none;
+  }
+  .top {
+    display: block;
+  }
+  .panel {
+    margin-top: 20px;
+  }
+  .intro {
+    margin-top: 6px;
+    font-size: 15px;
+  }
+  :is(.specs, .description) h2 {
+    font-size: 21px;
+  }
+  .specs {
+    margin-top: 36px;
+    padding-top: 0;
+    border: 0;
+  }
+  .page .specs > h2 {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    margin-bottom: 14px;
+  }
+  .specs dl {
+    gap: 18px;
+  }
+  .specs dd {
+    font-size: 16px;
+  }
+  .description {
+    margin-top: 40px;
+  }
+}

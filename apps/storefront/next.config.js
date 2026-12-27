@@ -6,6 +6,7 @@ checkEnvVariables()
  * @type {import('next').NextConfig}
  */
 const nextConfig = {
+  devIndicators: false,
   reactStrictMode: true,
   agentRules: false,
   async headers() {
@@ -17,6 +18,10 @@ const nextConfig = {
       {
         source: "/:countryCode/products/:handle",
         headers: [{ key: "Vary", value: "Accept" }],
+      },
+      {
+        source: "/:countryCode/reset-password",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
       },
     ]
   },

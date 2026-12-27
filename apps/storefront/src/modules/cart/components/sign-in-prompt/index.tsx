@@ -43,16 +43,7 @@ const SignInPrompt = () => {
           нэвтэрнэ үү
         </Text>
         <div className="flex small:flex-row flex-col small:gap-4 gap-2">
-          <LocalizedClientLink href="/account?view=register&return_to=cart">
-            <Button
-              variant="secondary"
-              className="small:h-10 h-8 small:min-w-36 min-w-24 rounded-full"
-              data-testid="sign-in-button"
-            >
-              Бүртгүүлэх
-            </Button>
-          </LocalizedClientLink>
-          <LocalizedClientLink href="/account?view=log-in&return_to=cart">
+          <LocalizedClientLink href="/login?next=/checkout">
             <Button
               variant="primary"
               className="small:h-10 h-8 small:min-w-36 min-w-24 rounded-full"

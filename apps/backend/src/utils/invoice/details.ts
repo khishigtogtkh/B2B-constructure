@@ -19,7 +19,11 @@ export type InvoiceDetails = {
 
 type CreateInvoiceDetailsInput = {
   ordered_at: string | Date;
-  customer: { first_name?: string | null; last_name?: string | null };
+  customer: {
+    first_name?: string | null;
+    last_name?: string | null;
+    phone?: string | null;
+  };
   company: {
     name: string;
     registration_number?: string | null;
@@ -44,7 +48,7 @@ export const createInvoiceDetails = ({
       name: company.name,
       registration_number: company.registration_number ?? "",
       address: [company.city, company.address].filter(Boolean).join(", "),
-      phone: company.phone ?? "",
+      phone: company.phone || customer.phone || "",
       email: company.email,
       contact_name: [customer.last_name, customer.first_name]
         .filter(Boolean)

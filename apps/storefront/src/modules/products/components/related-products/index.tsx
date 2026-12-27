@@ -1,68 +1,37 @@
 import { listProducts } from "@/lib/data/products"
-import { getRegion } from "@/lib/data/regions"
-import { HttpTypes } from "@medusajs/types"
-import { Heading } from "@medusajs/ui"
-import Product from "../product-preview"
+import type { StoreProduct } from "@medusajs/types"
+import RelatedList from "./related-list"
 
-type RelatedProductsProps = {
-  product: HttpTypes.StoreProduct
-  countryCode: string
-}
+const COUNT = 5
 
+/** Others from the same category. */
 export default async function RelatedProducts({
   product,
+  categoryId,
+  regionId,
   countryCode,
-}: RelatedProductsProps) {
-  const region = await getRegion(countryCode)
+}: {
+  product: StoreProduct
+  categoryId?: string
+  regionId: string
+  countryCode: string
+}) {
+  if (!categoryId) return null
 
-  if (!region) {
-    return null
-  }
-
-  // edit this function to define your related products logic
-  const queryParams: HttpTypes.StoreProductParams & {
-    tag_id?: string[]
-    collection_id?: string[]
-    is_giftcard?: boolean
-  } = {}
-  if (region?.id) {
-    queryParams.region_id = region.id
-  }
-  if (product.collection_id) {
-    queryParams.collection_id = [product.collection_id]
-  }
-  if (product.tags) {
-    queryParams.tag_id = product.tags
-      .map((t) => t.id)
-      .filter(Boolean) as string[]
-  }
-  queryParams.is_giftcard = false
-
-  const products = await listProducts({
-    queryParams,
+  const { response } = await listProducts({
     countryCode,
-  }).then(({ response }) => {
-    return response.products.filter(
-      (responseProduct) => responseProduct.id !== product.id
-    )
+    queryParams: {
+      category_id: [categoryId],
+      limit: COUNT + 1,
+      fields:
+        "*variants.calculated_price,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder",
+    },
   })
+  const products = response.products
+    .filter(({ id }) => id !== product.id)
+    .slice(0, COUNT)
 
-  if (!products.length) {
-    return null
-  }
-
-  return (
-    <div className="flex flex-col gap-y-6 small:py-16 py-6 small:px-24 px-6 bg-neutral-100">
-      <Heading level="h2" className="text-xl text-neutral-950 font-normal">
-        Бусад худалдан авагчийн үзсэн бараа
-      </Heading>
-      <ul className="grid grid-cols-1 small:grid-cols-3 medium:grid-cols-4 gap-x-2 gap-y-8">
-        {products.map((product) => (
-          <li key={product.id}>
-            <Product region={region} product={product} />
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
+  return products.length ? (
+    <RelatedList products={products} regionId={regionId} />
+  ) : null
 }

@@ -1,63 +1,91 @@
-import { ArrowUturnLeft } from "@medusajs/icons"
-import React from "react"
-
-import { HttpTypes } from "@medusajs/types"
-import { Container } from "@medusajs/ui"
-import Button from "@/modules/common/components/button"
+import { sizeAndUnit } from "@/lib/util/size-and-unit"
+import { getInvoiceDueDate } from "@/lib/util/invoice"
+import { convertToLocale } from "@/lib/util/money"
+import { getOrderStatus } from "@/lib/util/order-status"
+import { formatStoreDate } from "@/lib/util/store-date"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
-import Item from "@/modules/order/components/item"
-import OrderDetails from "@/modules/order/components/order-details"
-import OrderSummary from "@/modules/order/components/order-summary"
-import PaymentDetails from "@/modules/order/components/payment-details"
+import InvoiceButton from "@/modules/order/components/invoice-button"
+import Thumbnail from "@/modules/products/components/thumbnail"
+import { HttpTypes } from "@medusajs/types"
+import styles from "./order-details.module.css"
 
-type OrderDetailsTemplateProps = {
-  order: HttpTypes.StoreOrder
-}
-
-const OrderDetailsTemplate: React.FC<OrderDetailsTemplateProps> = ({
+export default function OrderDetailsTemplate({
   order,
-}) => {
-  return (
-    <div className="flex flex-col justify-center gap-y-2">
-      <div className="flex gap-2 justify-between items-center mb-2">
-        <LocalizedClientLink
-          href="/account/orders"
-          className="flex gap-2 items-center text-ui-fg-subtle hover:text-ui-fg-base"
-          data-testid="back-to-overview-button"
-        >
-          <Button variant="secondary">
-            <ArrowUturnLeft /> Буцах
-          </Button>
-        </LocalizedClientLink>
-      </div>
+}: {
+  order: HttpTypes.StoreOrder
+}) {
+  const money = (amount: number) =>
+    convertToLocale({ amount, currency_code: order.currency_code })
+  const status = getOrderStatus(order)
+  const isWaiting =
+    order.status !== "canceled" && order.payment_status !== "captured"
 
-      <div className="small:grid small:grid-cols-6 gap-4 flex flex-col-reverse">
-        <div className="small:col-span-4 flex flex-col gap-y-2">
+  return (
+    <div className={styles.order} data-testid="order-details">
+      <LocalizedClientLink
+        href="/account/orders"
+        className={styles.back}
+        data-testid="back-to-overview-button"
+      >
+        ← Захиалга
+      </LocalizedClientLink>
+      <h1>
+        Захиалга №{order.display_id}{" "}
+        <small>{formatStoreDate(order.created_at)}</small>
+      </h1>
+      <div className={styles.columns}>
+        <ul>
           {order.items?.map((item) => {
+            const { size, unit } = sizeAndUnit(item.variant)
             return (
-              <Container key={item.id}>
-                <Item item={item} order={order} />
-              </Container>
+              <li key={item.id}>
+                <Thumbnail
+                  size="square"
+                  thumbnail={item.thumbnail}
+                  className={styles.photo}
+                />
+                <div>
+                  <b data-testid="product-name">
+                    {item.product_title ?? item.title}
+                  </b>
+                  <small>
+                    {size && size + " · "}
+                    <span data-testid="product-quantity">
+                      {item.quantity}
+                    </span>{" "}
+                    {unit}
+                  </small>
+                </div>
+                <b>{money(item.unit_price * item.quantity)}</b>
+              </li>
             )
           })}
-
-          <Container>
-            <OrderSummary order={order} />
-          </Container>
-        </div>
-
-        <div className="small:col-span-2 flex flex-col gap-y-2">
-          <Container>
-            <OrderDetails order={order} />
-          </Container>
-
-          <Container>
-            <PaymentDetails order={order} />
-          </Container>
-        </div>
+        </ul>
+        <section>
+          <small>{isWaiting ? "Төлөх дүн" : "Дүн"}</small>
+          <strong data-testid="payment-amount">{money(order.total)}</strong>
+          {!!order.discount_total && (
+            <p>Хямдрал {money(order.discount_total)} хасагдсан.</p>
+          )}
+          <p data-status={status.color} data-testid="order-status">
+            {status.label}
+          </p>
+          {isWaiting && (
+            <p>
+              {formatStoreDate(getInvoiceDueDate(order.created_at))}-ны дотор
+              нэхэмжлэх дээрх дансаар төлнө үү. Гүйлгээний утга дээр INV-
+              {order.display_id} гэж бичээрэй.
+            </p>
+          )}
+          {order.status !== "canceled" && (
+            <InvoiceButton
+              order={order}
+              variant="primary"
+              className={styles.invoice}
+            />
+          )}
+        </section>
       </div>
     </div>
   )
 }
-
-export default OrderDetailsTemplate

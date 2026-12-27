@@ -2,13 +2,11 @@ import { listRegions } from "@/lib/data/regions"
 import { toJsonLd } from "@/lib/util/product-structured-data"
 import { getSiteOrigin, listCountryCodes, STORE_NAME } from "@/lib/util/site"
 import { buildRegionsReturnPolicies } from "@/lib/util/store-policies"
-import FeaturedProducts from "@/modules/home/components/featured-products"
-import SkeletonFeaturedProducts from "@/modules/skeletons/templates/skeleton-featured-products"
+import Catalog, { CatalogQuery } from "@/modules/home/catalog"
 import { Metadata } from "next"
 import { Suspense } from "react"
 
-export const dynamic = "force-static"
-export const revalidate = 60
+export const dynamic = "force-dynamic"
 
 export async function generateMetadata(props: {
   params: Promise<{ countryCode: string }>
@@ -37,6 +35,7 @@ export async function generateMetadata(props: {
 
 export default async function Home(props: {
   params: Promise<{ countryCode: string }>
+  searchParams: Promise<CatalogQuery>
 }) {
   const params = await props.params
 
@@ -72,14 +71,14 @@ export default async function Home(props: {
   ]
 
   return (
-    <div className="flex flex-col gap-y-2 m-2">
+    <main>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: toJsonLd(structuredData) }}
       />
-      <Suspense fallback={<SkeletonFeaturedProducts />}>
-        <FeaturedProducts countryCode={countryCode} />
+      <Suspense fallback={<p className="p-8" role="status">Барааг ачаалж байна…</p>}>
+        <Catalog countryCode={countryCode} query={await props.searchParams} />
       </Suspense>
-    </div>
+    </main>
   )
 }

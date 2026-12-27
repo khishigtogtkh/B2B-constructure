@@ -87,18 +87,20 @@ cp apps/backend/.env.template apps/backend/.env
 DATABASE_URL=postgres://postgres:@localhost:5432/medusa-b2b-starter
 ```
 
-4. Run migrations:
+   In the same file, fill in `REDIS_URL`, `JWT_SECRET`, `COOKIE_SECRET`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+
+4. Run migrations. An empty database also gets the MNT currency, the Mongolia region, a warehouse with pickup, the dashboard's layout and the admin of the `.env` file, but no products. The storefront's publishable key is printed at the end:
 
 ```bash
 cd apps/backend
 pnpm medusa db:migrate
 ```
 
-5. Add admin user:
+5. To change the admin's login later, edit `ADMIN_EMAIL` or `ADMIN_PASSWORD` and run:
 
 ```bash
 cd apps/backend
-pnpm medusa user -e admin@test.com -p supersecret
+pnpm admin:setup
 ```
 
 6. Start Medusa backend:
@@ -108,7 +110,7 @@ cd apps/backend
 pnpm dev
 ```
 
-7. Open the admin dashboard at `localhost:9000/app` and log in. Retrieve your publishable API key at Settings > Publishable API key.
+7. Open the admin dashboard at `localhost:9000/app` and log in with the login of the `.env` file.
 
 8. Set up environment variables for the storefront:
 
@@ -136,6 +138,10 @@ You can also run the following command from the root to start both backend and s
 ```bash
 pnpm dev
 ```
+
+### Uploaded pictures
+
+Pictures are saved in `apps/storefront/public/images`, and the database keeps their URL, `<MEDUSA_BACKEND_URL>/images/<file>`. The backend serves them, since Next.js only serves the public files that existed when it was built. A deployment must keep this folder, or point `IMAGES_DIR` to one that it keeps.
 
 ## Project Structure
 

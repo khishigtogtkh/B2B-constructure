@@ -1,6 +1,7 @@
 import { createSelectParams } from "@medusajs/medusa/api/utils/validators";
 import { z } from "@medusajs/framework/zod";
 import { ApprovalStatusType } from "../../../types/approval";
+import { PhoneNumber } from "../../../utils/phone-number";
 import { RegistrationNumber } from "../../../utils/registration-number";
 
 /* Company Validators */
@@ -10,7 +11,7 @@ export const StoreGetCompanyParams = createSelectParams();
 const companyContactFields = {
   name: z.string().trim().min(1),
   email: z.string().trim().email(),
-  phone: z.string().trim().min(1),
+  phone: PhoneNumber,
   address: z.string().trim().min(1),
   city: z.string().trim().min(1),
 };
@@ -23,11 +24,12 @@ export const StoreCreateCompany = z
   })
   .strict();
 
-// The registration number, currency and country can only be changed by the
-// merchant, since invoices are issued with them.
+// The currency and country can only be changed by the merchant, since invoices
+// are issued with them. A registration number can be filled in once, see the
+// route.
 export type StoreUpdateCompanyType = z.infer<typeof StoreUpdateCompany>;
 export const StoreUpdateCompany = z
-  .object(companyContactFields)
+  .object({ ...companyContactFields, registration_number: RegistrationNumber })
   .partial()
   .strict();
 

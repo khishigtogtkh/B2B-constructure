@@ -55,7 +55,7 @@ export const getProductByHandle = async (handle: string, regionId: string) => {
         handle,
         region_id: regionId,
         fields:
-          "*variants.calculated_price,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder,+metadata,+tags",
+          "*variants.calculated_price,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder,+metadata,+tags,*categories",
       },
       headers,
       next,
@@ -71,7 +71,7 @@ export const listProducts = async ({
   pageParam?: number
   queryParams?: HttpTypes.FindParams &
     HttpTypes.StoreProductParams &
-    Pick<HttpTypes.StoreProductListParams, "q">
+    Pick<HttpTypes.StoreProductListParams, "q" | "id" | "category_id">
   countryCode: string
 }): Promise<{
   response: { products: HttpTypes.StoreProduct[]; count: number }

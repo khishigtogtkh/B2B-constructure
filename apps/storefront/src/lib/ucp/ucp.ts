@@ -40,7 +40,7 @@ const minorUnitDigits = (currency: string) =>
   new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions()
     .maximumFractionDigits ?? 2
 
-/** Converts a Medusa amount (major units) to UCP minor units. */
+/** Converts a Barilga amount (major units) to UCP minor units. */
 export const toMinorUnits = (
   amount: number | null | undefined,
   currencyCode: string
@@ -197,7 +197,7 @@ export const toUcpTotals = (cart: HttpTypes.StoreCart) => [
   { type: "total", amount: toMinorUnits(cart.total, cart.currency_code) },
 ]
 
-/** Validates a UCP `line_items` array into Medusa variant/quantity pairs. */
+/** Validates a UCP `line_items` array into Barilga variant/quantity pairs. */
 export const parseLineItems = (
   value: unknown
 ): { variant_id: string; quantity: number }[] | null => {

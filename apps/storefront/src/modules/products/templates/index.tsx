@@ -1,55 +1,112 @@
-import { HttpTypes } from "@medusajs/types"
-import ImageGallery from "@/modules/products/components/image-gallery"
-import ProductActions from "@/modules/products/components/product-actions"
-import ProductTabs from "@/modules/products/components/product-tabs"
+import { catalogCategories } from "@/lib/catalog-categories"
+import LocalizedClientLink from "@/modules/common/components/localized-client-link"
+import ProductBuy from "@/modules/products/components/product-buy"
+import ProductGallery from "@/modules/products/components/product-gallery"
 import RelatedProducts from "@/modules/products/components/related-products"
-import ProductInfo from "@/modules/products/templates/product-info"
-import SkeletonRelatedProducts from "@/modules/skeletons/templates/skeleton-related-products"
-import { notFound } from "next/navigation"
-import React, { Suspense } from "react"
-import ProductFacts from "../components/product-facts"
+import type { StoreProduct, StoreRegion } from "@medusajs/types"
+import { Suspense } from "react"
+import Markdown from "react-markdown"
+import styles from "./product.module.css"
 
-type ProductTemplateProps = {
-  product: HttpTypes.StoreProduct
-  region: HttpTypes.StoreRegion
-  countryCode: string
+type Category = Awaited<ReturnType<typeof catalogCategories>>[number]
+
+/** From the root down to the deepest category the product is in. */
+async function categoryTrail(product: StoreProduct) {
+  const byId = new Map((await catalogCategories()).map((c) => [c.id, c]))
+  let longest: Category[] = []
+  for (const { id } of product.categories ?? []) {
+    const trail: Category[] = []
+    let category = byId.get(id)
+    while (category && !trail.includes(category)) {
+      trail.unshift(category)
+      category = category.parent ? byId.get(category.parent) : undefined
+    }
+    if (trail.length > longest.length) longest = trail
+  }
+  return longest
 }
 
-const ProductTemplate: React.FC<ProductTemplateProps> = ({
+/** What the dashboard has filled in. Nothing is shown for the rest. */
+function specsOf(product: StoreProduct) {
+  const specs = Object.entries(product.metadata ?? {}).flatMap(
+    ([name, value]) =>
+      typeof value === "string" && value.trim() ? [{ name, value }] : []
+  )
+  if (product.weight) {
+    specs.push({ name: "Жин", value: product.weight + " г" })
+  }
+  if (product.height && product.width && product.length) {
+    specs.push({
+      name: "Өндөр × өргөн × урт",
+      value: `${product.height} × ${product.width} × ${product.length} мм`,
+    })
+  }
+  return specs
+}
+
+export default async function ProductTemplate({
   product,
   region,
   countryCode,
-}) => {
-  if (!product || !product.id) {
-    return notFound()
-  }
+}: {
+  product: StoreProduct
+  region: StoreRegion
+  countryCode: string
+}) {
+  const trail = await categoryTrail(product)
+  const specs = specsOf(product)
+  const description = product.description?.trim() ?? ""
+  const short = description.length <= 180 && !description.includes("\n")
+  const intro = product.subtitle?.trim() || (short ? description : "")
 
   return (
-    <div className="flex flex-col gap-y-2 my-2">
-      <div
-        className="content-container grid grid-cols-1 md:grid-cols-2 gap-2 w-full h-fit"
-        data-testid="product-container"
-      >
-        <ImageGallery product={product} />
-        <div className="flex flex-col bg-neutral-100 w-full gap-6 items-start justify-center small:p-20 p-6 h-full">
-          <ProductInfo product={product} />
-          <ProductActions product={product} region={region} />
-          <ProductFacts product={product} />
+    <div className={styles.page} data-testid="product-container">
+      <nav className={styles.crumbs} aria-label="Ангиллын зам">
+        <LocalizedClientLink href="/">Нүүр</LocalizedClientLink>
+        {trail.map((category) => (
+          <span key={category.id}>
+            {" / "}
+            <LocalizedClientLink href={"/categories/" + category.handle}>
+              {category.name}
+            </LocalizedClientLink>
+          </span>
+        ))}
+      </nav>
+      <div className={styles.top}>
+        <ProductGallery product={product} />
+        <div className={styles.panel}>
+          <h1 data-testid="product-title">{product.title}</h1>
+          {intro && <p className={styles.intro}>{intro}</p>}
+          <ProductBuy product={product} regionId={region.id} />
+          {specs.length > 0 && (
+            <section className={styles.specs}>
+              <h2>Үзүүлэлт</h2>
+              <dl>
+                {specs.map(({ name, value }) => (
+                  <div key={name}>
+                    <dt>{name}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
         </div>
       </div>
-      <div className="content-container">
-        <ProductTabs product={product} />
-      </div>
-      <div
-        className="content-container"
-        data-testid="related-products-container"
-      >
-        <Suspense fallback={<SkeletonRelatedProducts />}>
-          <RelatedProducts product={product} countryCode={countryCode} />
-        </Suspense>
-      </div>
+      {description && description !== intro && (
+        <section className={styles.description}>
+          <h2>Тайлбар</h2>
+          <Markdown>{description}</Markdown>
+        </section>
+      )}
+      <Suspense fallback={null}>
+        <RelatedProducts
+          product={product}
+          categoryId={trail.at(-1)?.id}
+          regionId={region.id}
+          countryCode={countryCode}
+        />
+      </Suspense>
     </div>
   )
 }
-
-export default ProductTemplate

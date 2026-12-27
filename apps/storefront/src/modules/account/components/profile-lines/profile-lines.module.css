@@ -1,0 +1,157 @@
+.lines {
+  max-width: 640px;
+}
+.line {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  min-height: 60px;
+  padding: 8px 0;
+  border-bottom: 1px solid #dbe2eb;
+}
+/* One line at a time, so nothing typed is lost by opening another. */
+.lines[data-editing] .edit {
+  visibility: hidden;
+}
+.line[data-open] {
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: start;
+  padding: 12px 0 14px;
+}
+.line[data-open] .icon {
+  margin-top: 33px;
+}
+.icon {
+  fill: none;
+  stroke: #123575;
+  /* Drawn at 30px, shown at 20px. */
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.3;
+}
+.text small,
+.form label {
+  display: block;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #5b6c81;
+}
+.text b {
+  display: block;
+  margin-top: 1px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.text b[data-empty] {
+  color: #7f8c9c;
+  font-weight: 500;
+}
+.line .edit {
+  padding: 10px 0 10px 16px;
+  font-size: 14px;
+  font-weight: 550;
+  color: #1054c6;
+}
+.line .edit:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.inputs {
+  flex: 1 1 260px;
+  display: grid;
+  gap: 10px;
+}
+.inputs[data-count="2"] {
+  flex-basis: 100%;
+  grid-template-columns: 160px minmax(0, 1fr);
+}
+.inputs[data-count="password"] {
+  flex: 0 1 100%;
+  max-width: 340px;
+}
+.form label {
+  margin-bottom: 5px;
+}
+.form :is(input, select) {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #b4c0cf;
+  border-radius: 6px;
+  background-color: white;
+  color: #102541;
+  font-size: 16px;
+  outline: none;
+}
+.form select {
+  appearance: none;
+  padding-right: 30px;
+  text-overflow: ellipsis;
+  background: white
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23102541' stroke-width='1.8'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E")
+    no-repeat right 11px center;
+}
+.form :is(input, select):focus {
+  border-color: #1054c6;
+}
+.form :is(input, select)[aria-invalid="true"] {
+  border-color: #c62f2f;
+}
+.form p {
+  flex-basis: 100%;
+  margin-top: 5px;
+  font-size: 14px;
+  color: #c62f2f;
+}
+.actions {
+  display: flex;
+  gap: 4px;
+}
+/* Beside a single field, level with it rather than with its label. */
+.inputs[data-count="1"] ~ .actions {
+  margin-top: 23px;
+}
+.form .actions button {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 550;
+  color: #4a5c76;
+}
+.form .actions button[type="submit"] {
+  background: #1054c6;
+  color: white;
+}
+.form .actions button[type="submit"]:hover {
+  background: #093e9a;
+}
+.form .actions button:disabled {
+  opacity: 0.6;
+}
+.line button:focus-visible {
+  outline: 2px solid #1054c6;
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .line {
+    gap: 14px;
+  }
+  .inputs,
+  .inputs[data-count="2"] {
+    flex-basis: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .inputs[data-count="1"] ~ .actions {
+    margin-top: 0;
+  }
+}

@@ -45,7 +45,7 @@ const Wrapper: React.FC<WrapperProps> = ({ cart, children }) => {
     (s) => s.status === "pending"
   )
 
-  // Medusa Payments creates the payment on the account's Stripe connected account,
+  // Barilga Payments creates the payment on the account's Stripe connected account,
   // so Stripe.js needs to be initialized for that account.
   const key = isMedusaPayments(paymentSession?.provider_id)
     ? medusaPaymentsKey
