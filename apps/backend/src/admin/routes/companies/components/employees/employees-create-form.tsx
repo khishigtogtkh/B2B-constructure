@@ -20,14 +20,11 @@ export function EmployeesCreateForm({
   error: Error | null;
   company: QueryCompany;
 }) {
-  const [formData, setFormData] = useState<
-    Omit<AdminCreateEmployee, "spending_limit"> & {
-      spending_limit: string;
-    }
-  >({
+  const [formData, setFormData] = useState<AdminCreateEmployee>({
     company_id: company.id,
     is_admin: false,
-    spending_limit: "0",
+    // Not offered yet: the check doesn't count earlier orders
+    spending_limit: 0,
     customer_id: "",
   });
 
@@ -45,16 +42,7 @@ export function EmployeesCreateForm({
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    const spendingLimit = formData.spending_limit
-      ? parseInt(formData.spending_limit)
-      : 0;
-
-    const data = {
-      ...formData,
-      spending_limit: spendingLimit,
-    };
-
-    handleSubmit(data);
+    handleSubmit(formData);
   };
 
   return (

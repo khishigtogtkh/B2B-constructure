@@ -16,9 +16,11 @@ import BuyerFields, {
   focusFirstError,
 } from "@/modules/checkout/components/buyer-fields"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
+import CartTotals from "@/modules/cart/components/cart-totals"
+import StoreIcon from "@/modules/common/icons/store-icon"
 import Thumbnail from "@/modules/products/components/thumbnail"
 import { B2BCart, B2BCustomer, QueryCompany } from "@/types"
-import { FormEvent, useState, useTransition } from "react"
+import { FormEvent, useEffect, useRef, useState, useTransition } from "react"
 import styles from "./invoice-checkout.module.css"
 
 type InvoiceCheckoutProps = {
@@ -53,6 +55,15 @@ export default function InvoiceCheckout({
   const [notes, setNotes] = useState("")
   const [isPending, startTransition] = useTransition()
 
+  const serverErrors = useRef<BuyerErrors | null>(null)
+
+  useEffect(() => {
+    if (!isPending && serverErrors.current) {
+      focusFirstError(serverErrors.current, BUYER_FIELDS)
+      serverErrors.current = null
+    }
+  }, [isPending, errors])
+
   const values = {
     ...saved,
     city: saved.city || "Улаанбаатар",
@@ -68,6 +79,7 @@ export default function InvoiceCheckout({
   const items = [...(cart.items ?? [])].sort((a, b) =>
     (a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1
   )
+  const quantity = items.reduce((sum, item) => sum + item.quantity, 0)
   const total = money(cart.total ?? 0)
 
   function changeErrors(changes: BuyerErrors) {
@@ -104,7 +116,10 @@ export default function InvoiceCheckout({
 
       if (problem.errors) {
         setErrors(problem.errors)
-        focusFirstError(problem.errors, BUYER_FIELDS)
+        serverErrors.current = problem.errors
+        if (editable.some((key) => problem.errors?.[key] && !fields.includes(key))) {
+          setEditing(true)
+        }
       } else {
         // The details are saved by now, only the order didn't go through
         setEditing(false)
@@ -122,54 +137,52 @@ export default function InvoiceCheckout({
       noValidate
       onSubmit={handleSubmit}
       className={styles.checkout}
+      aria-busy={isPending}
       data-testid="invoice-checkout"
     >
-      <div>
-        <p className={styles.mini}>
-          <span>{items.length} бараа</span>
-          <span>{total}</span>
-        </p>
-        <h1>Захиалга баталгаажуулах</h1>
-        <p className={styles.lead}>
-          {blocked.length
-            ? "Байгууллагын мэдээлэл дутуу байна."
-            : isNew
-            ? "Эдгээрийг нэг л удаа бөглөнө. Дараагийн захиалгад бэлэн байна."
-            : missing.length
-            ? "Дутууг нь бөглөөд захиална уу. Дараагийн захиалгад бэлэн байна."
-            : "Мэдээлэл бэлэн. Шалгаад захиална уу."}
-        </p>
+      <header className={styles.intro}>
+        <h1 className="store-heading">Захиалга баталгаажуулах</h1>
+        <p>{quantity} бараа · {total}</p>
+      </header>
+      <div className={styles.details}>
+        <fieldset disabled={isPending} className={"store-panel " + styles.section}>
+          <h2><span>1</span> Захиалагчийн мэдээлэл</h2>
+          <p className={styles.lead}>
+            {blocked.length
+              ? "Дутуу мэдээллийг байгууллагын админ бөглөх шаардлагатай."
+              : isNew || missing.length
+              ? "Доорх мэдээллийг бөглөнө үү. Дараагийн захиалгад хадгалагдана."
+              : "Нэхэмжлэхэд орох мэдээллээ шалгана уу."}
+          </p>
+          {fields.length > 0 && (
+            <div data-testid="buyer-fields">
+              <BuyerFields
+                compact
+                fields={fields}
+                values={values}
+                errors={errors}
+                onChange={(changes) =>
+                  setEdits((current) => ({ ...current, ...changes }))
+                }
+                onErrors={changeErrors}
+              />
+              {isEditing && (
+                <button
+                  type="button"
+                  className={styles.link}
+                  onClick={() => {
+                    setEditing(false)
+                    setEdits({})
+                    setErrors({})
+                  }}
+                >
+                  Болих
+                </button>
+              )}
+            </div>
+          )}
 
-        {fields.length > 0 && (
-          <div className={styles.section} data-testid="buyer-fields">
-            <BuyerFields
-              fields={fields}
-              values={values}
-              errors={errors}
-              onChange={(changes) =>
-                setEdits((current) => ({ ...current, ...changes }))
-              }
-              onErrors={changeErrors}
-            />
-            {isEditing && (
-              <button
-                type="button"
-                className={styles.link}
-                onClick={() => {
-                  setEditing(false)
-                  setEdits({})
-                  setErrors({})
-                }}
-              >
-                Болих
-              </button>
-            )}
-          </div>
-        )}
-
-        {!isNew && !isEditing && (
-          <section className={styles.section}>
-            <h2>Захиалагч</h2>
+          {!isNew && !isEditing && (
             <div className={styles.buyer} data-testid="buyer-summary">
               <div>
                 <b>{saved.company_name}</b>
@@ -191,40 +204,60 @@ export default function InvoiceCheckout({
                 </button>
               )}
             </div>
-          </section>
-        )}
-        {isNew && <p className={styles.email}>Имэйл: {customer.email}</p>}
-
-        <div className={styles.section}>
-          {hasNotes ? (
-            <>
-              <label htmlFor="notes" className={styles.notesLabel}>
-                Борлуулагчид үлдээх тэмдэглэл <small>заавал биш</small>
-              </label>
-              <textarea
-                id="notes"
-                className={styles.notes}
-                rows={3}
-                maxLength={1000}
-                autoFocus
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-              />
-            </>
-          ) : (
-            <button
-              type="button"
-              className={styles.link}
-              onClick={() => setHasNotes(true)}
-            >
-              + Борлуулагчид тэмдэглэл бичих
-            </button>
           )}
-        </div>
+          {isNew && <p className={styles.email}>Имэйл: {customer.email}</p>}
+
+          <div className={styles.notesArea}>
+            {hasNotes ? (
+              <>
+                <label htmlFor="notes" className={styles.notesLabel}>
+                  Борлуулагчид үлдээх тэмдэглэл <small>заавал биш</small>
+                </label>
+                <textarea
+                  id="notes"
+                  className={styles.notes}
+                  rows={3}
+                  maxLength={1000}
+                  autoFocus
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                />
+              </>
+            ) : (
+              <button
+                type="button"
+                className={styles.link}
+                onClick={() => setHasNotes(true)}
+              >
+                + Борлуулагчид тэмдэглэл бичих
+              </button>
+            )}
+          </div>
+        </fieldset>
+        <section className={"store-panel " + styles.section}>
+          <h2><span>2</span> Төлбөр ба бараа авах</h2>
+          <div className={styles.method}>
+            <StoreIcon name="check" />
+            <div>
+              <strong>Нэхэмжлэхээр төлөх</strong>
+              <p>Захиалсны дараа PDF нэхэмжлэхээ татаж, {INVOICE_DUE_DAYS} хоногийн дотор нэхэмжлэх дээрх дансанд шилжүүлнэ үү.</p>
+            </div>
+          </div>
+          <div className={styles.method}>
+            <StoreIcon name="box" />
+            <div>
+              <strong>Агуулахаас авах</strong>
+              <p>Төлбөр баталгаажсаны дараа бараагаа агуулахаас авна.</p>
+            </div>
+          </div>
+        </section>
       </div>
 
-      <aside className={styles.order} aria-label="Таны захиалга">
-        <h2>Таны захиалга</h2>
+      <aside className={"store-panel " + styles.order} aria-label="Таны захиалга">
+        <div className={styles.heading}>
+          <h2>Таны захиалга</h2>
+          <LocalizedClientLink className={styles.link} href="/cart">Сагс засах</LocalizedClientLink>
+        </div>
         <ul className={styles.items}>
           {items.map((item) => {
             const { size, unit } = sizeAndUnit(item.variant)
@@ -239,7 +272,7 @@ export default function InvoiceCheckout({
                   <p>{item.product_title ?? item.title}</p>
                   <span>
                     {size && size + " · "}
-                    {item.quantity} {unit}
+                    {item.quantity} {unit || "ш"} × {money(item.unit_price)}
                   </span>
                 </div>
                 <em>{money(item.unit_price * item.quantity)}</em>
@@ -247,26 +280,12 @@ export default function InvoiceCheckout({
             )
           })}
         </ul>
-        <dl className={styles.sums}>
-          {[
-            ["Хямдрал", -(cart.discount_total ?? 0)],
-            ["Хүргэлт", cart.shipping_total ?? 0],
-            ["Татвар", cart.tax_total ?? 0],
-          ].map(
-            ([label, amount]) =>
-              !!amount && (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{money(Number(amount))}</dd>
-                </div>
-              )
-          )}
-          <div className={styles.total}>
-            <dt>Нийт төлөх</dt>
-            <dd>{total}</dd>
-          </div>
-        </dl>
-
+        <CartTotals cart={cart} />
+        <p className={styles.note}>
+          Захиалснаар{" "}
+          <LocalizedClientLink href="/terms">үйлчилгээний нөхцөлийг</LocalizedClientLink>{" "}
+          зөвшөөрнө.
+        </p>
         <div className={styles.bar}>
           {(message || blocked.length > 0) && (
             <p
@@ -281,23 +300,14 @@ export default function InvoiceCheckout({
           )}
           <button
             type="submit"
-            className={styles.submit}
+            className={"store-button " + styles.submit}
             disabled={isPending || blocked.length > 0}
             data-testid="submit-order-button"
           >
             {isPending ? "Захиалж байна…" : "Захиалах"}
-            {!isPending && <span>{total}</span>}
+            <span>{total}</span>
           </button>
         </div>
-        <p className={styles.note}>
-          Захиалсны дараа нэхэмжлэхээ татаж, {INVOICE_DUE_DAYS} хоногийн дотор
-          дансаар төлнө. Төлбөр баталгаажмагц бараагаа агуулахаас авна.
-          Захиалснаар{" "}
-          <LocalizedClientLink href="/terms">
-            үйлчилгээний нөхцөлийг
-          </LocalizedClientLink>{" "}
-          зөвшөөрнө.
-        </p>
       </aside>
     </form>
   )

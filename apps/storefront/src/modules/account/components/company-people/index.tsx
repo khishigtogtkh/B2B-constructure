@@ -1,7 +1,7 @@
 import type { QueryCompany } from "@/types"
 import styles from "./company-people.module.css"
 
-const COLORS = ["#123575", "#b4540a", "#147648", "#6b3fa0", "#a3234b"]
+const COLORS = ["#345a8e", "#b4540a", "#147648", "#6b3fa0", "#a3234b"]
 
 /** Everyone who can order for the company. */
 export default function CompanyPeople({ company }: { company: QueryCompany }) {

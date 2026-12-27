@@ -1,0 +1,178 @@
+.trigger.trigger {
+  display: none;
+}
+.full {
+  margin: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: white;
+  color: inherit;
+  overscroll-behavior: contain;
+}
+body:has(.full[open]) {
+  overflow: hidden;
+}
+.full form,
+.mobileResults {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.full form {
+  height: 100%;
+  padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right))
+    env(safe-area-inset-bottom) max(12px, env(safe-area-inset-left));
+}
+.full .mobileField {
+  flex: 0 0 46px;
+  order: 0;
+}
+.heading,
+.all,
+.hits a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.heading {
+  justify-content: space-between;
+  min-height: 56px;
+  font-size: 18px;
+  font-weight: 650;
+}
+.heading button {
+  width: 44px;
+  height: 44px;
+}
+.hits {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding: 0 6px;
+}
+.hits a {
+  padding: 10px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--store-ink);
+}
+.hits a:hover,
+.hits a:focus-visible {
+  background: var(--store-bg);
+  outline-offset: -3px;
+}
+.hits a > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.hits mark {
+  background: var(--store-tint);
+  color: var(--store-hover);
+  font-weight: 700;
+  border-radius: 3px;
+}
+.hits b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-weight: 600;
+}
+.hits strong {
+  font-size: 15px;
+  font-weight: 650;
+}
+.hits small,
+.count {
+  font-size: 13px;
+  color: var(--store-muted);
+  font-weight: 400;
+}
+.hits .thumb {
+  width: 58px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--store-bg);
+}
+.count {
+  padding: 14px 16px 6px;
+}
+.all {
+  justify-content: center;
+  min-height: 48px;
+  color: var(--store-blue);
+  border-top: 1px solid var(--store-line);
+  font-weight: 600;
+}
+.all:hover {
+  background: var(--store-tint);
+}
+.loading {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+}
+.loading div {
+  height: 52px;
+}
+.message {
+  display: grid;
+  gap: 8px;
+  padding: 36px 16px;
+  text-align: center;
+  color: var(--store-muted);
+  overflow-wrap: anywhere;
+}
+.message b {
+  color: var(--store-ink);
+}
+.message a,
+.message button {
+  padding: 12px;
+  color: var(--store-blue);
+  font-weight: 600;
+}
+@media (max-width: 700px) and (scripting: enabled) {
+  .inline.inline {
+    display: none;
+  }
+  .trigger.trigger {
+    display: flex;
+    overflow: hidden;
+    text-align: left;
+  }
+  .trigger span {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 13px;
+  }
+  .trigger b {
+    display: grid;
+    place-items: center;
+    background: var(--store-blue);
+    padding-inline: 16px;
+    height: 100%;
+    color: white;
+  }
+}
+@media (max-width: 870px) {
+  .hits a {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 4px 12px;
+    padding: 12px 4px;
+  }
+  .hits .thumb {
+    grid-row: span 2;
+    width: 52px;
+  }
+  .hits strong {
+    grid-column: 2;
+  }
+}

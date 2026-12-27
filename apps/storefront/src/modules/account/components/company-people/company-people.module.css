@@ -1,10 +1,13 @@
 .people {
-  max-width: 640px;
-  padding-top: 22px;
+  background: white;
+  border: 1px solid var(--store-line);
+  border-radius: var(--store-radius);
+  margin-top: var(--store-gap);
+  padding: clamp(14px, 2vw, 24px);
 }
 .people h2 {
   margin-bottom: 12px;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
 }
 .people ul {
@@ -14,7 +17,7 @@
 }
 .people li {
   display: grid;
-  grid-template-columns: 36px auto;
+  grid-template-columns: 36px minmax(0, 1fr);
   column-gap: 10px;
   align-items: center;
   font-size: 14px;
@@ -37,5 +40,5 @@
   display: block;
   font-size: 13px;
   font-weight: 400;
-  color: #5b6c81;
+  color: var(--store-muted);
 }

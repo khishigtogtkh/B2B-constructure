@@ -1,174 +1,129 @@
 "use client"
 
-import { useIntersection } from "@/lib/hooks/use-in-view"
-import useSearchSettled from "@/lib/hooks/use-search-settled"
-import Spinner from "@/modules/common/icons/spinner"
-import { MagnifyingGlass } from "@medusajs/icons"
-import { Text } from "@medusajs/ui"
-import { useCallback, useEffect, useRef, useState } from "react"
-import {
-  useInfiniteHits,
-  useInstantSearch,
-  useSearchBox,
-} from "react-instantsearch"
+import { suggestProducts } from "@/lib/data/catalog-search"
+import StoreIcon from "@/modules/common/icons/store-icon"
+import LocalizedClientLink from "@/modules/common/components/localized-client-link"
+import Thumbnail from "@/modules/products/components/thumbnail"
+import { useState, useEffect } from "react"
+import s from "./search.module.css"
 
-import SearchHit, { ProductHit } from "./hit"
+type Suggestions = Awaited<ReturnType<typeof suggestProducts>>
 
-const DEBOUNCE_MS = 250
-
-const SearchPanel = ({
-  currencyCode,
-  onNavigate,
-}: {
-  currencyCode: string
-  onNavigate: () => void
-}) => {
-  const timer = useRef<number | undefined>(undefined)
-
-  const queryHook = useCallback(
-    (nextQuery: string, search: (value: string) => void) => {
-      window.clearTimeout(timer.current)
-      timer.current = window.setTimeout(() => search(nextQuery), DEBOUNCE_MS)
-    },
-    []
-  )
-
-  const { query, refine } = useSearchBox({ queryHook })
-  const { items, isLastPage, showMore } = useInfiniteHits<ProductHit>()
-  const { status, error, results } = useInstantSearch()
-  const { isSettled } = useSearchSettled()
-
-  const [inputValue, setInputValue] = useState(query)
-
-  useEffect(() => () => window.clearTimeout(timer.current), [])
-
-  // Infinite scroll: load the next page once the sentinel below the list is
-  // near the viewport.
-  const sentinelRef = useRef<HTMLDivElement>(null)
-  const sentinelInView = useIntersection(sentinelRef, "200px")
-
-  useEffect(() => {
-    if (sentinelInView && !isLastPage && isSettled) {
-      showMore()
-    }
-  }, [sentinelInView, isLastPage, isSettled, showMore])
-
-  const hasInput = Boolean(inputValue.trim())
-  // True while the debounce timer is still pending, so the UI reads as busy
-  // before InstantSearch itself does.
-  const isPending = inputValue.trim() !== query.trim()
-  // The empty query InstantSearch fires on mount matches every product, and
-  // those hits stay in `items` until the next response lands — so hits are only
-  // this query's once the results come back carrying it.
-  const hasResults =
-    Boolean(query.trim()) &&
-    (results?.query ?? "").trim() === query.trim() &&
-    items.length > 0
-  const errorStatus = (error as unknown as { status?: number } | undefined)
-    ?.status
-
-  const renderBody = () => {
-    if (!hasInput) {
-      return (
-        <Text
-          className="p-6 text-center text-neutral-500 text-sm"
-          data-testid="search-idle"
-        >
-          Бүтээгдэхүүний нэрээ бичиж хайна уу.
-        </Text>
-      )
-    }
-
-    if (status === "error") {
-      return (
-        <div
-          className="p-6 flex flex-col gap-y-1 text-center text-ui-fg-error text-sm"
-          data-testid="search-error"
-        >
-          <Text className="text-ui-fg-error font-medium">
-            Бүтээгдэхүүн хайж чадсангүй.
-            {errorStatus ? ` (${errorStatus})` : ""}
-          </Text>
-          {error?.message && (
-            <Text className="text-ui-fg-error text-xs break-words">
-              Дахин оролдоно уу.
-            </Text>
-          )}
-        </div>
-      )
-    }
-
-    // Nothing has come back for this query yet, so there is nothing truthful to
-    // show but the spinner.
-    if (!hasResults && (isPending || !isSettled)) {
-      return (
-        <div
-          className="p-6 flex items-center justify-center text-neutral-500"
-          data-testid="search-loading"
-        >
-          <Spinner />
-        </div>
-      )
-    }
-
-    if (!hasResults) {
-      return (
-        <Text
-          className="p-6 text-center text-neutral-500 text-sm"
-          data-testid="search-no-results"
-        >
-          «{query}» гэсэн хайлтад тохирох бараа олдсонгүй.
-        </Text>
-      )
-    }
-
-    return (
-      <div className="flex flex-col gap-y-4">
-        <ul className="flex flex-col" data-testid="search-results">
-          {items.map((hit) => (
-            <SearchHit
-              key={hit.objectID}
-              hit={hit}
-              currencyCode={currencyCode}
-              onNavigate={onNavigate}
-            />
-          ))}
-        </ul>
-
-        <div ref={sentinelRef} className="flex justify-center py-2">
-          {/* The previous page's hits stay rendered above while this spins. */}
-          {!isLastPage && (isPending || !isSettled) && (
-            <span className="text-neutral-500">
-              <Spinner />
-            </span>
-          )}
-        </div>
-      </div>
-    )
-  }
-
+function Match({ text, query }: { text: string; query: string }) {
+  const index = text.toLowerCase().indexOf(query.toLowerCase())
+  if (index < 0) return <>{text}</>
   return (
-    <div className="flex flex-col h-full overflow-hidden">
-      <div className="flex items-center gap-x-3 border-b border-neutral-200 px-4">
-        <MagnifyingGlass className="shrink-0 text-neutral-500" />
-        <input
-          type="search"
-          value={inputValue}
-          onChange={(event) => {
-            setInputValue(event.target.value)
-            refine(event.target.value)
-          }}
-          placeholder="Бүтээгдэхүүн хайх"
-          aria-label="Бүтээгдэхүүн хайх"
-          autoFocus
-          className="w-full bg-transparent py-4 text-sm text-zinc-900 outline-none placeholder:text-neutral-500"
-          data-testid="search-input"
-        />
-      </div>
-
-      <div className="flex-1 overflow-y-auto p-2">{renderBody()}</div>
-    </div>
+    <>
+      {text.slice(0, index)}
+      <mark>{text.slice(index, index + query.length)}</mark>
+      {text.slice(index + query.length)}
+    </>
   )
 }
 
-export default SearchPanel
+export default function SearchPanel({
+  query,
+  countryCode,
+  onNavigate,
+}: {
+  query: string
+  countryCode: string
+  onNavigate: () => void
+}) {
+  const [data, setData] = useState<Suggestions | null>()
+  const [attempt, setAttempt] = useState(0)
+  // The parent keys this panel by query. Ignore a response after the term changes.
+  useEffect(() => {
+    let current = true
+    const timer = setTimeout(() => {
+      suggestProducts(countryCode, query)
+        .then((result) => {
+          if (current) setData(result)
+        })
+        .catch(() => {
+          if (current) setData(null)
+        })
+    }, 250)
+    return () => {
+      current = false
+      clearTimeout(timer)
+    }
+  }, [countryCode, query, attempt])
+
+  if (data === undefined)
+    return (
+      <div role="status" className={s.loading} data-testid="search-loading">
+        <span className="sr-only">Хайж байна…</span>
+        {[1, 2, 3].map((n) => (
+          <div key={n} className="store-skeleton" />
+        ))}
+      </div>
+    )
+  if (!data)
+    return (
+      <div className={s.message} role="alert" data-testid="search-error">
+        Хайлт амжилтгүй боллоо.
+        <button
+          type="button"
+          onClick={() => {
+            setData(undefined)
+            setAttempt((n) => n + 1)
+          }}
+        >
+          Дахин оролдох
+        </button>
+      </div>
+    )
+  if (!data.items.length)
+    return (
+      <div className={s.message} role="status" data-testid="search-no-results">
+        <b>«{query}» гэсэн хайлтад бараа олдсонгүй.</b>
+        Нэрийг товчилж эсвэл кодоор нь хайгаарай.
+        <LocalizedClientLink href="/categories" onClick={onNavigate}>
+          Бүх ангиллыг үзэх
+        </LocalizedClientLink>
+      </div>
+    )
+  return (
+    <>
+      <div role="status" className={s.count}>
+        {data.count} бараа олдлоо
+      </div>
+      <ul className={s.hits} data-testid="search-results">
+        {data.items.map((item) => (
+          <li key={item.id}>
+            <LocalizedClientLink
+              href={item.href}
+              onClick={onNavigate}
+              prefetch={false}
+              data-testid="search-hit-link"
+            >
+              <Thumbnail
+                thumbnail={item.thumbnail}
+                size="square"
+                className={s.thumb}
+              />
+              <div>
+                <b data-testid="search-hit-title">
+                  <Match text={item.title} query={query} />
+                </b>
+                <small>
+                  {item.sku && <>Код · <Match text={item.sku} query={query} /></>}
+                  {item.sku && item.size && " · "}
+                  {item.size}
+                </small>
+              </div>
+              <strong>
+                {item.price ?? "Үнэ оруулаагүй"}
+                {item.unit && item.price && <small> / {item.unit}</small>}
+              </strong>
+            </LocalizedClientLink>
+          </li>
+        ))}
+      </ul>
+      <button type="submit" className={s.all}>
+        Бүх үр дүнг харах <StoreIcon name="right" size={16} />
+      </button>
+    </>
+  )
+}

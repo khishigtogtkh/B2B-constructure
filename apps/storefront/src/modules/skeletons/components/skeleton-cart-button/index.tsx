@@ -7,7 +7,7 @@ export default function SkeletonCartButton() {
       <span className="text-sm font-normal hidden small:inline-block">
         Сагс
       </span>
-      <div className="bg-blue-500 text-white text-xs px-1.5 py-px rounded-full">
+      <div className="bg-[var(--store-blue)] text-white text-xs px-1.5 py-px rounded-full">
         0
       </div>
     </button>

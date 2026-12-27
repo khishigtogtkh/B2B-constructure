@@ -22,7 +22,6 @@ export default function AuthLayout({
         </header>
         <div className={styles.content}>{children}</div>
       </div>
-      <div className={styles.picture} aria-hidden="true" />
     </div>
   )
 }

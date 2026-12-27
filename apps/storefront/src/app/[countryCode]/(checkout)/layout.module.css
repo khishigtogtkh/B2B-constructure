@@ -1,35 +1,36 @@
-.header {
-  border-top: 4px solid #123575;
-  border-bottom: 1px solid #dce3ec;
-  background: white;
-  color: #102541;
+.shell {
+  min-height: 100dvh;
+  background: var(--store-bg);
 }
-.header > div {
-  width: min(100% - 48px, 1072px);
-  height: 68px;
-  margin: 0 auto;
+.header {
+  border-bottom: 1px solid var(--store-line);
+  background: white;
+}
+.header > div, .brand, .back {
   display: flex;
   align-items: center;
+  gap: 8px;
+}
+.header > div {
+  width: min(var(--store-width), 1140px);
+  min-height: 72px;
+  margin: 0 auto;
   justify-content: space-between;
 }
 .brand {
   font-size: 23px;
   font-weight: 800;
-  letter-spacing: -0.9px;
+  letter-spacing: -.04em;
 }
 .back {
-  font-size: 15px;
-  font-weight: 500;
-  color: #1054c6;
+  min-height: 44px;
+  color: var(--store-blue);
+  font-weight: 600;
 }
-.back:hover {
-  text-decoration: underline;
-}
+.back:hover { text-decoration: underline; }
 @media (max-width: 900px) {
-  .header > div {
-    width: auto;
-    max-width: 640px;
-    height: 56px;
-    padding: 0 16px;
-  }
+  .header > div { max-width: 680px; min-height: 60px; }
+  .brand { font-size: 19px; gap: 4px; }
+  .brand svg { width: 30px; }
+  .back { font-size: 13px; gap: 4px; }
 }

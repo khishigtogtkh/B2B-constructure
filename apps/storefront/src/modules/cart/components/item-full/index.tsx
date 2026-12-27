@@ -1,190 +1,105 @@
 "use client"
 
 import { useCart } from "@/lib/context/cart-context"
+import { productHref } from "@/lib/util/catalog-variant"
+import { convertToLocale } from "@/lib/util/money"
+import { sizeAndUnit } from "@/lib/util/size-and-unit"
 import AddNoteButton from "@/modules/cart/components/add-note-button"
-import DeleteButton from "@/modules/common/components/delete-button"
-import LineItemPrice from "@/modules/common/components/line-item-price"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
-import Spinner from "@/modules/common/icons/spinner"
+import StoreIcon from "@/modules/common/icons/store-icon"
 import Thumbnail from "@/modules/products/components/thumbnail"
-import { HttpTypes } from "@medusajs/types"
-import { clx, Container, Input } from "@medusajs/ui"
-import { startTransition, useEffect, useState } from "react"
+import { StoreCartLineItem } from "@medusajs/types"
+import { useState } from "react"
+import styles from "../../cart.module.css"
 
 type ItemProps = {
-  item: HttpTypes.StoreCartLineItem
-  showBorders?: boolean
+  item: StoreCartLineItem
   currencyCode: string
   disabled?: boolean
 }
 
-const ItemFull = ({
-  item,
-  showBorders = true,
-  currencyCode,
-  disabled,
-}: ItemProps) => {
-  const [updating, setUpdating] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+export default function ItemFull({ item, currencyCode, disabled }: ItemProps) {
+  const { handleDeleteItem, handleUpdateCartQuantity, isUpdatingCart } = useCart()
+  const [draft, setDraft] = useState<string | null>(null)
+  const locked = disabled || isUpdatingCart
+  const { variant, quantity } = item
+  const name = item.product_title || item.product?.title || item.title
+  const handle = item.product_handle || item.product?.handle
+  const href = handle ? productHref(handle, variant?.id || item.variant_id || undefined) : null
+  const { size, unit } = sizeAndUnit(variant)
+  const price = (amount: number) =>
+    convertToLocale({ amount, currency_code: currencyCode })
+  const max = variant?.manage_inventory && !variant.allow_backorder
+    ? variant.inventory_quantity
+    : null
+  const limit = Math.max(1, max ?? Number.MAX_SAFE_INTEGER)
+  const clamp = (n: number) => Math.max(1, Math.min(limit, n))
 
-  const [quantity, setQuantity] = useState(item.quantity.toString())
-
-  const { handleDeleteItem, handleUpdateCartQuantity } = useCart()
-
-  const changeQuantity = async (newQuantity: number) => {
-    setError(null)
-    // setUpdating(true)
-
-    startTransition(() => {
-      setQuantity(newQuantity.toString())
-    })
-
-    await handleUpdateCartQuantity(item.id, Number(newQuantity))
+  function commit(n: number) {
+    setDraft(null)
+    if (locked || n === quantity) return
+    const next = clamp(n)
+    if (next !== quantity) handleUpdateCartQuantity(item.id, next)
   }
 
-  useEffect(() => {
-    setQuantity(item.quantity.toString())
-  }, [item.quantity])
-
-  const handleBlur = (value: number) => {
-    if (value === item.quantity) {
-      return
-    }
-
-    if (value > maxQuantity) {
-      changeQuantity(maxQuantity)
-    }
-
-    if (value < 1) {
-      setUpdating(true)
-      handleDeleteItem(item.id)
-      setUpdating(false)
-    }
-
-    changeQuantity(value)
-  }
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (disabled) {
-      return
-    }
-
-    if (e.key === "Enter") {
-      changeQuantity(Number(quantity))
-    }
-
-    if (e.key === "ArrowUp" && e.shiftKey) {
-      e.preventDefault()
-      setQuantity((Number(quantity) + 10).toString())
-    }
-
-    if (e.key === "ArrowDown" && e.shiftKey) {
-      e.preventDefault()
-      setQuantity((Number(quantity) - 10).toString())
-    }
-  }
-
-  const maxQuantity = item.variant?.inventory_quantity ?? 100
+  const photo = (
+    <Thumbnail thumbnail={item.thumbnail} size="square" type="full" className={styles.photo} />
+  )
 
   return (
-    <Container
-      className={clx("flex gap-4 w-full h-full items-center justify-between", {
-        "shadow-none": !showBorders,
-      })}
-    >
-      <div className="flex gap-x-4 items-start">
-        <LocalizedClientLink href={`/products/${item.product_handle}`}>
-          <Thumbnail
-            thumbnail={item.thumbnail}
-            size="square"
-            type="full"
-            className="bg-neutral-100 rounded-lg w-20 h-20"
-          />
+    <li className={styles.row}>
+      {href ? (
+        <LocalizedClientLink href={href} tabIndex={-1} aria-label={name}>
+          {photo}
         </LocalizedClientLink>
-        <div className="flex flex-col gap-y-2 justify-between min-h-full self-stretch">
-          <div className="flex flex-col">
-            <span className="text-neutral-600 text-[0.6rem]">Брэнд</span>
-
-            <span className="txt-medium-plus text-neutral-950">
-              {item.product?.title}
-            </span>
-            <span className="text-neutral-600 text-xs">
-              {item.variant?.title}
-            </span>
-          </div>
-          <div className="flex small:flex-row flex-col gap-2">
-            <LineItemPrice
-              className="flex small:hidden self-start"
-              item={item}
-              currencyCode={currencyCode}
-            />
-            <div className="flex gap-x-2">
-              <div className="flex gap-x-3 shadow-[0_0_0_1px_rgba(0,0,0,0.1)] rounded-full w-fit p-px items-center">
-                <button
-                  className={clx(
-                    "w-4 h-4 flex items-center justify-center text-neutral-600 hover:bg-neutral-100 rounded-full text-md",
-                    disabled ? "opacity-50 pointer-events-none" : "opacity-100"
-                  )}
-                  onClick={() => changeQuantity(item.quantity - 1)}
-                  disabled={item.quantity <= 1 || disabled}
-                >
-                  -
-                </button>
-                <span className="w-4 h-4 flex items-center justify-center text-neutral-950 text-xs">
-                  {updating ? (
-                    <Spinner size="12" />
-                  ) : (
-                    <Input
-                      className={clx(
-                        "w-10 h-4 flex items-center justify-center text-center text-neutral-950 text-xs [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none bg-transparent shadow-none",
-                        disabled
-                          ? "opacity-50 pointer-events-none"
-                          : "opacity-100"
-                      )}
-                      type="number"
-                      value={quantity}
-                      onChange={(e) => {
-                        setQuantity(e.target.value)
-                      }}
-                      onBlur={(e) => {
-                        handleBlur(Number(e.target.value))
-                      }}
-                      onKeyDown={(e) => handleKeyDown(e)}
-                      disabled={disabled}
-                    />
-                  )}
-                </span>
-                <button
-                  className={clx(
-                    "w-4 h-4 flex items-center justify-center text-neutral-600 hover:bg-neutral-100 rounded-full text-md",
-                    disabled ? "opacity-50 pointer-events-none" : "opacity-100"
-                  )}
-                  onClick={() => changeQuantity(item.quantity + 1)}
-                  disabled={item.quantity >= maxQuantity || disabled}
-                >
-                  +
-                </button>
-              </div>
-
-              <DeleteButton id={item.id} disabled={disabled} />
-            </div>
-            <AddNoteButton
-              item={item as HttpTypes.StoreCartLineItem}
-              disabled={disabled}
-            />
-          </div>
-        </div>
+      ) : photo}
+      <div className={styles.info}>
+        <strong>{href ? <LocalizedClientLink href={href}>{name}</LocalizedClientLink> : name}</strong>
+        {size && <span>{size}</span>}
+        <span>{price(item.unit_price)} / {unit || "ш"}</span>
+        <AddNoteButton item={item} disabled={locked} />
       </div>
-      <div className="flex flex-col items-start justify-between min-h-full self-stretch">
-        <LineItemPrice
-          className="hidden small:flex"
-          item={item}
-          currencyCode={currencyCode}
-          style="default"
+      <div className={styles.stepper} role="group" aria-label={name}>
+        <button
+          type="button"
+          aria-label="Тоо хасах"
+          disabled={locked || quantity <= 1}
+          onClick={() => commit(quantity - 1)}
+        >−</button>
+        <input
+          inputMode="numeric"
+          aria-label={name + " тоо хэмжээ"}
+          value={draft ?? quantity}
+          disabled={locked}
+          onFocus={(e) => e.currentTarget.select()}
+          onChange={(e) => setDraft(e.target.value.replace(/\D/g, ""))}
+          onBlur={(e) => commit(Number(e.target.value || quantity))}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.currentTarget.blur()
+            if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+              e.preventDefault()
+              const step = (e.shiftKey ? 10 : 1) * (e.key === "ArrowUp" ? 1 : -1)
+              setDraft(String(clamp(Number(draft ?? quantity) + step)))
+            }
+          }}
         />
+        <button
+          type="button"
+          aria-label="Тоо нэмэх"
+          disabled={locked || quantity >= limit}
+          onClick={() => commit(quantity + 1)}
+        >+</button>
       </div>
-    </Container>
+      <strong className={styles.amount}>{price(item.unit_price * quantity)}</strong>
+      <button
+        type="button"
+        className={styles.remove}
+        aria-label={name + " барааг хасах"}
+        disabled={locked}
+        onClick={() => handleDeleteItem(item.id)}
+      >
+        <StoreIcon name="trash" size={18} />
+      </button>
+    </li>
   )
 }
-
-export default ItemFull

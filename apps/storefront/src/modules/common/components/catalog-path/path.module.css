@@ -1,0 +1,43 @@
+.path,
+.path span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.path {
+  flex-wrap: wrap;
+  color: var(--store-muted);
+  font-size: 13px;
+  padding: 18px 0;
+}
+.path span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.path b {
+  font-weight: 550;
+  color: var(--store-ink);
+}
+.path svg {
+  color: #8493a9;
+}
+.path a:hover {
+  color: var(--store-blue);
+  text-decoration: underline;
+}
+@media (max-width: 700px) {
+  .path {
+    padding: 0;
+    overflow: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: thin;
+  }
+  .path span {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 13px 0;
+  }
+  .path span:not(:first-child):not(:nth-last-child(-n + 2)) {
+    display: none;
+  }
+}

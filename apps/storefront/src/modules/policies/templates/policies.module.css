@@ -1,0 +1,74 @@
+.page {
+  background: var(--store-bg);
+  padding: 10px 0 64px;
+  min-height: 65vh;
+}
+.wrap { width: min(var(--store-width), 1120px); margin: auto; }
+.back, .layout nav a {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 44px;
+  color: var(--store-muted);
+}
+.back { width: fit-content; margin-bottom: 8px; }
+.layout {
+  display: grid;
+  grid-template-columns: 252px minmax(0, 1fr);
+  gap: var(--store-gap);
+  align-items: start;
+}
+.layout nav { padding: 10px; }
+.layout nav h2 { margin: 10px 12px 14px; font-size: 17px; font-weight: 700; }
+.layout nav a { padding: 6px 12px; border-radius: var(--store-control); font-weight: 550; }
+.layout nav a[aria-current], .layout nav a:hover { background: var(--store-tint); color: var(--store-blue); }
+.layout article {
+  padding: clamp(18px, 3vw, 42px);
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  line-height: 1.7;
+}
+.layout article h2 { font-size: 18px; font-weight: 650; margin-top: 24px; }
+.layout article p { margin-top: 10px; color: var(--store-muted); }
+.layout article h1 { margin-bottom: 22px; }
+.layout dl {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  padding: 6px 18px;
+  margin-top: 18px;
+  background: var(--store-bg);
+  border-radius: var(--store-control);
+}
+.layout dt, .layout dd { padding-block: 10px; }
+.layout dt { color: var(--store-muted); padding-right: 12px; }
+.layout dd { font-weight: 600; }
+.layout dd a, .back:hover { color: var(--store-blue); text-decoration: underline; }
+.layout article .notice {
+  padding: 14px 16px;
+  background: var(--store-tint);
+  border-radius: var(--store-control);
+  color: var(--store-ink);
+  font-size: 14px;
+}
+.actions {
+  border-top: 1px solid var(--store-line);
+  padding-top: 20px;
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 14px;
+}
+@media (max-width: 800px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .layout article { grid-row: 1; font-size: 15px; }
+  .layout nav a[aria-current] { display: none; }
+  .page { padding: 0 0 28px; }
+}
+@media (max-width: 530px) {
+  .layout dl { display: block; padding: 4px 12px; }
+  .layout dt { padding-bottom: 0; font-size: 13px; }
+  .layout dd { padding-top: 0; }
+  .layout dd + dt { border-top: 1px solid var(--store-line); }
+  .actions a { width: 100%; }
+}

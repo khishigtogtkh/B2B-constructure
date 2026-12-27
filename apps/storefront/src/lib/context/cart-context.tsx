@@ -229,7 +229,8 @@ export function CartProvider({
 
     await deleteLineItem(lineItem)
       .then(onCartUpdated)
-      .catch((e) => {
+      .catch(() => {
+        setIsUpdatingCart(false)
         toast.error("Барааг хасаж чадсангүй.")
         setOptimisticCart(prevCart)
       })
@@ -292,7 +293,8 @@ export function CartProvider({
         data: { quantity },
       })
         .then(onCartUpdated)
-        .catch((e) => {
+        .catch(() => {
+          setIsUpdatingCart(false)
           toast.error("Барааны тоо хэмжээг өөрчилж чадсангүй.")
           setOptimisticCart(prevCart)
         })
@@ -313,7 +315,8 @@ export function CartProvider({
 
     await emptyCart()
       .then(onCartUpdated)
-      .catch((e) => {
+      .catch(() => {
+        setIsUpdatingCart(false)
         toast.error("Сагсыг хоосолж чадсангүй.")
         setOptimisticCart(prevCart)
       })

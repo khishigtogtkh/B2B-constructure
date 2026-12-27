@@ -39,14 +39,13 @@ export const POST = async (
   res: MedusaResponse
 ) => {
   const { id, employeeId } = req.params;
-  const { spending_limit, is_admin } = req.validatedBody;
+  const { is_admin } = req.validatedBody;
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY);
 
   await updateEmployeesWorkflow.run({
     input: {
       id: employeeId,
       company_id: id,
-      spending_limit,
       is_admin,
     },
     container: req.scope,

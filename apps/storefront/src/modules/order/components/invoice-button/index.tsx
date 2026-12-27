@@ -1,7 +1,6 @@
 "use client"
 
 import { storeErrorMessage } from "@/lib/util/store-error-message"
-import Button from "@/modules/common/components/button"
 import { HttpTypes } from "@medusajs/types"
 import { ArrowDownTray } from "@medusajs/icons"
 import { toast } from "@medusajs/ui"
@@ -43,17 +42,19 @@ const InvoiceButton = ({
   }
 
   return (
-    <Button
+    <button
       type="button"
-      variant={variant}
-      className={className}
-      isLoading={isDownloading}
+      className={["store-button", className].filter(Boolean).join(" ")}
+      data-tone={variant}
+      disabled={isDownloading}
+      aria-busy={isDownloading}
+      aria-label={`№${order.display_id} нэхэмжлэх татах`}
       onClick={handleDownload}
       data-testid="invoice-button"
     >
       <ArrowDownTray />
-      Нэхэмжлэх татах
-    </Button>
+      {isDownloading ? "Татаж байна…" : "Нэхэмжлэх татах"}
+    </button>
   )
 }
 

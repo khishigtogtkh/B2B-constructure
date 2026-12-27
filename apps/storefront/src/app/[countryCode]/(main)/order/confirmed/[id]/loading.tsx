@@ -1,5 +1,5 @@
-import SkeletonOrderConfirmed from "@/modules/skeletons/templates/skeleton-order-confirmed"
+import StoreLoading from "@/modules/skeletons/store-loading"
 
 export default function Loading() {
-  return <SkeletonOrderConfirmed />
+  return <StoreLoading kind="confirmation" />
 }

@@ -1,3 +1,4 @@
+import EmptyState from "@/modules/common/components/empty-state"
 import { catalogCategories } from "@/lib/catalog-categories"
 import { listProducts } from "@/lib/data/products"
 import { getRegion } from "@/lib/data/regions"
@@ -7,12 +8,14 @@ import { notFound } from "next/navigation"
 import { canOrder } from "./availability"
 import ProductCard from "@/modules/products/components/product-card"
 import { SortMenu } from "./controls"
+import StoreIcon from "@/modules/common/icons/store-icon"
 import styles from "./catalog.module.css"
 
 export type CatalogQuery = {
   category?: string
   page?: string
   sort?: string
+  view?: string
 }
 
 // Keep server pagination stable. Alternate categories within each availability group.
@@ -56,6 +59,7 @@ export default async function Catalog({
   const sort =
     query.sort === "title" || query.sort === "new" ? query.sort : "default"
   const limit = 20
+  const list = query.view === "list"
   const {
     response: { products, count },
     nextPage,
@@ -71,49 +75,98 @@ export default async function Catalog({
     },
   })
   const items = sort === "default" ? diversify(products) : products
+  const last = Math.ceil(count / limit)
+  const pages = [...new Set([1, page - 1, page, page + 1, last])]
+    .filter((n) => n > 0 && n <= last)
+    .sort((a, b) => a - b)
   const href = (number: number) =>
     base +
     "?" +
     new URLSearchParams({
       page: String(number),
       sort,
+      ...(list ? { view: "list" } : {}),
       ...(selected ? { category: selected.id } : {}),
     })
   return (
-    <section className={styles.catalog}>
+    <section className={`store-ui ${styles.catalog}`}>
       <div className={styles.toolbar}>
-        <h1>
-          {selected ? selected.name : "Бүх бүтээгдэхүүн"}{" "}
-          <span>{count} бараа</span>
-        </h1>
+        <div className={styles.title}>
+          <h1 className="store-heading">
+            {selected ? selected.name : "Бүх бараа"}
+          </h1>
+          <span>{count}</span>
+        </div>
         {selected && <Link href={base}>Бүгдийг харах</Link>}
-        <SortMenu sort={sort} />
+        <SortMenu sort={sort} list={list} />
       </div>
-      <div className={styles.grid}>
+      <div className={list ? styles.list : styles.grid}>
         {items.map((product) => (
           <ProductCard
             key={product.id}
             product={product}
             regionId={region.id}
+            list={list}
           />
         ))}
       </div>
       {!items.length && (
-        <p className="py-10">
-          Энд харуулах бараа алга. <Link href={base}>Бүх барааг харах</Link>
-        </p>
+        <EmptyState title="Энд харуулах бараа алга"
+          description="Өөр ангиллаас үзэх эсвэл нэр, кодоор хайгаарай.">
+          <Link className="store-button" href={base + (selected || page > 1 ? "/categories" : "/search")}>
+            {selected || page > 1 ? "Бүх ангиллыг үзэх" : "Бараа хайх"}
+          </Link>
+        </EmptyState>
       )}
       {(page > 1 || nextPage) && (
         <nav className={styles.pages} aria-label="Хуудас">
-          {page > 1 && <Link href={href(page - 1)}>← Өмнөх</Link>}
-          {items.length > 0 && (
-            <span>
-              {page} / {Math.ceil(count / limit)}
-            </span>
+          {page > 1 && (
+            <Link
+              aria-label="Өмнөх хуудас"
+              href={href(Math.min(page - 1, last || 1))}
+            >
+              <StoreIcon name="left" size={17} />
+            </Link>
           )}
-          {nextPage && <Link href={href(nextPage)}>Дараах →</Link>}
+          {pages.map((n, i) => (
+            <Link
+              key={n}
+              href={href(n)}
+              aria-label={`${n}-р хуудас`}
+              aria-current={n === page ? "page" : undefined}
+              data-gap={n - pages[i - 1] > 1 || undefined}
+            >
+              {n}
+            </Link>
+          ))}
+          {nextPage && (
+            <Link aria-label="Дараах хуудас" href={href(nextPage)}>
+              <StoreIcon name="right" size={17} />
+            </Link>
+          )}
         </nav>
       )}
+    </section>
+  )
+}
+
+export function CatalogSkeleton() {
+  return (
+    <section className={`store-ui ${styles.catalog}`} role="status">
+      <span className="sr-only">Барааг ачаалж байна…</span>
+      <div className={styles.toolbar}>
+        <div className="store-skeleton w-48 h-9" />
+      </div>
+      <div className={styles.grid} aria-hidden="true">
+        {Array.from({ length: 10 }, (_, i) => (
+          <div key={i} className={`store-panel ${styles.placeholder}`}>
+            <div className="store-skeleton" />
+            <div className="store-skeleton" />
+            <div className="store-skeleton" />
+            <div className="store-skeleton" />
+          </div>
+        ))}
+      </div>
     </section>
   )
 }

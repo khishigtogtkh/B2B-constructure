@@ -1,0 +1,141 @@
+/* Opt-in storefront primitives. Keep checkout and the dashboard independent. */
+:root {
+  --store-ink: #26364a;
+  --store-muted: #5a6a7d;
+  /* Large dark areas: the footer and the comparison bar. */
+  --store-nav: #33465d;
+  /* Solid only for the main action of a page. What repeats, such as the button
+     of every product card, uses the tint with hover-coloured text. */
+  --store-blue: #446da4;
+  --store-hover: #345a8e;
+  --store-tint: #e8eff8;
+  --store-tint-line: #cddbec;
+  --store-surface: #fff;
+  --store-bg: #f7f9fb;
+  --store-line: #e4e9ef;
+  --store-border: #d0d8e2;
+  --store-success: #3a7156;
+  --store-warning: #945109;
+  --store-danger: #a93a46;
+  --store-radius: 12px;
+  --store-control: 9px;
+  --store-space: 4px;
+  --store-gap: clamp(12px, 1.25vw, 20px);
+  --store-width: min(94%, 1500px);
+  --store-shadow: 0 10px 32px #26364a1a;
+  --store-speed: 180ms;
+  --store-font: var(--font-geist-sans), "Segoe UI", Arial, sans-serif;
+}
+@media (max-width: 700px) {
+  :root {
+    --store-width: calc(100% - 24px);
+    --store-gap: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --store-speed: 0ms;
+  }
+}
+
+.store-ui {
+  font: 400 14px/1.45 var(--store-font);
+  color: var(--store-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+.store-ui :where(a, button, select, input, summary):focus-visible {
+  outline: 3px solid #7fa3d1;
+  outline-offset: 2px;
+}
+.store-ui :where(button, select, summary):not(:disabled) {
+  cursor: pointer;
+}
+.store-ui :where(button, select, input):disabled {
+  cursor: not-allowed;
+}
+.store-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: var(--store-control);
+  padding-inline: 16px;
+  font-weight: 600;
+  color: white;
+  background: var(--store-blue);
+  transition: background-color var(--store-speed), color var(--store-speed);
+}
+.store-button:hover:not(:disabled) {
+  background: var(--store-hover);
+}
+.store-button[data-tone="secondary"] {
+  color: var(--store-ink);
+  background: white;
+  border: 1px solid var(--store-border);
+}
+.store-button[data-tone="secondary"]:hover:not(:disabled) {
+  background: var(--store-tint);
+}
+.store-button[data-tone="danger"] {
+  background: var(--store-danger);
+}
+.store-button[data-tone="danger"]:hover:not(:disabled) {
+  background: #8c2f3a;
+}
+.store-button:disabled {
+  background: #edf0f5;
+  color: var(--store-muted);
+}
+.store-field {
+  min-width: 0;
+  min-height: 44px;
+  border-radius: var(--store-control);
+  border: 1px solid var(--store-border);
+  color: var(--store-ink);
+  background: var(--store-surface);
+  padding: 0 12px;
+}
+.store-field:focus-within {
+  border-color: var(--store-blue);
+  box-shadow: 0 0 0 3px #446da426;
+}
+.store-field[aria-invalid="true"] {
+  border-color: var(--store-danger);
+}
+.store-ui :where(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--store-blue);
+  width: 16px;
+  height: 16px;
+}
+.store-heading {
+  font-size: clamp(21px, 2.2vw, 30px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.store-icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+.store-panel {
+  background: var(--store-surface);
+  border: 1px solid var(--store-line);
+  border-radius: var(--store-radius);
+}
+.store-skeleton {
+  background: #e8edf4;
+  border-radius: 6px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .store-skeleton {
+    animation: store-pulse 1.4s ease-in-out infinite alternate;
+  }
+  @keyframes store-pulse {
+    to {
+      opacity: 0.5;
+    }
+  }
+}

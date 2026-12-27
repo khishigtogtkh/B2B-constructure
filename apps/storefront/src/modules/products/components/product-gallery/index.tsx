@@ -1,5 +1,6 @@
 "use client"
 
+import StoreIcon from "@/modules/common/icons/store-icon"
 import PlaceholderImage from "@/modules/common/icons/placeholder-image"
 import type { StoreProduct } from "@medusajs/types"
 import Image from "next/image"
@@ -14,14 +15,42 @@ export default function ProductGallery({ product }: { product: StoreProduct }) {
     : []
   const [index, setIndex] = useState(0)
   const [zoomed, setZoomed] = useState(false)
-  // Long and tall photos are never cropped, not even on phones.
-  const [uneven, setUneven] = useState(false)
+  const start = useRef<{ x: number; y: number } | null>(null)
+  const swiped = useRef(false)
   const dialog = useRef<HTMLDialogElement>(null)
+  const strip = useRef<HTMLDivElement>(null)
   const url = images[index]
   const many = images.length > 1
 
   function step(by: number) {
-    setIndex((index + by + images.length) % images.length)
+    const next = (index + by + images.length) % images.length
+    setIndex(next)
+    const row = strip.current
+    const thumb = row?.children[next] as HTMLElement | undefined
+    if (row && thumb) {
+      row.scrollLeft =
+        thumb.offsetLeft - (row.clientWidth - thumb.clientWidth) / 2
+    }
+  }
+
+  const swipe = {
+    onTouchStart(e: React.TouchEvent) {
+      const touch = e.touches[0]
+      start.current =
+        e.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null
+      swiped.current = false
+    },
+    onTouchEnd(e: React.TouchEvent) {
+      const from = start.current
+      start.current = null
+      if (!many || !from) return
+      const dx = e.changedTouches[0].clientX - from.x
+      const dy = e.changedTouches[0].clientY - from.y
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        step(dx > 0 ? -1 : 1)
+        swiped.current = true
+      }
+    },
   }
 
   if (!url) {
@@ -34,37 +63,48 @@ export default function ProductGallery({ product }: { product: StoreProduct }) {
 
   return (
     <div className={styles.gallery}>
-      <button
-        type="button"
-        className={styles.photo}
-        aria-label="Зургийг томоор харах"
-        onClick={() => {
-          setZoomed(true)
-          dialog.current?.showModal()
-        }}
-      >
-        <Image
-          key={url}
-          src={url}
-          alt={product.title}
-          data-uneven={uneven || undefined}
-          onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) => {
-            const ratio = naturalWidth / naturalHeight
-            setUneven(ratio < 0.9 || ratio > 1.2)
+      <div className={styles.stage}>
+        <button
+          type="button"
+          className={styles.photo}
+          aria-label="Зургийг томоор харах"
+          {...swipe}
+          onClick={(event) => {
+            if (event.detail && swiped.current) return
+            setZoomed(true)
+            dialog.current?.showModal()
           }}
-          fill
-          priority
-          sizes="(max-width: 767px) 100vw, (max-width: 1500px) 50vw, 680px"
-        />
-        <span className={styles.zoom} aria-hidden="true">
-          <svg width="18" height="18" fill="none" stroke="currentColor">
-            <circle cx="8" cy="8" r="5.5" strokeWidth="1.8" />
-            <path d="m12 12 5 5M8 5.6v4.8M5.6 8h4.8" strokeWidth="1.8" />
-          </svg>
-        </span>
-      </button>
+        >
+          <Image
+            key={url}
+            src={url}
+            alt={product.title}
+            fill
+            priority
+            sizes="(max-width: 767px) 100vw, (max-width: 1500px) 50vw, 680px"
+          />
+          <span className={styles.zoom}>
+            <StoreIcon name="zoom" size={21} />
+          </span>
+          {many && (
+            <span className={styles.indicator} aria-live="polite">
+              {index + 1} / {images.length}
+            </span>
+          )}
+        </button>
+        {many && (
+          <div className={styles.arrows}>
+            <button type="button" aria-label="Өмнөх зураг" onClick={() => step(-1)}>
+              <StoreIcon name="left" />
+            </button>
+            <button type="button" aria-label="Дараагийн зураг" onClick={() => step(1)}>
+              <StoreIcon name="right" />
+            </button>
+          </div>
+        )}
+      </div>
       {many && (
-        <div className={styles.thumbs}>
+        <div className={styles.thumbs} ref={strip}>
           {images.map((image, i) => (
             <button
               key={image + i}
@@ -83,17 +123,31 @@ export default function ProductGallery({ product }: { product: StoreProduct }) {
         className={styles.dialog}
         aria-label={product.title}
         onClose={() => setZoomed(false)}
-        onClick={() => dialog.current?.close()}
+        {...swipe}
         onKeyDown={(e) => {
           if (many && e.key === "ArrowLeft") step(-1)
           if (many && e.key === "ArrowRight") step(1)
         }}
       >
         {zoomed && (
-          <Image key={url} src={url} alt={product.title} fill sizes="100vw" />
+          <button
+            className={styles.large}
+            type="button"
+            aria-label="Зургийг хураах"
+            onClick={(event) => {
+              if (!event.detail || !swiped.current) dialog.current?.close()
+            }}
+          >
+            <Image key={url} src={url} alt={product.title} fill sizes="100vw" />
+          </button>
         )}
-        <button type="button" className={styles.close} aria-label="Хаах">
-          ✕
+        <button
+          type="button"
+          className={styles.close}
+          aria-label="Хаах"
+          onClick={() => dialog.current?.close()}
+        >
+          <StoreIcon name="close" />
         </button>
         {many && (
           <div className={styles.steps} onClick={(e) => e.stopPropagation()}>
@@ -102,7 +156,7 @@ export default function ProductGallery({ product }: { product: StoreProduct }) {
               aria-label="Өмнөх зураг"
               onClick={() => step(-1)}
             >
-              ‹
+              <StoreIcon name="left" />
             </button>
             <span>
               {index + 1} / {images.length}
@@ -112,7 +166,7 @@ export default function ProductGallery({ product }: { product: StoreProduct }) {
               aria-label="Дараагийн зураг"
               onClick={() => step(1)}
             >
-              ›
+              <StoreIcon name="right" />
             </button>
           </div>
         )}

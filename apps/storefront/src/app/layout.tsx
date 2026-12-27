@@ -4,6 +4,7 @@ import Analytics from "@/modules/layout/components/analytics"
 import { GeistSans } from "geist/font/sans"
 import { Metadata } from "next"
 import "@/styles/globals.css"
+import "@/styles/store.css"
 
 export const metadata: Metadata = {
   metadataBase: new URL(getBaseURL()),

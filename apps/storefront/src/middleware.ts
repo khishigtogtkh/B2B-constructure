@@ -178,7 +178,13 @@ export async function middleware(request: NextRequest) {
   // Set a cache id to invalidate the cache for this instance only
   const cacheId = await setCacheId(request, response)
 
-  const regionMap = await getRegionMap(cacheId)
+  // Without the backend the page still opens, and shows its own error
+  const regionMap = await getRegionMap(cacheId).catch((error) => {
+    console.error("Middleware.ts: Couldn't load the regions.", error)
+    return new Map<string, HttpTypes.StoreRegion | number>([
+      [DEFAULT_REGION, 0],
+    ])
+  })
 
   const countryCode = regionMap && (await getCountryCode(request, regionMap))
 

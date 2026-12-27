@@ -1,3 +1,4 @@
+import styles from "@/modules/account/components/order-overview/order-overview.module.css"
 import { listApprovals } from "@/lib/data/approvals"
 import { retrieveCompany } from "@/lib/data/companies"
 import { retrieveCustomer } from "@/lib/data/customer"
@@ -11,7 +12,7 @@ import { Heading } from "@medusajs/ui"
 import { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Захиалга",
+  title: "Захиалгын түүх",
   description: "Өмнөх захиалгуудын тойм.",
 }
 
@@ -60,11 +61,12 @@ export default async function Orders(props: {
 
   return (
     <div data-testid="orders-page-wrapper">
+      <h1 className="store-heading">Захиалгын түүх</h1>
       {QUOTES_APPROVALS_ENABLED && <PendingApprovals />}
-      <OrderOverview orders={orders.slice(0, PAGE_SIZE)} />
+      <OrderOverview orders={orders.slice(0, PAGE_SIZE)} page={page} />
       {(page > 1 || orders.length > PAGE_SIZE) && (
         <nav
-          className="flex gap-6 pt-5 font-medium text-[#1054c6]"
+          className={styles.pages}
           aria-label="Хуудас"
         >
           {page > 1 && (
@@ -72,6 +74,7 @@ export default async function Orders(props: {
               ← Өмнөх
             </LocalizedClientLink>
           )}
+          <span aria-current="page">{page}-р хуудас</span>
           {orders.length > PAGE_SIZE && (
             <LocalizedClientLink href={href(page + 1)}>
               Дараах →

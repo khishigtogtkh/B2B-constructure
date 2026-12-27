@@ -3,9 +3,11 @@
 import { useAddToCart } from "@/lib/hooks/use-add-to-cart"
 import { deleteLineItem, updateLineItem } from "@/lib/data/cart"
 import { convertToLocale } from "@/lib/util/money"
+import { productHref } from "@/lib/util/catalog-variant"
 import { sizeAndUnit } from "@/lib/util/size-and-unit"
 import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 import { canOrder } from "@/modules/home/availability"
+import StoreIcon from "@/modules/common/icons/store-icon"
 import Thumbnail from "@/modules/products/components/thumbnail"
 import type { StoreProduct, StoreProductVariant } from "@medusajs/types"
 import { toast } from "@medusajs/ui"
@@ -28,6 +30,7 @@ export default function ProductCard({
   initialVariantId,
   list = false,
   locked = false,
+  showSku = false,
   footer,
 }: {
   product: StoreProduct
@@ -37,6 +40,7 @@ export default function ProductCard({
   list?: boolean
   /** Keeps the chosen size from changing. */
   locked?: boolean
+  showSku?: boolean
   footer?: (variant?: StoreProductVariant) => React.ReactNode
 }) {
   const variants = product.variants || []
@@ -46,17 +50,37 @@ export default function ProductCard({
   const variant = variants.find((v) => v.id === id) || variants[0]
   const { size, unit } = sizeAndUnit(variant)
   const price = priceOf(variant)
-  const soldOut = !variants.some(canOrder)
   const available = !!variant && canOrder(variant)
+  const preorder =
+    available &&
+    variant?.manage_inventory &&
+    variant.allow_backorder &&
+    (variant.inventory_quantity ?? 0) <= 0
+  const status = !price
+    ? "Үнэ байхгүй"
+    : !available
+    ? "Дууссан"
+    : preorder
+    ? "Урьдчилсан"
+    : null
 
   return (
     <article
-      className={styles.card}
+      className={`store-ui store-panel ${styles.card}`}
       data-list={list || undefined}
-      data-out={soldOut || undefined}
+      data-out={!available || undefined}
     >
       <div className={styles.inner}>
         <div className={styles.photo}>
+          {/* Nearly everything is in stock, so only the exceptions are marked. */}
+          {status && (
+            <span
+              className={styles.stock}
+              data-preorder={preorder || undefined}
+            >
+              {status}
+            </span>
+          )}
           <Thumbnail
             size="square"
             thumbnail={product.thumbnail}
@@ -68,46 +92,52 @@ export default function ProductCard({
             {/* Stretched over the whole card in CSS. */}
             <LocalizedClientLink
               prefetch={false}
-              href={"/products/" + product.handle}
+              href={productHref(
+                product.handle,
+                variants.length > 1 ? variant?.id : undefined
+              )}
             >
               {product.title}
             </LocalizedClientLink>
           </h2>
-          {soldOut && <span className="sr-only">Дууссан</span>}
+          {showSku && variant?.sku && (variants.length > 1 || size) && (
+            <p className="mb-2 text-xs break-all text-[var(--store-muted)]">
+              Код · {variant.sku}
+            </p>
+          )}
           {variants.length > 1 ? (
             <div className={styles.pick} data-locked={locked || undefined}>
               <span aria-hidden="true">{size}</span>
-              <svg width="12" height="8" aria-hidden="true">
-                <path
-                  d="m1 1 5 5 5-5"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  fill="none"
-                />
-              </svg>
+              <StoreIcon name="down" size={16} />
               {/* Invisible on top, so the closed box shows the size only. */}
               <select
                 aria-label={product.title + " — хэмжээ, төрөл"}
                 value={variant.id}
-                disabled={locked || soldOut}
+                disabled={locked || !variants.some(canOrder)}
                 onChange={(e) => setId(e.target.value)}
               >
                 {variants.map((v) => (
                   <option key={v.id} value={v.id} disabled={!canOrder(v)}>
-                    {sizeAndUnit(v).size +
+                    {(sizeAndUnit(v).size || v.title) +
                       " — " +
-                      (canOrder(v) ? priceOf(v) : "дууссан")}
+                      (!priceOf(v)
+                        ? "үнэ байхгүй"
+                        : canOrder(v)
+                        ? priceOf(v)
+                        : "дууссан")}
                   </option>
                 ))}
               </select>
             </div>
           ) : (
-            <div className={styles.size}>{size}</div>
+            <div className={styles.size} title={size}>
+              {size || variant?.sku}
+            </div>
           )}
         </div>
         <div className={styles.order}>
           <div className={styles.price}>
-            {price ?? "Үнэ оруулаагүй"}
+            <span>{price ?? "Үнэ оруулаагүй"}</span>
             {price && unit && <small> / {unit}</small>}
           </div>
           <Buy
@@ -176,9 +206,10 @@ function Buy({
         />
         <button
           type="button"
-          className={styles.add}
+          className={`store-button ${styles.add}`}
           data-added={added || undefined}
-          disabled={!canAdd && !pending}
+          disabled={!canAdd || !!pending}
+          aria-label={product.title + " — сагсанд нэмэх"}
           title={
             available && !left ? "Үлдэгдэл бүгд таны сагсанд байна" : undefined
           }
@@ -189,13 +220,14 @@ function Buy({
             }
           }}
         >
+          {!pending && canAdd && <StoreIcon name="cart" size={17} />}
           <span aria-live="polite">
             {!pending
-              ? "Сагсанд"
+              ? available && !left
+                ? "Сагсанд бий"
+                : "Сагсанд"
               : !added
               ? "Нэмж байна…"
-              : pending.add < 1000
-              ? "✓ " + pending.add + " нэмлээ"
               : "✓ Нэмлээ"}
           </span>
         </button>
@@ -213,12 +245,14 @@ function Buy({
         ) : (
           <button
             type="button"
-            className={styles.add}
-            disabled={!canAdd || draft === 0}
+            className={`store-button ${styles.add}`}
+            aria-label={product.title + " — сагсанд нэмэх"}
+            disabled={!canAdd || draft === 0 || !!pending}
             onClick={() => {
               if (!pending) add(1)
             }}
           >
+            {!pending && <StoreIcon name="cart" size={17} />}
             {pending ? "Нэмж байна…" : "Сагсанд"}
           </button>
         )}

@@ -60,10 +60,11 @@ export default function BuyerCard({
     <form
       noValidate
       onSubmit={handleSubmit}
-      className="max-w-xl"
+      className="store-panel p-4 md:p-6"
       data-testid="buyer-card"
     >
       <BuyerFields
+        compact
         fields={fields}
         values={values}
         errors={errors}
@@ -77,7 +78,7 @@ export default function BuyerCard({
       <button
         type="submit"
         disabled={isPending}
-        className="mt-2 h-[46px] px-6 rounded bg-[#1054c6] hover:bg-[#093e9a] text-white font-semibold disabled:opacity-60"
+        className="store-button mt-2"
       >
         {isPending ? "Хадгалж байна…" : "Хадгалах"}
       </button>

@@ -1,5 +1,13 @@
 "use client"
 
+import EmptyState from "@/modules/common/components/empty-state"
+
+import { productHref } from "@/lib/util/catalog-variant"
+import CatalogPath from "@/modules/common/components/catalog-path"
+import StoreIcon from "@/modules/common/icons/store-icon"
+import Thumbnail from "@/modules/products/components/thumbnail"
+import { ViewMode } from "@/modules/home/controls"
+import catalog from "@/modules/home/catalog.module.css"
 import { sizeAndUnit } from "@/lib/util/size-and-unit"
 import {
   useEffect,
@@ -100,7 +108,8 @@ export default function Listing({
     ...filters.map((val) => {
       let label = "Сонголт"
       try {
-        label = JSON.parse(val)[1]
+        const pair = JSON.parse(val)
+        if (Array.isArray(pair) && typeof pair[1] === "string") label = pair[1]
       } catch {}
       return { label, key: "f", val }
     }),
@@ -131,224 +140,313 @@ export default function Listing({
   )
   const last = Math.ceil(results.total / limit)
   return (
-    <main className={s.wrap} data-testid="category-container">
-      <nav className={s.crumbs} aria-label="Ангиллын зам">
-        <Link href={base}>Нүүр</Link> /{" "}
-        {trail.length ? (
-          <Link href={category()}>Бүх ангилал</Link>
-        ) : (
-          <b>Бүх ангилал</b>
-        )}
-        {trail.map((c, i) => (
-          <span key={c.id}>
-            {" "}
-            /{" "}
-            {i === trail.length - 1 ? (
-              <b>{c.name}</b>
-            ) : (
-              <Link href={category(c.handle)}>{c.name}</Link>
-            )}
-          </span>
-        ))}
-      </nav>
-      {!!results.children?.length && (
-        <div className={s.children}>
-          {results.children.map((c) => (
-            <Link prefetch={false} href={category(c.handle)} key={c.id}>
-              {c.name} ›
-            </Link>
-          ))}
-        </div>
-      )}
-      <div className={s.layout}>
-        <aside>{sidebar}</aside>
-        <dialog ref={sheet}>
-          <button className={s.close} onClick={() => sheet.current?.close()}>
-            Хаах ×
-          </button>
-          {sidebar}
-          <button className={s.primary} onClick={() => sheet.current?.close()}>
-            {results.total} бараа харах
-          </button>
-        </dialog>
-        <section ref={section} aria-busy={pending}>
-          <div className={s.top}>
-            <h1>
-              {name} <span aria-live="polite">{results.total} бараа</span>
-            </h1>
+    <div className={`store-ui ${s.wrap}`} data-testid="category-container">
+      <div className={s.container}>
+        <CatalogPath
+          items={[
+            { label: "Нүүр", href: base },
+            {
+              label: "Бүх ангилал",
+              href: trail.length ? category() : undefined,
+            },
+            ...trail.map((c, i) => ({
+              label: c.name,
+              href: i === trail.length - 1 ? undefined : category(c.handle),
+            })),
+          ]}
+        />
+        <div className={s.top}>
+          <div className={catalog.title}>
+            <h1 className="store-heading">{name}</h1>
+            <span aria-live="polite">{results.total} бараа</span>
+          </div>
+          <div className={s.controls}>
             <button
-              className={s.mobile}
+              type="button"
+              className={`store-field ${s.mobile}`}
+              aria-haspopup="dialog"
+              aria-label={`Шүүлтүүр, ${chips.length} сонгосон`}
               onClick={() => sheet.current?.showModal()}
             >
-              Шүүлтүүр{chips.length > 0 && ` (${chips.length})`}
+              <StoreIcon name="filter" size={18} />
+              <span>Шүүлтүүр</span>
+              {!!chips.length && <b>{chips.length}</b>}
             </button>
-            <select
-              value={sort}
-              aria-label="Эрэмбэлэх"
-              onChange={(e) => update("sort", e.target.value)}
-            >
-              <option value="new">Шинэ эхэнд</option>
-              <option value="title">Нэрээр</option>
-              <option value="asc">Суурь үнэ ↑</option>
-              <option value="desc">Суурь үнэ ↓</option>
-            </select>
-            <div className={s.mode}>
-              {["grid", "list"].map((m) => (
-                <button
-                  key={m}
-                  aria-label={m === "list" ? "Жагсаалт" : "Карт"}
-                  aria-pressed={list === (m === "list")}
-                  onClick={() => update("view", m)}
-                >
-                  <svg viewBox="0 0 20 20" width="18" fill="currentColor">
-                    <path
-                      d={
-                        m === "list"
-                          ? "M1 2h18v3H1zM1 9h18v3H1zM1 16h18v3H1z"
-                          : "M1 1h8v8H1zM11 1h8v8h-8zM1 11h8v8H1zM11 11h8v8h-8z"
-                      }
-                    />
-                  </svg>
-                </button>
-              ))}
-            </div>
+            <label className={`store-field ${catalog.sort}`}>
+              <StoreIcon name="sort" size={18} />
+              <select
+                value={params.get("sort") ?? sort}
+                aria-label="Эрэмбэлэх"
+                onChange={(e) => update("sort", e.target.value)}
+              >
+                <option value="new">Шинэ эхэнд</option>
+                <option value="title">Нэрээр</option>
+                <option value="asc">Суурь үнэ ↑</option>
+                <option value="desc">Суурь үнэ ↓</option>
+              </select>
+              <StoreIcon name="down" size={16} />
+            </label>
+            <ViewMode list={list} onChange={(mode) => update("view", mode)} />
           </div>
-          <div className={s.chips}>
-            {chips.map((c) => (
-              <button key={c.key + c.val} onClick={() => update(c.key, c.val)}>
-                {c.label} ×
-              </button>
+        </div>
+        {!!results.children?.length && (
+          <div className={s.children}>
+            {results.children.map((c) => (
+              <Link prefetch={false} href={category(c.handle)} key={c.id}>
+                {c.name} <StoreIcon name="right" size={14} />
+              </Link>
             ))}
           </div>
-          {(prices.length > 0 || sort === "asc" || sort === "desc") && (
-            <p>Суурь үнээр тооцов. Таны гэрээний үнэ өөр байж болно.</p>
-          )}
-          {!products.length && (
-            <div className={s.empty}>
-              Тохирох бараа олдсонгүй.{" "}
-              <button onClick={() => update("clear")}>Шүүлтүүр цэвэрлэх</button>{" "}
-              · <Link href={base + "/categories"}>Бүх бараа</Link>
-            </div>
-          )}
-          <div className={list ? s.list : s.grid}>
-            {products.map((p) => {
-              const vid = results.items!.find((i) => i.id === p.id)!.vid
-              const url = base + "/products/" + p.handle
-              // With filters on, show the size that matched them even when
-              // it is sold out, not another one.
-              const match = p.variants?.find((v) => v.id === vid)
-              const initial =
-                narrowed || (match && canOrder(match)) ? vid : undefined
-              const checked = compare.some((c) => c.id === p.id)
-              return (
-                <ProductCard
-                  key={p.id + vid + narrowed}
-                  product={p}
-                  regionId={regionId}
-                  initialVariantId={initial}
-                  list={list}
-                  locked={checked}
-                  footer={(variant) => (
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        disabled={compare.length >= 4 && !checked}
-                        onChange={() =>
-                          setCompare((prev) =>
-                            prev.some((c) => c.id === p.id)
-                              ? prev.filter((c) => c.id !== p.id)
-                              : [...prev, comparison(p, variant, url)]
-                          )
-                        }
-                      />
-                      Харьцуулах
-                    </label>
-                  )}
-                />
+        )}
+        <div className={s.layout}>
+          <aside aria-label="Бараа шүүх">{sidebar}</aside>
+          <dialog
+            className={s.sheet}
+            ref={sheet}
+            aria-label="Шүүлтүүр"
+            onClick={(e) => {
+              if (
+                e.target === e.currentTarget ||
+                (e.target as HTMLElement).closest("a")
               )
-            })}
-          </div>
-          <div className={s.pages}>
-            <select
-              aria-label="Хуудас тутамд"
-              value={limit}
-              onChange={(e) => update("limit", e.target.value)}
-            >
-              {[24, 48, 96].map((n) => (
-                <option value={n} key={n}>
-                  {n} бараа
-                </option>
-              ))}
-            </select>
-            {last > 1 && (
-              <>
+                sheet.current?.close()
+            }}
+          >
+            <div className={s.sheetBody}>
+              <button
+                className={s.close}
+                aria-label="Шүүлтүүр хаах"
+                onClick={() => sheet.current?.close()}
+              >
+                <StoreIcon name="close" />
+              </button>
+              {sidebar}
+              <div className={s.apply}>
                 <button
-                  disabled={page === 1}
-                  onClick={() => update("page", String(page - 1))}
+                  className="store-button"
+                  disabled={pending}
+                  onClick={() => sheet.current?.close()}
                 >
-                  ←
+                  {pending ? "Шүүж байна…" : results.total + " бараа харах"}
                 </button>
+              </div>
+            </div>
+          </dialog>
+          <section ref={section} aria-busy={pending}>
+            {!!chips.length && (
+              <div className={s.chips}>
+                {chips.map((c) => (
+                  <button
+                    key={c.key + c.val}
+                    aria-label={c.label + " шүүлтүүрийг хасах"}
+                    onClick={() => update(c.key, c.val)}
+                  >
+                    {c.label} <StoreIcon name="close" size={14} />
+                  </button>
+                ))}
+                <button onClick={() => update("clear")}>
+                  Бүгдийг цэвэрлэх
+                </button>
+              </div>
+            )}
+            {(prices.length > 0 || sort === "asc" || sort === "desc") && (
+              <p>Суурь үнээр тооцов. Таны гэрээний үнэ өөр байж болно.</p>
+            )}
+            {!products.length && (
+              <EmptyState
+                title={chips.length ? "Тохирох бараа олдсонгүй" : "Энд харуулах бараа алга"}
+                description={chips.length ? "Шүүлтүүрээ цэвэрлээд дахин үзээрэй." : "Өөр ангилал сонгох эсвэл барааны нэрээр хайгаарай."}
+              >
+                {chips.length ? (
+                  <button className="store-button" onClick={() => update("clear")}>
+                    Шүүлтүүр цэвэрлэх
+                  </button>
+                ) : (
+                  <Link className="store-button" href={base + (trail.length || page > 1 ? "/categories" : "/search")}>
+                    {trail.length || page > 1 ? "Бүх ангиллыг үзэх" : "Бараа хайх"}
+                  </Link>
+                )}
+              </EmptyState>
+            )}
+            <div className={list ? s.list : s.grid}>
+              {products.map((p) => {
+                const vid = results.items!.find((i) => i.id === p.id)!.vid
+                const url = (id?: string) => base + productHref(p.handle, id)
+                // With filters on, show the size that matched them even when
+                // it is sold out, not another one.
+                const match = p.variants?.find((v) => v.id === vid)
+                const initial =
+                  narrowed || (match && canOrder(match)) ? vid : undefined
+                const checked = compare.some((c) => c.id === p.id)
+                return (
+                  <ProductCard
+                    key={p.id + vid + narrowed}
+                    product={p}
+                    regionId={regionId}
+                    initialVariantId={initial}
+                    list={list}
+                    locked={checked}
+                    footer={(variant) => (
+                      <label>
+                        <input
+                          type="checkbox"
+                          aria-label={p.title + " харьцуулах"}
+                          checked={checked}
+                          disabled={compare.length >= 4 && !checked}
+                          onChange={() =>
+                            setCompare((prev) =>
+                              prev.some((c) => c.id === p.id)
+                                ? prev.filter((c) => c.id !== p.id)
+                                : [
+                                    ...prev,
+                                    comparison(p, variant, url(variant?.id)),
+                                  ]
+                            )
+                          }
+                        />
+                        Харьцуулах
+                      </label>
+                    )}
+                  />
+                )
+              })}
+            </div>
+            {!!products.length && (
+              <nav className={s.pages} aria-label="Хуудас">
                 <select
-                  aria-label="Хуудас"
-                  value={page}
-                  onChange={(e) => update("page", e.target.value)}
+                  aria-label="Хуудас тутамд"
+                  value={limit}
+                  onChange={(e) => update("limit", e.target.value)}
                 >
-                  {Array.from({ length: last }, (_, i) => (
-                    <option key={i} value={i + 1}>
-                      {i + 1} / {last}
+                  {[24, 48, 96].map((n) => (
+                    <option value={n} key={n}>
+                      {n} бараа
                     </option>
                   ))}
                 </select>
-                <button
-                  disabled={page === last}
-                  onClick={() => update("page", String(page + 1))}
-                >
-                  →
-                </button>
-              </>
+                {last > 1 && (
+                  <>
+                    <button
+                      aria-label="Өмнөх хуудас"
+                      disabled={page === 1}
+                      onClick={() => update("page", String(page - 1))}
+                    >
+                      ←
+                    </button>
+                    <select
+                      aria-label="Хуудас"
+                      value={page}
+                      onChange={(e) => update("page", e.target.value)}
+                    >
+                      {Array.from({ length: last }, (_, i) => (
+                        <option key={i} value={i + 1}>
+                          {i + 1} / {last}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      aria-label="Дараах хуудас"
+                      disabled={page === last}
+                      onClick={() => update("page", String(page + 1))}
+                    >
+                      →
+                    </button>
+                  </>
+                )}
+              </nav>
             )}
-          </div>
-        </section>
-      </div>
-      {!!compare.length && (
-        <div className={s.bar}>
-          <button
-            disabled={compare.length < 2}
-            onClick={() => dialog.current?.showModal()}
-          >
-            Харьцуулах ({compare.length}/4)
-          </button>
-          <button onClick={() => setCompare([])}>Цэвэрлэх ×</button>
+          </section>
         </div>
-      )}
-      <dialog ref={dialog}>
-        <button className={s.close} onClick={() => dialog.current?.close()}>
-          Хаах ×
-        </button>
-        <h2>Бараа харьцуулах</h2>
-        <table>
-          <tbody>
-            {(["name", "sku", "variant", "price", "stock"] as const).map(
-              (k, i) => (
-                <tr key={k}>
-                  <th>{["Бараа", "Код", "Хувилбар", "Үнэ", "Үлдэгдэл"][i]}</th>
-                  {compare.map((c) => (
-                    <td key={c.id}>
-                      {k === "name" ? <Link href={c.url}>{c.name}</Link> : c[k]}
-                    </td>
-                  ))}
-                </tr>
-              )
-            )}
-          </tbody>
-        </table>
-      </dialog>
-    </main>
+        {!!compare.length && (
+          <div className={s.bar}>
+            <ul className={s.selected} aria-label="Сонгосон бараа">
+              {compare.map((item) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    title={item.name + " · " + item.variant}
+                    aria-label={item.name + " — харьцуулалтаас хасах"}
+                    onClick={() =>
+                      setCompare((items) => items.filter((c) => c.id !== item.id))
+                    }
+                  >
+                    <Thumbnail size="square" thumbnail={item.thumbnail} />
+                    <StoreIcon name="close" size={14} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button
+              className="store-button"
+              disabled={compare.length < 2}
+              onClick={() => dialog.current?.showModal()}
+            >
+              {compare.length === 1 ? "Дахин 1 сонгоно уу" : `Харьцуулах (${compare.length}/4)`}
+            </button>
+            <button onClick={() => setCompare([])}>
+              Цэвэрлэх <StoreIcon name="close" size={15} />
+            </button>
+          </div>
+        )}
+        <dialog
+          ref={dialog}
+          className={s.comparison}
+          aria-label="Бараа харьцуулах"
+        >
+          <div className={s.dialogTitle}>
+            <h2>Бараа харьцуулах ({compare.length})</h2>
+            <button
+              className={s.close}
+              aria-label="Харьцуулалтыг хаах"
+              onClick={() => dialog.current?.close()}
+            >
+              <StoreIcon name="close" />
+            </button>
+          </div>
+          <div
+            className={s.scroll}
+            tabIndex={0}
+            role="region"
+            aria-label="Харьцуулсан барааны мэдээлэл"
+          >
+            <table data-pair={compare.length === 2 || undefined}>
+              <tbody>
+                {(["name", "sku", "variant", "price", "stock"] as const).map(
+                  (k, i) => (
+                    <tr key={k}>
+                      <th scope="row">
+                        {["Бараа", "Код", "Хувилбар", "Үнэ", "Үлдэгдэл"][i]}
+                      </th>
+                      {compare.map((c) => (
+                        <td key={c.id}>
+                          {k === "name" ? (
+                            <Link href={c.url}>
+                              <Thumbnail
+                                className={s.thumb}
+                                size="square"
+                                thumbnail={c.thumbnail}
+                              />
+                              {c.name}
+                            </Link>
+                          ) : (
+                            c[k]
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                  )
+                )}
+              </tbody>
+            </table>
+          </div>
+        </dialog>
+      </div>
+    </div>
   )
 }
 
 type Comparison = {
+  thumbnail?: string | null
   id: string
   name: string
   sku: string
@@ -368,6 +466,7 @@ function comparison(
   return {
     id: product.id,
     name: product.title,
+    thumbnail: product.thumbnail,
     sku: variant?.sku || "—",
     price: price ? price + (unit && " / " + unit) : "Үнэ оруулаагүй",
     variant: size || "—",

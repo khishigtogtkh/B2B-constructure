@@ -1,0 +1,50 @@
+.error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 60vh;
+  padding: 40px 20px;
+  color: var(--store-ink);
+  text-align: center;
+}
+.error h1 {
+  font-size: 26px;
+  font-weight: 700;
+}
+.error p {
+  max-width: 420px;
+  color: var(--store-muted);
+}
+.error div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+.error button,
+.error a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--store-blue);
+  border-radius: 8px;
+  font-weight: 600;
+}
+.error button {
+  background: var(--store-blue);
+  color: white;
+}
+.error button:disabled {
+  opacity: 0.6;
+}
+.error a {
+  color: var(--store-blue);
+}
+.error small {
+  color: var(--store-muted);
+}

@@ -23,15 +23,16 @@ export default async function ShippingPage(props: {
 
   return (
     <PolicyPage title="Хүргэлтийн мэдээлэл">
+      <h2>Агуулахаас авах</h2>
+      <p>Нэхэмжлэхийн төлбөр баталгаажсаны дараа бараагаа агуулахаас авна.</p>
+      <h2>Хүргэлтийн нөхцөл</h2>
       {current ? (
         <>
           <p>
             Хүргэх улс — {countryCode.toUpperCase()}. Хүргэлтийн үнэ, хугацааг доор харуулав.
           </p>
           <ShippingSummary policies={current} currencyCode={currencyCode} />
-          <p className="text-ui-fg-subtle">
-            Захиалга баталгаажуулах үед боломжтой хүргэлтийн арга, эцсийн үнэ харагдана.
-          </p>
+
         </>
       ) : (
         <PoliciesUnavailable />

@@ -1,7 +1,7 @@
 .page {
   min-height: 100svh;
   background: white;
-  color: #102541;
+  color: var(--store-ink);
 }
 .side {
   display: flex;
@@ -27,35 +27,26 @@
   padding: 10px 0;
   font-size: 14px;
   font-weight: 500;
-  color: #4a5c76;
+  color: var(--store-muted);
 }
 .back:hover {
-  color: #1054c6;
+  color: var(--store-blue);
 }
 .header a:focus-visible {
-  outline: 2px solid #1054c6;
+  outline: 2px solid var(--store-blue);
   outline-offset: 2px;
 }
 .content {
-  padding: 22px 0 40px;
-}
-.picture {
-  display: none;
+  width: 100%;
+  margin: auto;
+  padding: 22px 0 60px;
 }
 @media (min-width: 640px) {
   .side {
     padding: 0 40px;
   }
-  .content {
-    width: 100%;
-    margin: auto;
-  }
 }
 @media (min-width: 1024px) {
-  .page {
-    display: grid;
-    grid-template-columns: 56fr 44fr;
-  }
   .side {
     padding: 0 48px;
   }
@@ -63,15 +54,12 @@
     height: 76px;
   }
   .content {
-    padding: 8px 0 32px;
+    padding: 8px 0 76px;
   }
-  /* Only loaded where it is shown. Its background goes on above and below. */
-  .picture {
-    display: block;
-    position: sticky;
-    top: 0;
-    height: 100svh;
-    background: url("/auth.jpg") center / 100% auto no-repeat,
-      linear-gradient(#f6f6f6 50%, #f1f1f1 50%);
-  }
+}
+.page:has([data-testid="register-page"]) .header {
+  height: clamp(46px, 7svh, 64px);
+}
+.content:has([data-testid="register-page"]) {
+  padding: 6px 0 14px;
 }

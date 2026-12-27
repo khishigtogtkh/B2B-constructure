@@ -27,16 +27,18 @@ const AccountLayout: React.FC<AccountLayoutProps> = async ({
   }
 
   return (
-    <div className={styles.account} data-testid="account-page">
-      <div className={styles.menu}>
-        {customer && (
-          <AccountNav
-            customer={customer}
-            numPendingApprovals={numPendingApprovals}
-          />
-        )}
+    <div className={"store-ui " + styles.background} data-testid="account-page">
+      <div className={styles.account}>
+        <div className={styles.menu}>
+          {customer && (
+            <AccountNav
+              customer={customer}
+              numPendingApprovals={numPendingApprovals}
+            />
+          )}
+        </div>
+        <div className={styles.content}>{children}</div>
       </div>
-      <div className={styles.content}>{children}</div>
     </div>
   )
 }

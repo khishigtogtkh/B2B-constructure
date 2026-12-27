@@ -1,36 +1,49 @@
-/* The menu keeps its grey side up to the edge, in line with the logo above. */
+.background {
+  background: var(--store-bg);
+  min-height: 70vh;
+}
 .account {
-  --side: max(3vw, calc((100vw - 1500px) / 2));
   display: grid;
-  grid-template-columns: calc(var(--side) + 240px) minmax(0, 1fr);
-  min-height: calc(100vh - 133px);
-  color: #102541;
+  grid-template-columns: 248px minmax(0, 1fr);
+  align-items: start;
+  width: min(var(--store-width), 1320px);
+  margin-inline: auto;
+  padding: 30px 0 72px;
+  gap: clamp(20px, 3vw, 44px);
 }
 .menu {
-  padding: 48px 24px 48px var(--side);
-  background: #f5f5f5;
-}
-.content {
+  position: sticky;
+  top: 144px;
   min-width: 0;
-  padding: 26px var(--side) 48px clamp(28px, 4.5vw, 64px);
 }
-@media (max-width: 1023px) {
-  .account {
-    grid-template-columns: 220px minmax(0, 1fr);
-  }
-  .menu {
-    padding-left: 24px;
-  }
+.content { min-width: 0; }
+.content h1 { margin-bottom: 20px; }
+.section {
+  margin-top: 26px;
 }
-@media (max-width: 767px) {
-  .account {
-    display: block;
-    min-height: 60vh;
-  }
-  .menu {
-    padding: 0;
-  }
-  .content {
-    padding: 6px 16px 36px;
-  }
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.heading h2 { font-size: 18px; font-weight: 700; }
+.heading a {
+  color: var(--store-blue);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 600;
+}
+@media (max-height: 690px) {
+  .menu { position: static; }
+}
+@media (max-width: 950px) {
+  .account { grid-template-columns: minmax(0, 1fr); padding: 12px 0 40px; }
+  .menu { position: static; }
+  .content h1 { margin-bottom: 14px; }
+  .section { margin-top: 16px; }
 }

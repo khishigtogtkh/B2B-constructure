@@ -1,19 +1,14 @@
-import InteractiveLink from "@/modules/common/components/interactive-link"
-import { Metadata } from "next"
+import EmptyState from "@/modules/common/components/empty-state"
+import Link from "@/modules/common/components/localized-client-link"
 
-export const metadata: Metadata = {
-  title: "404",
-  description: "Алдаа гарлаа",
-}
+export const metadata = { title: "Захиалгын хуудас олдсонгүй" }
 
-export default async function NotFound() {
+export default function NotFound() {
   return (
-    <div className="flex flex-col gap-4 items-center justify-center min-h-[calc(100vh-64px)]">
-      <h1 className="text-2xl-semi text-ui-fg-base">Хуудас олдсонгүй</h1>
-      <p className="text-small-regular text-ui-fg-base">
-        Таны хайсан хуудас олдсонгүй.
-      </p>
-      <InteractiveLink href="/">Нүүр хуудас руу буцах</InteractiveLink>
+    <div className="store-ui mx-auto max-w-xl px-4 py-12">
+      <EmptyState heading="h1" icon="search" title="Захиалгын хуудас олдсонгүй" description="Сагсандаа байгаа бараагаа шалгаад дахин оролдоно уу.">
+        <Link className="store-button" href="/cart">Сагс руу буцах</Link>
+      </EmptyState>
     </div>
   )
 }

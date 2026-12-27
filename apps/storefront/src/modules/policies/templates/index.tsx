@@ -1,3 +1,7 @@
+import LocalizedClientLink from "@/modules/common/components/localized-client-link"
+import StoreIcon from "@/modules/common/icons/store-icon"
+import { helpLinks } from "../links"
+import styles from "./policies.module.css"
 import { convertToLocale } from "@/lib/util/money"
 import { formatDayRange, StorePolicies } from "@/lib/util/store-policies"
 
@@ -13,16 +17,35 @@ export const PolicyPage = ({
   title: string
   children: React.ReactNode
 }) => (
-  <div className="content-container py-12 max-w-3xl" data-testid="policy-page">
-    <h1 className="text-2xl-semi mb-8">{title}</h1>
-    <div className="flex flex-col gap-6 text-base-regular text-ui-fg-base">
-      {children}
+  <div className={"store-ui " + styles.page} data-testid="policy-page">
+    <div className={styles.wrap}>
+      <LocalizedClientLink className={styles.back} href="/">
+        <StoreIcon name="left" size={16} /> Нүүр хуудас
+      </LocalizedClientLink>
+      <div className={styles.layout}>
+        <nav aria-label="Тусламж" className="store-panel">
+          <h2>Тусламж</h2>
+          {helpLinks.map(({ href, label }) => (
+            <LocalizedClientLink key={href} href={href} aria-current={title === label ? "page" : undefined}>
+              {label}
+            </LocalizedClientLink>
+          ))}
+        </nav>
+        <article className="store-panel">
+          <h1 className="store-heading">{title}</h1>
+          {children}
+          <div className={styles.actions}>
+            <LocalizedClientLink href="/account/orders" className="store-button">Захиалгаа харах</LocalizedClientLink>
+            <LocalizedClientLink href="/categories" className="store-button" data-tone="secondary">Бараа үзэх</LocalizedClientLink>
+          </div>
+        </article>
+      </div>
     </div>
   </div>
 )
 
 export const PoliciesUnavailable = () => (
-  <p className="text-ui-fg-subtle">
+  <p role="status" className={styles.notice}>
     Энэ бүсийн нөхцөлийг хараахан нийтлээгүй байна.
   </p>
 )
@@ -34,18 +57,18 @@ export const ShippingSummary = ({
   policies: StorePolicies
   currencyCode: string
 }) => (
-  <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
-    <dt className="text-ui-fg-subtle">Хүргэлтийн үнэ</dt>
+  <dl>
+    <dt>Хүргэлтийн үнэ</dt>
     <dd>{formatShippingRate(policies.shippingRate, currencyCode)}</dd>
-    <dt className="text-ui-fg-subtle">Захиалга бэлтгэх хугацаа</dt>
+    <dt>Захиалга бэлтгэх хугацаа</dt>
     <dd>{formatDayRange(policies.handlingDays)} ажлын өдөр</dd>
-    <dt className="text-ui-fg-subtle">Хүргэх хугацаа</dt>
+    <dt>Хүргэх хугацаа</dt>
     <dd>{formatDayRange(policies.transitDays)} ажлын өдөр (илгээснээс хойш)</dd>
   </dl>
 )
 
 export const PlaceholderNotice = () => (
-  <p className="text-ui-fg-subtle" data-testid="policy-placeholder">
-    Энэ бол Barilga загварын жишээ мэдээлэл. Дэлгүүрээ нээхээс өмнө өөрийн нөхцөлөөр солино уу.
+  <p className={styles.notice} data-testid="policy-placeholder">
+    Энэ нь жишээ мэдээлэл. Албан ёсны нөхцөл хараахан нийтлэгдээгүй байна.
   </p>
 )

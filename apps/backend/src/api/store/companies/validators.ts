@@ -38,17 +38,9 @@ export type StoreGetEmployeeParamsType = z.infer<typeof StoreGetEmployeeParams>;
 export const StoreGetEmployeeParams = createSelectParams();
 
 export type StoreUpdateEmployeeType = z.infer<typeof StoreUpdateEmployee>;
+// Spending limits can't be set yet: the check doesn't count earlier orders.
 export const StoreUpdateEmployee = z
-  .object({
-    spending_limit: z.number().optional(),
-    raw_spending_limit: z
-      .object({
-        value: z.number().optional(),
-        precision: z.number().optional(),
-      })
-      .optional(),
-    is_admin: z.boolean().optional(),
-  })
+  .object({ is_admin: z.boolean().optional() })
   .strict();
 
 /* Approval Settings Validators */

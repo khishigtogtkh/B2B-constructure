@@ -1,0 +1,20 @@
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+  padding: clamp(30px, 5vw, 60px) 16px;
+  overflow-wrap: anywhere;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  background: var(--store-tint);
+  color: var(--store-blue);
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+}
+.empty :is(h1,h2) { font-size: clamp(18px, 2vw, 22px); font-weight: 700; margin: 0; }
+.empty p { margin-top: 6px; color: var(--store-muted); max-width: 380px; }
+.empty > :last-child { max-width: 100%; padding-block: 8px; }

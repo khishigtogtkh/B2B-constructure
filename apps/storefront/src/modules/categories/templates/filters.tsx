@@ -216,6 +216,7 @@ function Group({
       <summary>{title}</summary>
       {isExpanded && options.length > SEARCHABLE && (
         <input
+          className="store-field"
           type="search"
           aria-label={title + " хайх"}
           placeholder="Хайх"
@@ -223,6 +224,7 @@ function Group({
           onChange={(e) => setTerm(e.target.value)}
         />
       )}
+      {!shown.length && isExpanded && <p role="status">Сонголт олдсонгүй</p>}
       {shown.map((option) => (
         <Option
           key={option.val}

@@ -4,7 +4,8 @@ import ProductPreview from "@/modules/products/components/product-preview"
 import { Pagination } from "@/modules/store/components/pagination"
 import { SortOptions } from "@/modules/store/components/refinement-list/sort-products"
 import { B2BCustomer } from "@/types"
-import { Container } from "@medusajs/ui"
+import EmptyState from "@/modules/common/components/empty-state"
+import LocalizedClientLink from "@/modules/common/components/localized-client-link"
 
 const PRODUCT_LIMIT = 12
 
@@ -87,9 +88,11 @@ export default async function PaginatedProducts({
             )
           })
         ) : (
-          <Container className="text-center text-sm text-neutral-500">
-            Энэ ангилалд бүтээгдэхүүн олдсонгүй.
-          </Container>
+          <li className="col-span-full">
+            <EmptyState title="Бараа олдсонгүй" description="Бусад ангиллын барааг үзээрэй.">
+              <LocalizedClientLink className="store-button" href="/categories">Бүх ангиллыг үзэх</LocalizedClientLink>
+            </EmptyState>
+          </li>
         )}
       </ul>
       {totalPages > 1 && (

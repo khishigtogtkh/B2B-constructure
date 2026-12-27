@@ -2,7 +2,7 @@ import { listRegions } from "@/lib/data/regions"
 import { toJsonLd } from "@/lib/util/product-structured-data"
 import { getSiteOrigin, listCountryCodes, STORE_NAME } from "@/lib/util/site"
 import { buildRegionsReturnPolicies } from "@/lib/util/store-policies"
-import Catalog, { CatalogQuery } from "@/modules/home/catalog"
+import Catalog, { CatalogQuery, CatalogSkeleton } from "@/modules/home/catalog"
 import { Metadata } from "next"
 import { Suspense } from "react"
 
@@ -71,14 +71,14 @@ export default async function Home(props: {
   ]
 
   return (
-    <main>
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: toJsonLd(structuredData) }}
       />
-      <Suspense fallback={<p className="p-8" role="status">Барааг ачаалж байна…</p>}>
+      <Suspense fallback={<CatalogSkeleton />}>
         <Catalog countryCode={countryCode} query={await props.searchParams} />
       </Suspense>
-    </main>
+    </>
   )
 }

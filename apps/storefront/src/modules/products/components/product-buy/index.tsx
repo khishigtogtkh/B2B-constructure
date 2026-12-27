@@ -9,7 +9,8 @@ import LocalizedClientLink from "@/modules/common/components/localized-client-li
 import { canOrder } from "@/modules/home/availability"
 import { priceOf, Stepper } from "@/modules/products/components/product-card"
 import type { StoreProduct, StoreProductVariant } from "@medusajs/types"
-import { useParams } from "next/navigation"
+import StoreIcon from "@/modules/common/icons/store-icon"
+import { useParams, useSearchParams } from "next/navigation"
 import { useState } from "react"
 import styles from "./product-buy.module.css"
 
@@ -23,18 +24,32 @@ function sizeParts(variant: StoreProductVariant) {
   return { main, rest: rest.join(", ") }
 }
 
+type BuyProps = { product: StoreProduct; regionId: string }
+
+// Keep the default form in the static HTML and read shared variant links on the client.
+export function SelectedProductBuy(props: BuyProps) {
+  const variantId = useSearchParams().get("variant")
+  return <ProductBuy {...props} selectedId={variantId} />
+}
+
 export default function ProductBuy({
   product: publicProduct,
   regionId,
-}: {
-  product: StoreProduct
-  regionId: string
-}) {
+  selectedId,
+}: BuyProps & { selectedId?: string | null }) {
   const [product] = useCustomerPrices([publicProduct], regionId)
   const { cart } = useSession()
   const variants = product.variants ?? []
-  const [id, setId] = useState(() => variants.find(canOrder)?.id)
-  const variant = variants.find((v) => v.id === id) || variants[0]
+  const variant =
+    variants.find((v) => v.id === selectedId) ??
+    variants.find(canOrder) ??
+    variants[0]
+
+  function chooseVariant(nextId: string) {
+    const url = new URL(window.location.href)
+    url.searchParams.set("variant", nextId)
+    window.history.replaceState(null, "", url)
+  }
   const soldOut = !variants.some(canOrder)
 
   const lines = (cart?.items ?? []).flatMap((item) => {
@@ -49,34 +64,51 @@ export default function ProductBuy({
     : "Төрөл"
   const wide = variants.some((v) => sizeParts(v).main.length > 10)
 
+  const stock = variant?.inventory_quantity ?? 0
+  const missingPrice = !priceOf(variant)
+  const status =
+    !variant || missingPrice
+      ? "Үнэ оруулаагүй"
+      : !variant.manage_inventory
+      ? "Захиалах боломжтой"
+      : stock > 0
+      ? "Бэлэн · " + stock + " " + sizeAndUnit(variant).unit
+      : variant.allow_backorder
+      ? "Урьдчилан захиална"
+      : "Дууссан"
   return (
     <div className={styles.buy} data-out={soldOut || undefined}>
-      {soldOut && <span className="sr-only">Дууссан</span>}
+      <div className={styles.meta} aria-live="polite">
+        <span
+          data-unavailable={!variant || !canOrder(variant) || undefined}
+          data-preorder={(variant?.allow_backorder && stock <= 0) || undefined}
+        >
+          {status}
+        </span>
+        {variant?.sku && <small>Код · {variant.sku}</small>}
+      </div>
       {variants.length > MAX_CARDS ? (
         <div className={styles.sizes}>
           <div className={styles.label}>{label}</div>
           <div className={styles.pick}>
             <span aria-hidden="true">{sizeAndUnit(variant).size}</span>
-            <svg width="14" height="9" aria-hidden="true">
-              <path
-                d="m1 1 6 6 6-6"
-                stroke="currentColor"
-                strokeWidth="2"
-                fill="none"
-              />
-            </svg>
+            <StoreIcon name="down" />
             {/* Invisible on top, so the closed box shows the size only. */}
             <select
               aria-label={label}
               value={variant.id}
               disabled={soldOut}
-              onChange={(e) => setId(e.target.value)}
+              onChange={(e) => chooseVariant(e.target.value)}
             >
               {variants.map((v) => (
                 <option key={v.id} value={v.id} disabled={!canOrder(v)}>
                   {sizeAndUnit(v).size +
                     " — " +
-                    (canOrder(v) ? priceOf(v) : "дууссан")}
+                    (canOrder(v)
+                      ? priceOf(v)
+                      : priceOf(v)
+                      ? "дууссан"
+                      : "үнэ оруулаагүй")}
                 </option>
               ))}
             </select>
@@ -95,9 +127,9 @@ export default function ProductBuy({
                     type="radio"
                     name="size"
                     value={v.id}
-                    checked={!soldOut && v.id === variant.id}
+                    checked={v.id === variant.id}
                     disabled={!canOrder(v)}
-                    onChange={() => setId(v.id)}
+                    onChange={() => chooseVariant(v.id)}
                   />
                   <b>{main}</b>
                   {rest && <span>{rest}</span>}
@@ -108,7 +140,7 @@ export default function ProductBuy({
                       {count}
                     </i>
                   )}
-                  {!canOrder(v) && <span className="sr-only">Дууссан</span>}
+                  {!canOrder(v) && priceOf(v) && <span>Дууссан</span>}
                 </label>
               )
             })}
@@ -161,6 +193,13 @@ function Order({
   const available = !!variant && canOrder(variant)
   const canAdd = available && left > 0
   const amount = canAdd ? Math.min(quantity, left) : 0
+  const total =
+    price?.calculated_amount != null && amount > 0
+      ? convertToLocale({
+          amount: price.calculated_amount * amount,
+          currency_code: price.currency_code!,
+        })
+      : null
 
   return (
     // Without JavaScript the form posts to the cart by itself.
@@ -189,6 +228,15 @@ function Order({
         )}
       </div>
       <div className={styles.bar}>
+        {total && (
+          <div className={styles.sum} aria-live="polite">
+            <span>
+              {size && <span title={size}>{size} · </span>}
+              Нийт · {amount} {unit || "ш"}
+            </span>
+            <strong>{total}</strong>
+          </div>
+        )}
         <Stepper
           className={styles.stepper}
           name={variant && `quantity[${variant.id}]`}
@@ -196,33 +244,30 @@ function Order({
           value={amount}
           min={1}
           max={left}
-          disabled={!canAdd}
+          disabled={!canAdd || !!pending}
           onChange={setQuantity}
         />
         <button
           type="submit"
-          className={styles.add}
+          className={`store-button ${styles.add}`}
           data-added={added || undefined}
-          disabled={!canAdd && !pending}
+          disabled={!canAdd || !!pending}
           data-testid="add-product-button"
         >
+          {canAdd && !pending && <StoreIcon name="cart" size={19} />}
           <span aria-live="polite">
             {pending
               ? added
                 ? `✓ ${pending.add} нэмлээ`
                 : "Нэмж байна…"
-              : available && !left
-              ? "Үлдэгдэл бүгд сагсанд байна"
+              : !available
+              ? priceOf(variant)
+                ? "Дууссан"
+                : "Үнэ оруулаагүй"
+              : !left
+              ? "Сагсанд бий"
               : "Сагсанд нэмэх"}
           </span>
-          {!pending && amount > 0 && price && (
-            <span className={styles.total}>
-              {convertToLocale({
-                amount: price.calculated_amount! * amount,
-                currency_code: price.currency_code!,
-              })}
-            </span>
-          )}
         </button>
       </div>
       {canAdd && limited && left > 1 && amount === left && (

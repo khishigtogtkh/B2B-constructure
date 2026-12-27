@@ -3,16 +3,13 @@
   position: relative;
   container-type: inline-size;
   display: flex;
-  background: white;
-  color: #102541;
-  border: 1px solid #e1e7ef;
-  border-radius: 14px;
+  min-width: 0;
   overflow: hidden;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: border-color var(--store-speed), box-shadow var(--store-speed);
 }
 .card:hover {
-  border-color: #a9bfe0;
-  box-shadow: 0 6px 20px #10254114;
+  border-color: var(--store-tint-line);
+  box-shadow: 0 6px 20px #26364a12;
 }
 .inner {
   display: flex;
@@ -20,23 +17,64 @@
   width: 100%;
   min-width: 0;
 }
+.card:has(h2 a:focus-visible) {
+  outline: 3px solid var(--store-blue);
+  outline-offset: 2px;
+}
 .photo {
-  background: #fafafa;
+  position: relative;
+  background: var(--store-surface);
   overflow: hidden;
 }
+/* Square like the pictures, which are shown whole, never cropped. */
+.photo > div {
+  aspect-ratio: 1;
+}
+.stock {
+  position: absolute;
+  inset: 12px auto auto 12px;
+  z-index: 1;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  border-radius: 20px;
+  color: var(--store-muted);
+  background: #fffffff5;
+  box-shadow: 0 1px 4px #26364a0d;
+}
+.stock::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+.stock[data-preorder] {
+  color: var(--store-warning);
+}
+/* Studio pictures have a light grey backdrop. This much turns it white. */
 .photo img {
-  mix-blend-mode: multiply;
+  filter: brightness(1.07);
   transition: transform 0.25s;
 }
 .card:hover .photo img {
   transform: scale(1.04);
 }
 .info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   padding: 14px 14px 0;
   min-width: 0;
 }
 .card h2 {
-  font-size: 15px;
+  font-size: 16px;
+  letter-spacing: -0.015em;
   font-weight: 600;
   line-height: 1.35;
   overflow: hidden;
@@ -44,6 +82,7 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow-wrap: anywhere;
+  margin-bottom: 8px;
 }
 .card h2 a::after {
   content: "";
@@ -52,29 +91,33 @@
   z-index: 1;
 }
 .card:hover h2 a {
-  color: #1054c6;
+  color: var(--store-blue);
 }
+/* At the bottom, so sizes line up when a name next to it takes two lines. */
 .pick,
 .size {
-  margin-top: 10px;
+  flex: none;
+  margin-top: auto;
   height: 36px;
   font-size: 13px;
   display: flex;
   align-items: center;
 }
 .size {
-  color: #405679;
+  display: block;
+  line-height: 36px;
+  color: var(--store-muted);
 }
 .pick {
   position: relative;
   z-index: 2;
   gap: 8px;
   padding: 0 11px;
-  border: 1px solid #d3dce8;
+  border: 1px solid var(--store-border);
   border-radius: 8px;
 }
 .pick:hover {
-  border-color: #1054c6;
+  border-color: var(--store-blue);
 }
 .pick > span,
 .size {
@@ -88,7 +131,7 @@
 }
 .pick > svg {
   flex: none;
-  color: #5b6c81;
+  color: var(--store-muted);
 }
 .card .pick select {
   position: absolute;
@@ -101,7 +144,7 @@
   font-size: 16px;
 }
 .pick option {
-  color: #102541;
+  color: var(--store-ink);
   background: white;
   font-size: 14px;
 }
@@ -117,7 +160,12 @@
   min-width: 0;
 }
 .price {
-  font-size: 21px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 4px;
+  overflow-wrap: anywhere;
+  font-size: clamp(17px, 8.3cqi, 23px);
   font-weight: 700;
   line-height: 1.3;
   letter-spacing: -0.4px;
@@ -128,7 +176,7 @@
   font-size: 13px;
   font-weight: 400;
   letter-spacing: 0;
-  color: #5b6c81;
+  color: var(--store-muted);
 }
 .buy,
 .buyNarrow {
@@ -144,20 +192,20 @@
 }
 .stepper {
   display: flex;
-  flex: 0 1 108px;
+  flex: 1 1 0;
   min-width: 0;
-  height: 42px;
-  border: 1px solid #d3dce8;
+  height: 44px;
+  border: 1px solid var(--store-border);
   border-radius: 9px;
   overflow: hidden;
 }
 .stepper button {
   flex: none;
-  width: 34px;
+  width: clamp(32px, 13cqi, 44px);
   font-size: 18px;
 }
 .stepper button:hover:enabled {
-  background: #f1f6ff;
+  background: var(--store-tint);
 }
 .card .stepper button:disabled {
   opacity: 0.35;
@@ -166,6 +214,7 @@
 .stepper input {
   width: 100%;
   min-width: 0;
+  font-size: 16px;
   text-align: center;
   font-weight: 600;
   background: transparent;
@@ -174,26 +223,43 @@
 .card .add {
   flex: 1;
   min-width: 0;
-  height: 42px;
-  border-radius: 9px;
-  background: #1054c6;
-  color: white;
   font-size: 14px;
-  font-weight: 600;
+  gap: 6px;
+  padding-inline: 4px;
   white-space: nowrap;
-  transition: background 0.15s;
 }
-.card .add:hover {
-  background: #093e9a;
+/* Quiet, as there is one on every card. */
+.card .add {
+  color: var(--store-hover);
+  background: var(--store-tint);
+  border: 1px solid var(--store-tint-line);
 }
-.card .add[data-added] {
-  background: #147648;
+.card .add:active:not(:disabled) {
+  color: white;
+  background: var(--store-hover);
+}
+@media (hover: hover) {
+  .card .add:hover:not(:disabled) {
+    color: white;
+    background: var(--store-blue);
+    border-color: var(--store-blue);
+  }
 }
 .card .add:disabled {
-  background: #edf0f4;
-  color: #a3adba;
-  opacity: 1;
-  cursor: default;
+  color: var(--store-muted);
+  background: transparent;
+  border: 1px dashed var(--store-border);
+}
+.card .add:disabled[data-added] {
+  border: 0;
+  background: var(--store-success);
+  color: white;
+}
+.footer label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
 }
 .footer {
   position: relative;
@@ -205,47 +271,24 @@
 .stepper:focus-within,
 .pick:focus-within,
 .card .add:focus-visible {
-  outline: 2px solid #1054c6;
+  outline: 2px solid var(--store-blue);
   outline-offset: 1px;
 }
 
-/* Sold out: the whole card goes quiet, but still opens the product. */
-.card[data-out],
-.card[data-out]:hover {
-  border-color: #edf0f4;
-  box-shadow: none;
-}
 .card[data-out] .photo img {
-  opacity: 0.32;
-  filter: grayscale(1);
+  opacity: 0.5;
+  filter: brightness(1.07) grayscale(1);
   transform: none;
 }
-.card[data-out] h2 a,
-.card[data-out] h2 a:hover,
-.card[data-out] .size,
-.card[data-out] .pick,
-.card[data-out] .pick svg,
-.card[data-out] .price,
-.card[data-out] .price small {
-  color: #98a3b1;
-}
-.card[data-out] .pick,
-.card[data-out] .stepper {
-  border-color: #e8ecf1;
-}
-.card[data-out] .stepper {
-  color: #98a3b1;
-}
-.card[data-out] .pick,
-.card[data-out] .buy,
-.card[data-out] .buyNarrow {
-  pointer-events: none;
+.card[data-out] .stock,
+.card[data-out] .price {
+  color: var(--store-muted);
 }
 
 /* One product per row. */
 .card[data-list] .inner {
   display: grid;
-  grid-template-columns: 140px minmax(0, 1fr) minmax(240px, 32%);
+  grid-template-columns: 156px minmax(0, 1fr) minmax(270px, 30%);
   align-items: center;
 }
 .card[data-list] .photo {
@@ -263,7 +306,16 @@
   margin: 0;
 }
 
-@container (max-width: 560px) {
+.card[data-list] .stock {
+  font-size: 11px;
+  top: 4px;
+  left: 4px;
+  padding: 2px 6px;
+}
+.card[data-list] .photo > div {
+  aspect-ratio: 1;
+}
+@container (max-width: 610px) {
   .card[data-list] .inner {
     grid-template-columns: 112px minmax(0, 1fr);
   }
@@ -274,22 +326,36 @@
     grid-column: 1 / -1;
   }
 }
-@container (max-width: 205px) {
+@container (max-width: 268px) {
+  .buy .add svg {
+    display: none;
+  }
+  .card .add {
+    font-size: 13px;
+  }
+}
+@container (max-width: 234px) {
+  .stock {
+    font-size: 11px;
+    top: 7px;
+    left: 7px;
+    padding: 2px 7px;
+    gap: 4px;
+  }
+  .price small {
+    font-size: 12px;
+  }
   .info {
     padding: 10px 10px 0;
   }
   .card h2 {
     font-size: 14px;
   }
-  .pick,
-  .size {
-    margin-top: 8px;
-  }
   .order {
     padding: 10px;
   }
   .price {
-    font-size: 18px;
+    font-size: 17px;
     margin-bottom: 10px;
   }
   .buy {
@@ -300,15 +366,31 @@
   }
   .buyNarrow .stepper {
     flex: 1;
-    border-color: #1054c6;
+    border-color: var(--store-blue);
   }
   .buyNarrow .stepper button {
-    width: 42px;
+    width: 40px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .card,
   .photo img {
     transition: none;
+  }
+}
+
+.stepper button:focus-visible {
+  outline-offset: -3px;
+}
+@media (pointer: coarse) {
+  .pick,
+  .size {
+    height: 44px;
+  }
+  .size {
+    line-height: 44px;
+  }
+  .footer label {
+    min-height: 44px;
   }
 }

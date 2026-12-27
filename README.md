@@ -1,201 +1,199 @@
-<p align="center">
-  <a href="https://www.medusajs.com">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://user-images.githubusercontent.com/59018053/229103275-b5e482bb-4601-46e6-8142-244f531cebdb.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://user-images.githubusercontent.com/59018053/229103726-e5b529a3-9b3f-4970-8a1f-c6af37f087bf.svg">
-    <img alt="Medusa logo" src="https://user-images.githubusercontent.com/59018053/229103726-e5b529a3-9b3f-4970-8a1f-c6af37f087bf.svg">
-    </picture>
-  </a>
-</p>
-<h1 align="center">
-  Medusa B2B Starter
-</h1>
+# Барилга — барилгын материалын B2B дэлгүүр
 
-<h4 align="center">
-  <a href="https://docs.medusajs.com">Documentation</a> |
-  <a href="https://www.medusajs.com">Website</a>
-</h4>
+Байгууллагууд бараагаа сонгож захиалаад, нэхэмжлэхээр төлж, агуулахаас авдаг онлайн дэлгүүр.
 
-<p align="center">
-  Building blocks for digital commerce
-</p>
-<p align="center">
-  <a href="https://github.com/medusajs/medusa/blob/develop/LICENSE">
-    <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="Medusa is released under the MIT license." />
-  </a>
-  <a href="https://github.com/medusajs/medusa/blob/develop/CONTRIBUTING.md">
-    <img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat" alt="PRs welcome!" />
-  </a>
-  <a href="https://discord.gg/xpCwq3Kfn8">
-    <img src="https://img.shields.io/badge/chat-on%20discord-7289DA.svg" alt="Discord Chat" />
-  </a>
-  <a href="https://twitter.com/intent/follow?screen_name=medusajs">
-    <img src="https://img.shields.io/twitter/follow/medusajs.svg?label=Follow%20@medusajs" alt="Follow @medusajs" />
-  </a>
-</p>
+| Хэсэг | Хавтас | Хаяг (өөрийн компьютерт) |
+|---|---|---|
+| Дэлгүүр (Next.js 16) | `apps/storefront` | http://localhost:8000 |
+| Dashboard ба API (Medusa 2) | `apps/backend` | http://localhost:9000/app |
 
-# Medusa B2B Starter
+- [Эхний удаа ажиллуулах](#эхний-удаа-ажиллуулах)
+- [Дараагийн удаа ажиллуулах](#дараагийн-удаа-ажиллуулах)
+- [Түгээмэл алдаа](#түгээмэл-алдаа)
+- [Тохиргоо](#тохиргоо)
+- [Командууд](#командууд)
 
-An official Medusa starter for B2B ecommerce, built with [Medusa](https://medusajs.com) and [Next.js 16](https://nextjs.org). It covers common business-to-business requirements out of the box and is designed to be customized and extended.
+## Эхний удаа ажиллуулах
 
-## Features
+### 1. Хэрэгтэй програм
 
-- **Company management** — Create and manage companies, invite employees, and assign roles
-- **Spending limits** — Set per-employee spending limits with configurable reset frequencies
-- **Approval workflows** — Require admin or sales manager approval before orders are placed
-- **Quote management** — Allow customers and merchants to negotiate quotes with messaging
-- **Order editing** — Adjust order items, pricing, and totals after placement
-- **Bulk add-to-cart** — Add multiple products to the cart at once
-- **Promotions** — Manual and automatic promotion support with free shipping progress
-- **Full ecommerce** — Products, collections, cart, checkout, and order history
+| Програм | Хувилбар | Шалгах команд |
+|---|---|---|
+| [Git](https://git-scm.com) | | `git --version` |
+| [Node.js](https://nodejs.org) | 22.23.4 ба түүнээс дээш | `node -v` |
+| [pnpm](https://pnpm.io) | 9.15.0 | `pnpm -v` |
+| [Docker](https://www.docker.com) | | `docker -v` |
 
-## Getting Started
-
-### Deploy with Medusa Cloud
-
-The fastest way to get started is deploying with [Medusa Cloud](https://cloud.medusajs.com):
-
-1. [Create a Medusa Cloud account](https://cloud.medusajs.com)
-2. Deploy this starter directly from your dashboard
-
-### Local Installation
-
-> **Prerequisites:**
->
-> - [Node.js](https://nodejs.org/) v22.23.4+
-> - [PostgreSQL](https://www.postgresql.org/) v15+
-> - [pnpm](https://pnpm.io/) v9 (pinned to `pnpm@9.15.0` via `packageManager`)
-
-1. Clone the repository and install dependencies:
+pnpm байхгүй бол:
 
 ```bash
-git clone https://github.com/medusajs/b2b-starter.git
-cd b2b-starter
+npm install -g pnpm@9.15.0
+```
+
+Windows дээр [WSL](https://learn.microsoft.com/windows/wsl/install) дотор ажиллуулахыг зөвлөж байна. Доорх командууд Linux, macOS, WSL-д зориулагдсан.
+
+### 2. Кодоо татах
+
+```bash
+git clone https://github.com/khishigtogtkh/B2B-constructure.git
+cd B2B-constructure
 pnpm install
 ```
 
-2. Set up environment variables for the backend:
+### 3. Өгөгдлийн сан, Redis асаах
+
+```bash
+docker run -d --name barilga-db -e POSTGRES_USER=barilga -e POSTGRES_PASSWORD=barilga -e POSTGRES_DB=barilga -p 127.0.0.1:5440:5432 -v barilga-db:/var/lib/postgresql/data postgres:16
+docker run -d --name barilga-redis -p 127.0.0.1:6390:6379 redis:7-alpine
+```
+
+### 4. Backend тохируулах
 
 ```bash
 cp apps/backend/.env.template apps/backend/.env
 ```
 
-3. Set the database URL in `apps/backend/.env`:
+`apps/backend/.env` файлыг нээж дараах мөрүүдийг бөглөнө. Бусдыг нь хэвээр үлдээнэ.
 
 ```bash
-# Replace with actual database URL, make sure the database exists.
-DATABASE_URL=postgres://postgres:@localhost:5432/medusa-b2b-starter
+DATABASE_URL=postgres://barilga:barilga@localhost:5440/barilga
+REDIS_URL=redis://localhost:6390
+JWT_SECRET=
+COOKIE_SECRET=
+ADMIN_EMAIL=
+ADMIN_PASSWORD=
 ```
 
-   In the same file, fill in `REDIS_URL`, `JWT_SECRET`, `COOKIE_SECRET`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+- `JWT_SECRET`, `COOKIE_SECRET` — `openssl rand -hex 32` командыг хоёр удаа ажиллуулж, гарсан утгыг тус бүрд нь тавина.
+- `ADMIN_EMAIL`, `ADMIN_PASSWORD` — dashboard-д нэвтрэх нэр, нууц үг. Нууц үг 12-оос дээш тэмдэгттэй, `$`, `#`, хашилтгүй байна.
 
-4. Run migrations. An empty database also gets the MNT currency, the Mongolia region, a warehouse with pickup, the dashboard's layout and the admin of the `.env` file, but no products. The storefront's publishable key is printed at the end:
+### 5. Өгөгдлийн сан бэлдэх
 
 ```bash
 cd apps/backend
 pnpm medusa db:migrate
+cd ../..
 ```
 
-5. To change the admin's login later, edit `ADMIN_EMAIL` or `ADMIN_PASSWORD` and run:
+Хоосон санд төгрөг, Монгол бүс, агуулах, dashboard-ын цэс, админ үүснэ. Бараа, ангилал үүсэхгүй.
 
-```bash
-cd apps/backend
-pnpm admin:setup
+Төгсгөлд нь дэлгүүрийн түлхүүр хэвлэгдэнэ. **Үүнийг хуулж аваарай:**
+
+```text
+Дэлгүүрийн .env файлд: NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=pk_...
 ```
 
-6. Start Medusa backend:
-
-```bash
-cd apps/backend
-pnpm dev
-```
-
-7. Open the admin dashboard at `localhost:9000/app` and log in with the login of the `.env` file.
-
-8. Set up environment variables for the storefront:
+### 6. Дэлгүүр тохируулах
 
 ```bash
 cp apps/storefront/.env.template apps/storefront/.env.local
 ```
 
-9. Update `apps/storefront/.env.local` with your Medusa publishable API key:
+`apps/storefront/.env.local` файлд хуулж авсан түлхүүрээ тавина:
 
 ```bash
-NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=pk_6c3...
+NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=pk_...
 ```
 
-10. Start storefront:
+### 7. Ажиллуулах
 
-```bash
-cd apps/storefront
-pnpm dev
-```
-
-The storefront runs on `http://localhost:8000`.
-
-You can also run the following command from the root to start both backend and storefront:
+Төслийн үндсэн хавтаснаас:
 
 ```bash
 pnpm dev
 ```
 
-### Uploaded pictures
+Хоёр хаяг нээгдэх хүртэл хүлээнэ. Эхний удаа арай удаан асна.
 
-Pictures are saved in `apps/storefront/public/images`, and the database keeps their URL, `<MEDUSA_BACKEND_URL>/images/<file>`. The backend serves them, since Next.js only serves the public files that existed when it was built. A deployment must keep this folder, or point `IMAGES_DIR` to one that it keeps.
+- Дэлгүүр: http://localhost:8000
+- Dashboard: http://localhost:9000/app. `.env` дэх `ADMIN_EMAIL`, `ADMIN_PASSWORD`-оор нэвтэрнэ.
 
-## Project Structure
+### 8. Анхны мэдээллээ оруулах
 
-```text
-apps/
-├── backend/      # Medusa v2 app: custom modules (company, quote, approval), API routes, workflows, admin extensions
-└── storefront/   # Next.js 16 App Router storefront
+Шинэ дэлгүүр хоосон байна. Dashboard дээр:
+
+1. **Нэхэмжлэхийн мэдээлэл** — борлуулагчийн нэр, регистр, данс зэрэг 7 талбарыг бөглөнө. Бөглөөгүй бол PDF нэхэмжлэх гарахгүй.
+2. **Ангилал, бараа** нэмнэ.
+
+Алхам бүрийг [Dashboard ашиглах заавар](docs/dashboard-zaavar.mn.md)-аас үзнэ үү. Туршихад жишээ ангилал хэрэгтэй бол:
+
+```bash
+cd apps/backend
+pnpm medusa exec ./src/scripts/seed-categories.ts
 ```
 
-The repo is a pnpm workspace orchestrated by [Turborepo](https://turborepo.com). Root scripts (`dev`, `build`, `lint`, `test:integration:http`) run in each app.
+## Дараагийн удаа ажиллуулах
 
-## Configuration
+```bash
+docker start barilga-db barilga-redis
+pnpm dev
+```
 
-### Backend (`apps/backend/.env`)
+GitHub-аас шинэ код татсаны дараа:
 
-| Variable | Description |
-|----------|-------------|
-| `DATABASE_URL` | PostgreSQL connection string |
-| `REDIS_URL` | Redis connection string (optional) |
-| `JWT_SECRET` | Secret used to sign JWT tokens |
-| `COOKIE_SECRET` | Secret used to sign session cookies |
-| `STORE_CORS` / `ADMIN_CORS` / `AUTH_CORS` | Allowed origins for the store, admin, and auth APIs |
+```bash
+git pull
+pnpm install
+cd apps/backend
+pnpm medusa db:migrate
+```
 
-### Storefront (`apps/storefront/.env.local`)
+## Түгээмэл алдаа
 
-| Variable | Description |
-|----------|-------------|
-| `NEXT_PUBLIC_MEDUSA_BACKEND_URL` | URL of the Medusa backend |
-| `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` | Publishable API key (required) |
-| `NEXT_PUBLIC_BASE_URL` | Public URL of the storefront |
-| `NEXT_PUBLIC_DEFAULT_REGION` | Default region code (e.g. `us`) |
-| `NEXT_PUBLIC_MEDUSA_PAYMENTS_PUBLISHABLE_KEY` | Medusa Payments publishable key (optional) |
-| `NEXT_PUBLIC_MEDUSA_PAYMENTS_ACCOUNT_ID` | Medusa Payments account ID (optional) |
-| `NEXT_PUBLIC_ADYEN_CLIENT_KEY` | Adyen client key (optional), when the Adyen payment provider is registered in the backend |
-| `NEXT_PUBLIC_ADYEN_ENVIRONMENT` | Adyen environment, `test` or `live` (optional) |
-| `REVALIDATE_SECRET` | Secret for on-demand cache revalidation |
+| Юу болсон | Яах вэ |
+|---|---|
+| `Unsupported engine` | Node.js-ийн хувилбар хуучин. 22.23.4 ба түүнээс дээшийг суулгана |
+| `port is already allocated` | Порт өөр програмд ашиглагдаж байна. `docker run` команд дахь `5440` эсвэл `6390`-ийг өөр тоогоор сольж, `.env` дээр мөн адил солино |
+| `ECONNREFUSED` | Сан эсвэл Redis асаагүй. `docker start barilga-db barilga-redis` |
+| Дэлгүүр «Алдаа гарлаа» гэнэ | Backend асаагүй эсвэл `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` буруу. Түлхүүрээ засаад `pnpm dev`-ийг дахин асаана |
+| Dashboard-д нэвтэрч чадахгүй | `.env` дэх нэр, нууц үгээ шалгаад `apps/backend` дотор `pnpm admin:setup` ажиллуулна. 10 удаа буруу оруулбал 15 минут түгжинэ |
+| Нууц үг сэргээх имэйл ирэхгүй | Имэйл холбогдоогүй. Хөгжүүлэлтийн үед холбоос нь `pnpm dev` ажиллаж буй цонхонд хэвлэгдэнэ |
 
-## Building with AI Agents
+## Тохиргоо
 
-- [`AGENTS.md`](./AGENTS.md): commands, structure, where to find things, and conventions for coding agents.
-- Package docs: installed `@medusajs/*` packages ship an `AGENTS.md` in `node_modules/@medusajs/<pkg>/` (Medusa releases after v2.21.2).
-- [Medusa agent skills](https://docs.medusajs.com/learn/introduction/build-with-llms-ai/agentic-skills) for backend, admin, and storefront work.
-- Docs MCP server: `claude mcp add --transport http medusa https://docs.medusajs.com/mcp`
-- Medusa Cloud MCP server (Cloud users): `claude mcp add --transport http medusa-cloud https://cloud.medusajs.com/mcp`
+### Backend — `apps/backend/.env`
 
-## Resources
+| Хувьсагч | Тайлбар |
+|---|---|
+| `DATABASE_URL` | PostgreSQL-ийн хаяг |
+| `REDIS_URL` | Redis-ийн хаяг. Event, workflow, түгжээ, нэвтрэлтийг хадгална |
+| `JWT_SECRET`, `COOKIE_SECRET` | Нэвтрэлтийг хамгаалах нууц утга |
+| `STORE_CORS`, `ADMIN_CORS`, `AUTH_CORS` | API-д хандах зөвшөөрөлтэй хаягууд. `STORE_CORS`-ийн эхнийх нь имэйл дэх холбоосонд ашиглагдана |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Dashboard-ын нэвтрэлт. Сольсны дараа `pnpm admin:setup` ажиллуулна |
+| `MEDUSA_BACKEND_URL` | Backend-ийн нээлттэй хаяг. Зургийн URL-д ордог тул production дээр бараа оруулахаас өмнө тавина |
+| `IMAGES_DIR` | Зургийн хавтас. Хоосон бол `apps/storefront/public/images` |
 
-- [Medusa Documentation](https://docs.medusajs.com)
-- [Medusa B2B Commerce Recipe](https://docs.medusajs.com/resources/recipes/b2b)
-- [Build with LLMs and AI](https://docs.medusajs.com/learn/introduction/build-with-llms-ai)
-- [Medusa docs for LLMs (llms.txt)](https://docs.medusajs.com/llms.txt)
-- [Next.js Documentation](https://nextjs.org/docs)
-- [Discord Community](https://discord.gg/xpCwq3Kfn8)
+### Дэлгүүр — `apps/storefront/.env.local`
 
-## License
+| Хувьсагч | Тайлбар |
+|---|---|
+| `NEXT_PUBLIC_MEDUSA_BACKEND_URL` | Backend-ийн хаяг |
+| `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` | Дэлгүүрийн түлхүүр, заавал |
+| `NEXT_PUBLIC_BASE_URL` | Дэлгүүрийн нээлттэй хаяг |
+| `NEXT_PUBLIC_DEFAULT_REGION` | Үндсэн бүс, `mn` |
+| `NEXT_PUBLIC_STORE_PHONE`, `_EMAIL`, `_ADDRESS`, `_HOURS`, `_FACEBOOK`, `_INSTAGRAM` | Footer болон «Холбоо барих» хуудасны мэдээлэл. Хоосон бол харагдахгүй |
 
-Licensed under the [MIT License](./LICENSE).
+`NEXT_PUBLIC_` хувьсагчийг production дээр build хийхээс **өмнө** тавина. `.env`, `.env.local` файлыг GitHub руу оруулж болохгүй.
+
+### Зураг
+
+Dashboard-аас оруулсан зураг `apps/storefront/public/images`-д, URL нь өгөгдлийн санд хадгалагдана. Серверт шинэ хувилбар тавихдаа энэ хавтсыг устгахгүй, өгөгдлийн сантай хамт нөөцөлж байх ёстой.
+
+## Командууд
+
+| Команд | Хаанаас | Үүрэг |
+|---|---|---|
+| `pnpm dev` | Үндсэн хавтас | Дэлгүүр, backend-ийг хамт асаах |
+| `pnpm build` | Үндсэн хавтас | Production build хийх. Backend асаалттай байх ёстой |
+| `pnpm lint` | Үндсэн хавтас | Кодын дүрэм шалгах |
+| `pnpm medusa db:migrate` | `apps/backend` | Өгөгдлийн сангийн бүтцийг шинэчлэх |
+| `pnpm admin:setup` | `apps/backend` | Админы нэвтрэлтийг `.env`-ээс шинэчлэх |
+
+## Баримт бичиг
+
+- [Dashboard ашиглах заавар](docs/dashboard-zaavar.mn.md)
+- [Дэлгүүрийг хөгжүүлэх дараалал](docs/construction-b2b.mn.md)
+- [Каталогийн цэс, дэд ангиллын төлөвлөгөө](docs/category-navigation-plan.mn.md)
+- [Medusa-гийн баримт бичиг](https://docs.medusajs.com)
+
+[Medusa B2B Starter](https://github.com/medusajs/b2b-starter-medusa) дээр суурилсан. Storefront-ийн MIT лицензийг [LICENSE](apps/storefront/LICENSE) файлаас үзнэ үү.

@@ -1,41 +1,49 @@
-.list {
-  position: relative;
+.nav { padding: 8px; }
+.identity, .list a, .list button {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-  font-size: 18px;
-  line-height: 28px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
 }
-.list a,
-.list button {
-  color: #a3a3a3;
+.identity {
+  overflow-wrap: anywhere;
+  padding-block: 14px 20px;
+  border-bottom: 1px solid var(--store-line);
+  margin-bottom: 8px;
 }
-.list :is(a, button):hover,
+.identity svg { color: var(--store-blue); }
+.identity small { display: block; color: var(--store-muted); font-size: 13px; }
+.list { display: grid; gap: 4px; }
+.list a, .list button {
+  width: 100%;
+  min-height: 46px;
+  border-radius: var(--store-control);
+  font-weight: 550;
+}
+.list button { color: var(--store-danger); }
+.list a:hover, .list button:hover { background: var(--store-bg); }
 .list a[aria-current] {
-  color: #0a0a0a;
-}
-.list :is(a, button):focus-visible {
-  outline: 2px solid #1054c6;
-  outline-offset: 3px;
+  background: var(--store-tint);
+  color: var(--store-blue);
+  font-weight: 650;
 }
 .list span {
-  margin-left: 8px;
-  padding: 1px 7px;
-  border-radius: 10px;
-  background: #1054c6;
+  margin-left: auto;
+  background: var(--store-blue);
   color: white;
-  font-size: 12px;
+  border-radius: 20px;
+  padding: 2px 8px;
 }
-/* One line that scrolls sideways, so the content starts right away. */
-@media (max-width: 767px) {
+@media (max-width: 950px) {
+  .identity { display: none; }
+  .nav { padding: 4px; }
   .list {
-    flex-direction: row;
-    gap: 22px;
-    padding: 12px 16px;
-    overflow-x: auto;
+    position: relative;
+    display: flex;
     white-space: nowrap;
-    font-size: 16px;
-    scrollbar-width: none;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding: 4px;
   }
+  .list a, .list button { min-height: 44px; gap: 6px; padding-inline: 10px; }
 }

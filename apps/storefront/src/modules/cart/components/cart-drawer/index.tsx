@@ -6,224 +6,89 @@ import { convertToLocale } from "@/lib/util/money"
 import AppliedPromotions from "@/modules/cart/components/applied-promotions"
 import ApprovalStatusBanner from "@/modules/cart/components/approval-status-banner"
 import ItemsTemplate from "@/modules/cart/templates/items"
-import Button from "@/modules/common/components/button"
-import LocalizedClientLink from "@/modules/common/components/localized-client-link"
-import ShoppingBag from "@/modules/common/icons/shopping-bag"
+import StoreIcon from "@/modules/common/icons/store-icon"
+import nav from "@/modules/layout/templates/nav/nav.module.css"
 import FreeShippingPriceNudge from "@/modules/shipping/components/free-shipping-price-nudge"
 import { B2BCustomer } from "@/types"
 import { StoreFreeShippingPrice } from "@/types/shipping-option/http"
-import { ExclamationCircle, LockClosedSolidMini } from "@medusajs/icons"
 import { StoreCart } from "@medusajs/types"
-import { Drawer, Text } from "@medusajs/ui"
 import { usePathname } from "next/navigation"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
+
+import * as Dialog from "@radix-ui/react-dialog"
+import EmptyCartMessage from "../empty-cart-message"
+import Summary from "../../templates/summary"
+import styles from "../../cart.module.css"
 
 type CartDrawerProps = {
   customer: B2BCustomer | null
   freeShippingPrices: StoreFreeShippingPrice[]
 }
 
-const CartDrawer = ({
-  customer,
-  freeShippingPrices,
-  ...props
-}: CartDrawerProps) => {
-  const [activeTimer, setActiveTimer] = useState<NodeJS.Timeout | undefined>(
-    undefined
-  )
-  const [isOpen, setIsOpen] = useState(false)
-
-  const open = () => setIsOpen(true)
-  const close = () => setIsOpen(false)
-
+export default function CartDrawer({ customer, freeShippingPrices }: CartDrawerProps) {
+  const [open, setOpen] = useState(false)
   const { cart } = useCart()
-
-  const items = cart?.items || []
-  const promotions = cart?.promotions || []
-
-  const totalItems =
-    items?.reduce((acc, item) => {
-      return acc + item.quantity
-    }, 0) || 0
-
-  const subtotal = useMemo(() => cart?.item_subtotal ?? 0, [cart])
-
-  const spendLimitExceeded = useMemo(
-    () => checkSpendingLimit(cart, customer),
-    [cart, customer]
-  )
-
-  const itemRef = useRef<number>(totalItems || 0)
-
-  const timedOpen = () => {
-    if (isOpen) {
-      return
-    }
-
-    open()
-
-    const timer = setTimeout(close, 5000)
-
-    setActiveTimer(timer)
-  }
-
-  // Clean up the timer when the component unmounts
-  useEffect(() => {
-    return () => {
-      if (activeTimer) {
-        clearTimeout(activeTimer)
-      }
-    }
-  }, [activeTimer])
-
+  const items = cart?.items ?? []
+  const totalItems = items.reduce((sum, item) => sum + item.quantity, 0)
+  const previous = useRef(totalItems)
   const pathname = usePathname()
+  const close = () => setOpen(false)
 
-  const cancelTimer = () => {
-    if (activeTimer) {
-      clearTimeout(activeTimer)
-    }
-  }
-
-  // open cart dropdown when modifying the cart items, but only if we're not on the cart page
   useEffect(() => {
-    if (
-      itemRef.current !== totalItems &&
-      !pathname.includes("/cart") &&
-      !pathname.includes("/account") &&
-      // These pages confirm the change themselves.
-      !pathname.includes("/categories/") &&
-      !pathname.includes("/products/") &&
-      !/^\/[a-z]{2}\/?$/.test(pathname)
-    ) {
-      timedOpen()
-      return
+    const added = totalItems > previous.current
+    previous.current = totalItems
+    if (added && !/\/(cart|account|categories|products|search)(\/|$)/.test(pathname)
+      && !/^\/[a-z]{2}\/?$/.test(pathname)) {
+      setOpen(true)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [totalItems, itemRef.current])
+  }, [pathname, totalItems])
 
-  //close cart drawer when navigating to a different page
-  useEffect(() => {
-    cancelTimer()
-    close()
-  }, [pathname])
-
-  const checkoutPath = customer ? "/checkout" : "/login?next=/checkout"
+  useEffect(() => setOpen(false), [pathname])
 
   return (
-    <>
-      {isOpen && (
-        <div className="fixed inset-[-2rem] z-10 backdrop-blur-sm p-0" />
-      )}
-      <Drawer
-        onMouseEnter={cancelTimer}
-        className="rounded-none m-0 p-0 bg-none z-50"
-        open={isOpen}
-        onOpenChange={setIsOpen}
-        {...(props as any)}
-      >
-        <Drawer.Trigger asChild>
-          <button className="transition-fg relative inline-flex w-fit items-center justify-center overflow-hidden outline-none txt-compact-small-plus gap-x-1.5 px-3 py-1.5 rounded-full hover:bg-neutral-100">
-            <ShoppingBag />
-            <span className="text-sm font-normal hidden small:inline-block">
-              {cart && items && items.length > 0
-                ? convertToLocale({
-                    amount: subtotal,
-                    currency_code: cart.currency_code,
-                  })
-                : "Сагс"}
-            </span>
-            <div className="bg-blue-500 text-white text-xs px-1.5 py-px rounded-full">
-              {totalItems}
-            </div>
-          </button>
-        </Drawer.Trigger>
-        <Drawer.Content
-          className="z-50 rounded-none m-0 p-0 inset-y-0 sm:right-0"
-          onMouseEnter={cancelTimer}
-        >
-          <Drawer.Header className="flex self-center">
-            <Drawer.Title>
-              {totalItems > 0
-                ? `Таны сагсанд ${totalItems} бараа байна`
-                : "Таны сагс хоосон байна"}
-            </Drawer.Title>
-          </Drawer.Header>
-          {cart?.approvals && cart.approvals.length > 0 && (
-            <div className="p-4">
-              <ApprovalStatusBanner cart={cart} />
-            </div>
-          )}
-          {promotions.length > 0 && (
-            <div className="p-4">
-              <AppliedPromotions promotions={promotions} />
-            </div>
-          )}
-          <div className="flex flex-col gap-y-4 h-full self-stretch justify-between overflow-auto">
-            {cart && cart.items && (
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Trigger className={nav.action} aria-label={`Сагс, ${totalItems} бараа`}>
+        <StoreIcon name="cart" size={22} />
+        <span>
+          {cart && totalItems
+            ? convertToLocale({ amount: cart.item_subtotal ?? 0, currency_code: cart.currency_code })
+            : "Сагс"}
+        </span>
+        <b className={nav.count}>{totalItems > 99 ? "99+" : totalItems}</b>
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className={styles.overlay} />
+        <Dialog.Content className={"store-ui " + styles.drawer} aria-describedby={undefined}>
+          <header>
+            <Dialog.Title>Миний сагс <span>{totalItems} бараа</span></Dialog.Title>
+            <Dialog.Close aria-label="Сагс хаах"><StoreIcon name="close" size={20} /></Dialog.Close>
+          </header>
+          <div className={styles.scroll}>
+            {cart && totalItems > 0 ? (
               <>
-                <ItemsTemplate
-                  cart={cart}
-                  showBorders={false}
-                  showTotal={false}
-                />
-                <div className="flex flex-col gap-y-3 w-full p-4">
-                  {cart && freeShippingPrices && (
-                    <FreeShippingPriceNudge
-                      variant="inline"
-                      cart={cart as StoreCart}
-                      freeShippingPrices={freeShippingPrices}
-                    />
-                  )}
-                  <div className="flex justify-between">
-                    <Text>Завсрын дүн</Text>
-                    <Text>
-                      {convertToLocale({
-                        amount: subtotal,
-                        currency_code: cart?.currency_code,
-                      })}
-                    </Text>
-                  </div>
-                  <div className="flex flex-col gap-y-2">
-                    <LocalizedClientLink href="/cart">
-                      <Button
-                        variant="secondary"
-                        className="w-full"
-                        size="large"
-                      >
-                        Сагс харах
-                      </Button>
-                    </LocalizedClientLink>
-                    <LocalizedClientLink href={checkoutPath}>
-                      <Button
-                        className="w-full"
-                        size="large"
-                        disabled={totalItems === 0 || spendLimitExceeded}
-                      >
-                        <LockClosedSolidMini />
-                        {customer
-                          ? spendLimitExceeded
-                            ? "Дээд хязгаар хэтэрсэн"
-                            : "Захиалга баталгаажуулах"
-                          : "Нэвтэрч захиалах"}
-                      </Button>
-                    </LocalizedClientLink>
-                    {spendLimitExceeded && (
-                      <div className="flex items-center gap-x-2 bg-neutral-100 p-3 rounded-md shadow-borders-base">
-                        <ExclamationCircle className="text-orange-500 w-fit overflow-visible" />
-                        <p className="text-neutral-950 text-xs">
-                          Энэ захиалгын дүн таны худалдан авалтын дээд хязгаараас хэтэрсэн байна. Удирдлагаасаа зөвшөөрөл авна уу.
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
+                {!!cart.approvals?.length && <ApprovalStatusBanner cart={cart} />}
+                {!!cart.promotions?.length && <AppliedPromotions promotions={cart.promotions} />}
+                <ItemsTemplate cart={cart} />
+                {!!freeShippingPrices?.length && (
+                  <FreeShippingPriceNudge
+                    variant="inline"
+                    cart={cart as StoreCart}
+                    freeShippingPrices={freeShippingPrices}
+                  />
+                )}
               </>
-            )}
+            ) : <EmptyCartMessage onBrowse={close} />}
           </div>
-        </Drawer.Content>
-      </Drawer>
-    </>
+          {cart && totalItems > 0 && (
+            <Summary
+              drawer
+              customer={customer}
+              spendLimitExceeded={checkSpendingLimit(cart, customer)}
+              onClose={close}
+            />
+          )}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   )
 }
-
-export default CartDrawer

@@ -173,7 +173,7 @@ const PrepareForm = ({
 const PreparedItems = ({
   orderId,
   fulfillment: { id, created_at, delivered_at, items: prepared },
-  state: { items, isPaid },
+  state: { items, canHandOver },
 }: {
   orderId: string;
   fulfillment: Fulfillment;
@@ -185,13 +185,11 @@ const PreparedItems = ({
 
   const handleHandOver = async () => {
     const isConfirmed = await prompt({
-      title: isPaid
-        ? "Худалдан авагч барааг авсан уу?"
-        : "Төлбөр ороогүй байна. Барааг өгөх үү?",
+      title: "Худалдан авагч барааг авсан уу?",
       description: "Үүнийг буцаах боломжгүй.",
-      confirmText: isPaid ? "Тийм, авсан" : "Төлөөгүй ч өгсөн",
+      confirmText: "Тийм, авсан",
       cancelText: "Болих",
-      variant: isPaid ? "confirmation" : "danger",
+      variant: "confirmation",
     });
 
     if (!isConfirmed) {
@@ -248,6 +246,7 @@ const PreparedItems = ({
               type="button"
               size="small"
               isLoading={isPending}
+              disabled={!canHandOver}
               onClick={handleHandOver}
             >
               Хүлээлгэж өгсөн
@@ -289,16 +288,18 @@ const PreparedItems = ({
 };
 
 const UnpaidWarning = ({
-  state: { isPaid, isCanceled, isHandedOver },
+  state: { isPaid, canHandOver, isCanceled, isHandedOver },
 }: {
   state: OrderState;
 }) =>
-  !isPaid &&
+  !canHandOver &&
   !isCanceled &&
   !isHandedOver && (
     <div className="px-6 py-4">
       <Alert variant="warning">
-        Төлбөр ороогүй байна. Эхлээд «Төлбөр» хуудсанд тэмдэглэнэ үү.
+        {isPaid
+          ? "Төлбөрийг буцаасан тул барааг хүлээлгэж өгөх боломжгүй."
+          : "Төлбөр ороогүй тул барааг хүлээлгэж өгөх боломжгүй. Төлбөр орсон бол «Төлбөр» хуудсанд тэмдэглэнэ үү."}
       </Alert>
     </div>
   );

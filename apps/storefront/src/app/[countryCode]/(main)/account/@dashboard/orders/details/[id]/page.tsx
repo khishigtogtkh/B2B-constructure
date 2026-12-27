@@ -4,6 +4,7 @@ import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 type Props = {
+  searchParams: Promise<{ page?: string }>
   params: Promise<{ id: string }>
 }
 
@@ -29,5 +30,9 @@ export default async function OrderDetailPage(props: Props) {
     notFound()
   }
 
-  return <OrderDetailsTemplate order={order} />
+  const { page } = await props.searchParams
+  const back = /^[1-9]\d{0,4}$/.test(page ?? "")
+    ? `/account/orders?page=${page}`
+    : "/account/orders"
+  return <OrderDetailsTemplate order={order} back={back} />
 }

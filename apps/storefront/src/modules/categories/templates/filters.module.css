@@ -1,12 +1,14 @@
 .filters {
   font-size: 14px;
-  color: #152139;
+  color: var(--store-ink);
 }
 .head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  padding: 4px 0 12px;
+  min-height: 44px;
+  gap: 6px;
+  padding-bottom: 12px;
 }
 .head b {
   font-size: 18px;
@@ -14,7 +16,7 @@
 }
 .head button,
 .more {
-  color: #104fc6;
+  color: var(--store-blue);
   font-weight: 500;
 }
 .head button:hover,
@@ -24,11 +26,13 @@
 }
 .filters .switch,
 .filters details {
-  border-top: 1px solid #d9e0eb;
+  border-top: 1px solid var(--store-line);
 }
 .filters .switch {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
   gap: 12px;
   padding: 13px 0;
   font-weight: 600;
@@ -54,7 +58,7 @@
   transition: transform 0.15s;
 }
 .filters .switch input[type="checkbox"]:checked {
-  background: #104fc6;
+  background: var(--store-blue);
 }
 .switch input:checked::after {
   transform: translateX(16px);
@@ -94,12 +98,13 @@
   align-items: center;
   gap: 10px;
   margin: 0 -8px;
+  cursor: pointer;
   padding: 6px 8px;
   border-radius: 6px;
   line-height: 1.35;
 }
 .filters .row:hover {
-  background: #f1f5fb;
+  background: var(--store-tint);
   color: inherit;
 }
 .row span {
@@ -108,10 +113,13 @@
   overflow-wrap: anywhere;
 }
 .row small {
+  color: var(--store-muted);
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 .row:has(input:checked) span {
   font-weight: 600;
+  color: var(--store-blue);
 }
 .filters .row[data-empty] {
   opacity: 0.45;
@@ -124,7 +132,7 @@
 .back {
   display: block;
   padding: 6px 0;
-  color: #104fc6;
+  color: var(--store-blue);
   font-weight: 500;
 }
 .back:hover {
@@ -141,11 +149,32 @@
   background: white;
 }
 .filters :is(input, button, summary, a):focus-visible {
-  outline: 2px solid #104fc6;
+  outline: 2px solid var(--store-blue);
   outline-offset: 2px;
 }
-@media (max-width: 900px) {
-  .filters .row {
-    padding-block: 10px;
+@media (max-width: 950px) {
+  .filters .row,
+  .filters summary,
+  .more,
+  .back,
+  .head button {
+    min-height: 44px;
+  }
+  .filters details {
+    padding: 5px 0;
+  }
+  .head {
+    padding-right: 44px;
+    padding-bottom: 8px;
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 2;
+  }
+  .head button {
+    font-size: 13px;
+  }
+  .filters input[type="search"] {
+    font-size: 16px;
   }
 }

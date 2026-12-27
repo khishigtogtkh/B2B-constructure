@@ -1,7 +1,6 @@
 "use client"
 
 import { cartToCsv } from "@/lib/util/convert-cart-to-csv"
-import Button from "@/modules/common/components/button"
 import { B2BCart } from "@/types"
 import { Text } from "@medusajs/ui"
 import { useState } from "react"
@@ -51,14 +50,15 @@ const CartToCsvButton = ({ cart }: CartToCsvButtonProps) => {
 
   return (
     <div className="flex flex-col gap-y-2 items-center">
-      <Button
-        className="w-full h-10 rounded-full shadow-borders-base"
-        variant="secondary"
+      <button
+        type="button"
+        className="store-button w-full"
+        data-tone="secondary"
         onClick={handleExportCart}
-        isLoading={isExportingCart}
+        disabled={isExportingCart}
       >
-        Сагсны жагсаалт татах (.csv)
-      </Button>
+        {isExportingCart ? "Хадгалж байна…" : "Сагсны жагсаалт татах (.csv)"}
+      </button>
       {error && <Text className="text-red-500">{error}</Text>}
     </div>
   )

@@ -1,6 +1,8 @@
 import { catalogCategories } from "@/lib/catalog-categories"
-import LocalizedClientLink from "@/modules/common/components/localized-client-link"
-import ProductBuy from "@/modules/products/components/product-buy"
+import CatalogPath from "@/modules/common/components/catalog-path"
+import ProductBuy, {
+  SelectedProductBuy,
+} from "@/modules/products/components/product-buy"
 import ProductGallery from "@/modules/products/components/product-gallery"
 import RelatedProducts from "@/modules/products/components/related-products"
 import type { StoreProduct, StoreRegion } from "@medusajs/types"
@@ -60,27 +62,34 @@ export default async function ProductTemplate({
   const intro = product.subtitle?.trim() || (short ? description : "")
 
   return (
-    <div className={styles.page} data-testid="product-container">
-      <nav className={styles.crumbs} aria-label="Ангиллын зам">
-        <LocalizedClientLink href="/">Нүүр</LocalizedClientLink>
-        {trail.map((category) => (
-          <span key={category.id}>
-            {" / "}
-            <LocalizedClientLink href={"/categories/" + category.handle}>
-              {category.name}
-            </LocalizedClientLink>
-          </span>
-        ))}
-      </nav>
-      <div className={styles.top}>
-        <ProductGallery product={product} />
-        <div className={styles.panel}>
-          <h1 data-testid="product-title">{product.title}</h1>
-          {intro && <p className={styles.intro}>{intro}</p>}
-          <ProductBuy product={product} regionId={region.id} />
+    <div className={`store-ui ${styles.background}`}>
+      <div className={styles.page} data-testid="product-container">
+        <CatalogPath
+          items={[
+            { label: "Нүүр", href: "/" + countryCode },
+            ...trail.map((c) => ({
+              label: c.name,
+              href: "/" + countryCode + "/categories/" + c.handle,
+            })),
+            { label: product.title },
+          ]}
+        />
+        <div className={`store-panel ${styles.top}`}>
+          <ProductGallery product={product} />
+          <div className={styles.panel}>
+            <h1 data-testid="product-title">{product.title}</h1>
+            {intro && <p className={styles.intro}>{intro}</p>}
+            <Suspense
+              fallback={<ProductBuy product={product} regionId={region.id} />}
+            >
+              <SelectedProductBuy product={product} regionId={region.id} />
+            </Suspense>
+          </div>
+        </div>
+        <div className={styles.details}>
           {specs.length > 0 && (
-            <section className={styles.specs}>
-              <h2>Үзүүлэлт</h2>
+            <section className={`store-panel ${styles.specs}`}>
+              <h2>Техникийн үзүүлэлт</h2>
               <dl>
                 {specs.map(({ name, value }) => (
                   <div key={name}>
@@ -91,22 +100,22 @@ export default async function ProductTemplate({
               </dl>
             </section>
           )}
+          {description && description !== intro && (
+            <section className={`store-panel ${styles.description}`}>
+              <h2>Барааны тайлбар</h2>
+              <Markdown>{description}</Markdown>
+            </section>
+          )}
         </div>
+        <Suspense fallback={null}>
+          <RelatedProducts
+            product={product}
+            categoryId={trail.at(-1)?.id}
+            regionId={region.id}
+            countryCode={countryCode}
+          />
+        </Suspense>
       </div>
-      {description && description !== intro && (
-        <section className={styles.description}>
-          <h2>Тайлбар</h2>
-          <Markdown>{description}</Markdown>
-        </section>
-      )}
-      <Suspense fallback={null}>
-        <RelatedProducts
-          product={product}
-          categoryId={trail.at(-1)?.id}
-          regionId={region.id}
-          countryCode={countryCode}
-        />
-      </Suspense>
     </div>
   )
 }

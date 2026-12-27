@@ -1,6 +1,9 @@
 "use client"
 
+import BrandMark from "@/modules/common/icons/brand-mark"
 import { useParams, useSearchParams, usePathname } from "next/navigation"
+import * as Dialog from "@radix-ui/react-dialog"
+import StoreIcon from "@/modules/common/icons/store-icon"
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import NavSessionActions from "@/modules/layout/components/nav-session-actions"
@@ -20,10 +23,8 @@ const MAX_LINKS = 10
 
 export default function CatalogHeader({
   categories,
-  currencyCode,
 }: {
   categories: Category[]
-  currencyCode: string
 }) {
   const { countryCode } = useParams<{ countryCode: string }>()
   const base = "/" + countryCode
@@ -47,6 +48,7 @@ export default function CatalogHeader({
 
   // "all", a category id, or null when no dropdown is open.
   const [open, setOpen] = useState<string | null>(null)
+  const [mobile, setMobile] = useState(false)
   const [left, setLeft] = useState(0)
   const nav = useRef<HTMLElement>(null)
   const links = useRef<HTMLDivElement>(null)
@@ -74,6 +76,16 @@ export default function CatalogHeader({
   }
 
   useEffect(() => () => clearTimeout(timer.current), [])
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 951px)")
+    const reset = () => {
+      clearTimeout(timer.current)
+      setMobile(false)
+      setOpen(null)
+    }
+    desktop.addEventListener("change", reset)
+    return () => desktop.removeEventListener("change", reset)
+  }, [])
   // Links that don't fit wrap out of sight, so keep them out of the tab order.
   useEffect(() => {
     const row = links.current
@@ -140,104 +152,143 @@ export default function CatalogHeader({
     })
 
   return (
-    <header className={styles.header}>
+    <header className={`store-ui ${styles.header}`}>
       <div className={styles.top}>
-        <Link href={base} className={styles.brand}>
+        <Dialog.Root open={mobile} onOpenChange={setMobile}>
+          <Dialog.Trigger className={styles.hamburger} aria-label="Цэс нээх">
+            <StoreIcon name="menu" size={23} />
+          </Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Overlay className={styles.overlay} />
+            <Dialog.Content
+              className={`store-ui ${styles.drawer}`}
+              aria-describedby={undefined}
+            >
+              <div className={styles.drawerTitle}>
+                <Dialog.Title>Цэс</Dialog.Title>
+                <Dialog.Close aria-label="Цэс хаах">
+                  <StoreIcon name="close" />
+                </Dialog.Close>
+              </div>
+              <nav
+                aria-label="Үндсэн цэс"
+                onClick={(e) => {
+                  if ((e.target as HTMLElement).closest("a")) setMobile(false)
+                }}
+              >
+                <Link href={base}>
+                  <StoreIcon name="box" />
+                  Бүх бараа
+                </Link>
+                <Link href={base + "/account/orders"}>
+                  <StoreIcon name="history" />
+                  Захиалгын түүх
+                </Link>
+                <Link href={everything}>
+                  <StoreIcon name="grid" />
+                  Бүх ангилал
+                </Link>
+                {roots.map((root) => {
+                  const sub = children.get(root.id)
+                  return sub?.length ? (
+                    <details key={root.id}>
+                      <summary>
+                        {root.name}
+                        <StoreIcon name="down" size={18} />
+                      </summary>
+                      <Link href={href(root)}>Бүгдийг харах</Link>
+                      {sub.map((c) => (
+                        <div key={c.id}>{link(c)}</div>
+                      ))}
+                    </details>
+                  ) : (
+                    <div key={root.id}>{link(root)}</div>
+                  )
+                })}
+              </nav>
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
+        <Link href={base} className={styles.brand} aria-label="Барилга — Нүүр">
+          <BrandMark />
           Барилга
         </Link>
-        <form role="search" action={base + "/search"} className={styles.search}>
-          <Search currencyCode={currencyCode} />
-          <input
-            type="search"
-            name="q"
-            key={params.get("q")}
-            defaultValue={params.get("q") || ""}
-            maxLength={200}
-            required
-            aria-label="Барааны нэр эсвэл код"
-            placeholder="Барааны нэр, кодоор хайх…"
-          />
-          <button type="submit">Хайх</button>
-        </form>
+        <Search />
         <div className={styles.actions}>
           <NavSessionActions />
         </div>
       </div>
-      <nav
-        ref={nav}
-        aria-label="Барааны ангилал"
-        className={styles.nav}
-        onPointerLeave={(e) => hover(e, null)}
-        onClick={(e) => {
-          if ((e.target as HTMLElement).closest("a")) show(null)
-        }}
-        onBlur={(e) => {
-          if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
-            show(null)
-        }}
-      >
-        <Link
-          href={everything}
-          className={styles.browse}
-          aria-current={path === everything ? "page" : undefined}
-          data-open={open === "all" || undefined}
-          onPointerEnter={(e) => hover(e, "all")}
+      <div className={styles.strip}>
+        <nav
+          ref={nav}
+          aria-label="Барааны ангилал"
+          className={styles.nav}
+          onPointerLeave={(e) => hover(e, null)}
+          onClick={(e) => {
+            if ((e.target as HTMLElement).closest("a")) show(null)
+          }}
+          onBlur={(e) => {
+            if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
+              show(null)
+          }}
         >
-          Бүх ангилал
-        </Link>
-        <div
-          id="categories-menu"
-          hidden={!open}
-          className={open === "all" ? styles.wide : styles.menu}
-          style={open === "all" ? undefined : { left, width: PANEL_WIDTH }}
-          onPointerEnter={() => clearTimeout(timer.current)}
-        >
-          {open === "all" ? (
-            <>
-              <Link href={everything} className={styles.more}>
-                Бүх бараа
-              </Link>
-              <div className={styles.grid}>{groups(roots)}</div>
-            </>
-          ) : (
-            open && groups(children.get(open) || [])
-          )}
-        </div>
-        <div ref={links} className={styles.links}>
-          {roots.slice(0, MAX_LINKS).map((c, i) => (
-            <Link
-              key={c.id}
-              prefetch={false}
-              href={href(c)}
-              aria-current={active === c.id ? "page" : undefined}
-              tabIndex={i < fit ? undefined : -1}
-              aria-hidden={i < fit ? undefined : true}
-              data-open={open === c.id || undefined}
-              onPointerEnter={(e) => hover(e, children.has(c.id) ? c.id : null)}
-            >
-              {c.name}
-            </Link>
-          ))}
-        </div>
-        <Link
-          href={base + "/account/orders"}
-          className={styles.orders}
-          onPointerEnter={(e) => hover(e, null)}
-        >
-          <svg
-            width="18"
-            height="18"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            aria-hidden="true"
+          <button
+            type="button"
+            className={styles.browse}
+            aria-expanded={open === "all"}
+            aria-controls="categories-menu"
+            onClick={() => show(open === "all" ? null : "all")}
           >
-            <circle cx="9" cy="9" r="7.5" />
-            <path d="M9 4v5l3 2" />
-          </svg>
-          Захиалгын түүх
-        </Link>
-      </nav>
+            <StoreIcon name="grid" size={17} />
+            Бүх ангилал
+            <StoreIcon name="down" size={16} />
+          </button>
+          <div
+            id="categories-menu"
+            hidden={!open}
+            className={open === "all" ? styles.wide : styles.menu}
+            style={open === "all" ? undefined : { left, width: PANEL_WIDTH }}
+            onPointerEnter={() => clearTimeout(timer.current)}
+          >
+            {open === "all" ? (
+              <>
+                <Link href={everything} className={styles.more}>
+                  Бүх бараа
+                </Link>
+                <div className={styles.grid}>{groups(roots)}</div>
+              </>
+            ) : (
+              open && groups(children.get(open) || [])
+            )}
+          </div>
+          <div ref={links} className={styles.links}>
+            {roots.slice(0, MAX_LINKS).map((c, i) => (
+              <Link
+                key={c.id}
+                prefetch={false}
+                href={href(c)}
+                aria-current={active === c.id ? "page" : undefined}
+                tabIndex={i < fit ? undefined : -1}
+                aria-hidden={i < fit ? undefined : true}
+                data-open={open === c.id || undefined}
+                onPointerEnter={(e) =>
+                  hover(e, children.has(c.id) ? c.id : null)
+                }
+              >
+                {c.name}
+              </Link>
+            ))}
+          </div>
+          <Link
+            href={base + "/account/orders"}
+            className={styles.orders}
+            onPointerEnter={(e) => hover(e, null)}
+          >
+            <StoreIcon name="history" size={18} />
+            Захиалгын түүх
+          </Link>
+        </nav>
+      </div>
     </header>
   )
 }

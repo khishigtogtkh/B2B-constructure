@@ -1,30 +1,14 @@
-import { ArrowUpRightMini } from "@medusajs/icons"
-import { Text } from "@medusajs/ui"
-import { Metadata } from "next"
+import EmptyState from "@/modules/common/components/empty-state"
 import Link from "next/link"
 
-export const metadata: Metadata = {
-  title: "404",
-  description: "Алдаа гарлаа",
-}
+export const metadata = { title: "Хуудас олдсонгүй" }
 
 export default function NotFound() {
   return (
-    <div className="flex flex-col gap-4 items-center justify-center min-h-[calc(100vh-64px)]">
-      <h1 className="text-2xl-semi text-ui-fg-base">Хуудас олдсонгүй</h1>
-      <p className="text-small-regular text-ui-fg-base">
-        Таны хайсан хуудас олдсонгүй.
-      </p>
-      <Link
-        className="flex gap-x-1 items-center group"
-        href="/"
-      >
-        <Text className="text-ui-fg-interactive">Нүүр хуудас руу буцах</Text>
-        <ArrowUpRightMini
-          className="group-hover:rotate-45 ease-in-out duration-150"
-          color="var(--fg-interactive)"
-        />
-      </Link>
+    <div className="store-ui mx-auto max-w-xl px-4 py-12">
+      <EmptyState heading="h1" icon="search" title="Хуудас олдсонгүй" description="Холбоос өөрчлөгдсөн эсвэл хуудас устсан байж болно.">
+        <Link className="store-button" href="/">Нүүр хуудас руу буцах</Link>
+      </EmptyState>
     </div>
   )
 }

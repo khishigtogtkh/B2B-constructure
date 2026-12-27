@@ -1,241 +1,338 @@
 .wrap {
-  --blue: #104fc6;
-  --edge: #d9e0eb;
-  width: min(94%, 1500px);
-  margin: 20px auto 56px;
-  font-size: 14px;
-  color: #152139;
-  min-height: 70vh;
+  background: var(--store-bg);
+  min-height: 72vh;
+  padding-bottom: 48px;
 }
-.wrap button,
-.wrap select,
-.wrap label {
-  cursor: pointer;
+.container {
+  width: var(--store-width);
+  margin: auto;
 }
-.wrap button:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-.wrap a:hover,
-.empty a,
-.empty button,
-.wrap td a {
-  color: var(--blue);
-}
-.wrap input[type="checkbox"] {
-  accent-color: var(--blue);
-  width: 17px;
-  height: 17px;
-  flex-shrink: 0;
-}
-.wrap label {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 6px 0;
-  overflow-wrap: anywhere;
-}
-.crumbs {
-  color: #637086;
-  margin-bottom: 26px;
-  line-height: 1.8;
-}
-.crumbs b {
-  color: #233454;
-}
+.top,
+.controls,
 .children,
 .chips,
+.chips button,
 .pages,
-.top,
 .bar,
-.mode {
+.bar button,
+.dialogTitle,
+.empty,
+.children a {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.children,
-.chips,
+.top,
+.dialogTitle {
+  justify-content: space-between;
+}
 .top {
+  margin-bottom: 22px;
   flex-wrap: wrap;
 }
+.top h1 + span {
+  white-space: nowrap;
+}
+.controls {
+  min-width: 0;
+}
+.mobile,
 .children {
   display: none;
 }
-.children a,
-.wrap select,
-.mobile,
-.pages button,
-.mode {
-  border: 1px solid #cdd6e4;
-  border-radius: 7px;
-  background: white;
-  padding: 9px 12px;
-  min-width: 0;
-  max-width: 100%;
-}
 .layout {
   display: grid;
-  grid-template-columns: clamp(225px, 20vw, 295px) minmax(0, 1fr);
-  gap: 28px;
+  grid-template-columns: clamp(232px, 19vw, 274px) minmax(0, 1fr);
+  gap: clamp(16px, 2vw, 30px);
 }
-.layout aside {
-  border-right: 1px solid var(--edge);
-  padding-right: 22px;
-}
-/* Stays in place under the header (133px) while the products scroll by. When
-   the filters are taller than the screen, they scroll on their own. */
-.layout aside > * {
+.layout aside > div {
   position: sticky;
-  top: 145px;
-  min-width: 0;
-  max-height: calc(100dvh - 157px);
+  top: 138px;
+  max-height: calc(100dvh - 154px);
   overflow-y: auto;
-  scrollbar-width: none;
-}
-.layout aside > *::-webkit-scrollbar {
-  display: none;
-}
-.top h1 {
-  font-size: clamp(23px, 2vw, 32px);
-  line-height: 1.3;
-  font-weight: 700;
-  letter-spacing: -0.6px;
-  margin-right: auto;
-}
-.top span {
-  color: #617086;
-  font-size: 16px;
-  letter-spacing: 0;
-  font-weight: 400;
-  white-space: nowrap;
-}
-.mode {
-  padding: 0;
-  overflow: hidden;
-  gap: 0;
-}
-.mode button {
-  padding: 11px;
-}
-.mode button[aria-pressed="true"],
-.primary,
-.chips button[aria-pressed="true"] {
-  background: var(--blue);
-  color: white;
-}
-.mobile {
-  display: none;
-}
-.chips {
-  margin: 16px 0;
-}
-.chips button {
-  padding: 6px 12px;
-  border-radius: 7px;
-  color: #153e79;
-  background: #e6efff;
+  scrollbar-width: thin;
+  border-radius: var(--store-radius);
+  background: white;
+  border: 1px solid var(--store-line);
+  padding: 16px 18px 6px;
 }
 .layout section {
-  scroll-margin-top: 145px;
-}
-.layout section[aria-busy="true"] {
-  opacity: 0.58;
+  scroll-margin-top: 138px;
+  min-width: 0;
 }
 .layout section > p {
+  color: var(--store-muted);
+  margin-bottom: 14px;
   font-size: 13px;
-  color: #566782;
-  margin-bottom: 12px;
+}
+.chips {
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  gap: 8px;
+}
+.chips button {
+  min-height: 36px;
+  padding: 6px 12px;
+  line-height: 1.35;
+  font-size: 13px;
+  border-radius: 20px;
+  background: var(--store-tint);
+  color: var(--store-hover);
+  max-width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-weight: 550;
+}
+.chips button:hover {
+  background: var(--store-tint-line);
+}
+.chips button:last-child {
+  color: var(--store-blue);
+  background: transparent;
+}
+.chips button:last-child:hover {
+  text-decoration: underline;
 }
 .grid,
 .list {
   display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--store-gap);
+  transition: opacity var(--store-speed);
 }
-.wrap dialog h2 {
-  font-weight: 650;
-  font-size: 18px;
-  line-height: 1.35;
+.grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(242px, 100%), 1fr));
 }
-.wrap small {
-  font-size: 13px;
-  color: #59677b;
-}
-.primary {
-  padding: 10px;
-  border-radius: 7px;
-  font-weight: 600;
-  min-height: 40px;
-  font-size: 13px;
-}
-.primary:hover {
-  background: #083b9b;
-}
-.list {
-  grid-template-columns: 1fr;
-}
-.pages {
-  justify-content: center;
-  margin: 28px auto;
+.layout section[aria-busy="true"] :is(.list, .grid) {
+  opacity: 0.55;
 }
 .empty {
-  padding: 50px 0;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  padding: 60px 16px;
+  gap: 16px;
+}
+.empty > svg {
+  color: var(--store-muted);
+}
+.empty h2,
+.dialogTitle h2 {
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.pages {
+  margin-top: 26px;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pages button,
+.pages select {
+  min-height: 44px;
+  min-width: 44px;
+  background: white;
+  border: 1px solid var(--store-border);
+  border-radius: var(--store-control);
+  padding: 0 8px;
+}
+.pages button:disabled {
+  opacity: 0.45;
+}
+.pages button:hover:enabled,
+.children a:hover {
+  border-color: var(--store-blue);
+  color: var(--store-blue);
 }
 .bar {
   position: sticky;
-  bottom: 14px;
-  width: fit-content;
-  margin: auto;
-  padding: 12px 18px;
-  border-radius: 10px;
-  background: #102b56;
-  color: white;
   z-index: 10;
-  gap: 20px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  background: var(--store-nav);
+  color: white;
+  width: fit-content;
+  max-width: 100%;
+  margin: 16px auto 0;
+  padding: 8px 14px 8px 8px;
+  border-radius: var(--store-radius);
+  box-shadow: var(--store-shadow);
+  gap: 14px;
+}
+.bar button {
+  min-height: 44px;
+  gap: 4px;
+}
+.selected {
+  display: flex;
+  gap: 10px;
+}
+.selected button {
+  position: relative;
+  width: 44px;
+  background: white;
+  border-radius: 8px;
+}
+.selected button > div {
+  border-radius: inherit;
+}
+.selected svg {
+  position: absolute;
+  top: -4px;
+  right: -5px;
+  padding: 2px;
+  width: 18px;
+  height: 18px;
+  background: var(--store-muted);
+  border: 1px solid white;
+  border-radius: 50%;
+}
+.selected button:hover svg {
+  background: var(--store-danger);
+}
+.bar button:disabled {
+  background: #56697f;
+  color: white;
 }
 .wrap dialog {
-  margin: auto;
-  border-radius: 12px;
-  padding: 22px;
-  max-width: 94vw;
+  padding: 0;
+  color: var(--store-ink);
   max-height: 88dvh;
-  color: inherit;
 }
 .wrap dialog::backdrop {
-  background: #11244366;
+  background: #26364a70;
 }
-.wrap table {
-  margin-top: 16px;
+body:has(.wrap dialog[open]) {
+  overflow: hidden;
 }
-.wrap td,
-.wrap th {
-  text-align: left;
-  border: 1px solid var(--edge);
-  padding: 12px;
-  min-width: 110px;
+.sheet {
+  width: min(100%, 560px);
+  max-width: 100%;
+  margin: auto auto 0;
+  border-radius: 20px 20px 0 0;
+  overscroll-behavior: contain;
+}
+.sheetBody {
+  position: relative;
+  padding: 0 20px;
+}
+.sheetBody::before {
+  content: "";
+  display: block;
+  width: 38px;
+  height: 4px;
+  background: var(--store-border);
+  border-radius: 10px;
+  margin: 10px auto 4px;
 }
 .close {
-  display: block;
-  margin-left: auto;
-  color: var(--blue);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--store-bg);
+  border-radius: 50%;
+  flex-shrink: 0;
 }
-@media (max-width: 1120px) {
-  .layout {
-    gap: 16px;
+.sheet .close {
+  position: sticky;
+  float: right;
+  top: 0;
+  z-index: 3;
+}
+.apply {
+  background: white;
+  position: sticky;
+  bottom: 0;
+  border-top: 1px solid var(--store-line);
+  padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
+  z-index: 1;
+}
+.apply button {
+  width: 100%;
+}
+.comparison {
+  width: fit-content;
+  max-width: min(94vw, 1024px);
+  border-radius: 16px;
+  margin: auto;
+}
+.dialogTitle {
+  padding: 12px 16px 12px 22px;
+}
+.scroll {
+  overflow: auto;
+  max-height: calc(88dvh - 68px);
+  overscroll-behavior: contain;
+}
+.scroll table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.scroll td,
+.scroll th {
+  vertical-align: top;
+  text-align: left;
+  border-top: 1px solid var(--store-line);
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+.scroll td {
+  min-width: 168px;
+  max-width: 235px;
+  border-left: 1px solid var(--store-line);
+}
+.scroll th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--store-bg);
+  font-weight: 600;
+  color: var(--store-muted);
+  min-width: 120px;
+}
+.scroll a {
+  color: var(--store-blue);
+  font-weight: 600;
+}
+.scroll .thumb {
+  max-width: 84px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+@media (min-width: 951px) and (max-width: 1099px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 950px) {
+  .top {
+    margin-bottom: 14px;
+  }
+  .mobile {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 550;
+  }
+  .mobile b {
+    color: var(--store-blue);
+  }
   .children {
     display: flex;
-    flex-wrap: nowrap;
+    overflow: auto;
+    scrollbar-width: thin;
     margin-bottom: 14px;
-    overflow-x: auto;
-    white-space: nowrap;
-    scrollbar-width: none;
   }
-  /* They scroll sideways, rather than squeeze together. */
   .children a {
     flex-shrink: 0;
+    background: white;
+    border: 1px solid var(--store-line);
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: var(--store-control);
+    font-size: 13px;
+    font-weight: 500;
   }
   .layout {
     display: block;
@@ -243,49 +340,101 @@
   .layout aside {
     display: none;
   }
-  .mobile {
-    display: block;
+  .layout section {
+    scroll-margin-top: 120px;
   }
-  .wrap dialog {
-    width: min(440px, 96vw);
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .wrap dialog .primary {
-    width: 100%;
-    /* How many are left is always in sight, however long the filters are. */
-    position: sticky;
-    bottom: 0;
-  }
-  .top h1 {
-    width: 100%;
-  }
-  .mode {
-    margin-left: auto;
+  .chips button {
+    min-height: 44px;
   }
 }
-@media (max-width: 620px) {
-  .wrap {
+@media (max-width: 700px) {
+  .controls {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
     font-size: 13px;
-    margin-top: 10px;
   }
-  .crumbs {
-    margin-bottom: 14px;
+  .controls label {
+    flex: auto;
+    max-width: 240px;
+    min-width: 0;
   }
-  .grid,
-  .top,
-  .list {
-    gap: 8px;
+  .mobile {
+    flex-shrink: 0;
+    padding-inline: 10px;
   }
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .top select,
+  .scroll th {
+    min-width: 84px;
+  }
+  .scroll td {
+    min-width: 135px;
+  }
+  .scroll th,
+  .scroll td {
+    padding: 10px;
+    font-size: 13px;
+  }
+  .bar {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 10px;
+    gap: 8px 12px;
+    font-size: 13px;
+  }
+  .bar > button:first-of-type {
+    padding-inline: 10px;
+  }
+  .selected {
+    flex-basis: 100%;
+    justify-content: center;
+  }
+  .comparison {
+    width: 100%;
+    max-width: 100%;
+    margin-bottom: 0;
+    border-radius: 18px 18px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .scroll table[data-pair] {
+    table-layout: fixed;
+  }
+  .scroll table[data-pair] th {
+    width: 25%;
+    min-width: 0;
+  }
+  .scroll table[data-pair] td {
+    min-width: 0;
+    padding-inline: 7px;
+  }
+  .pages {
+    gap: 5px;
+    font-size: 13px;
+  }
+  .pages select {
+    padding: 0 4px;
+  }
+}
+@media (max-width: 420px) {
+  .mobile span {
+    display: none;
+  }
   .mobile {
-    padding: 8px 5px;
+    justify-content: center;
+    min-width: 46px;
   }
-  .mode button {
-    padding: 8px;
+}
+@media (max-width: 360px) {
+  .controls label select {
+    padding-left: 8px;
+    padding-right: 24px;
   }
-  .wrap small {
-    font-size: 12px;
+  .controls label svg:first-child {
+    display: none;
   }
 }

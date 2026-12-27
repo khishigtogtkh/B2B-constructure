@@ -64,7 +64,7 @@ export function EmailField(props: FieldProps) {
   )
 }
 
-export function PasswordField(props: FieldProps) {
+export function PasswordField({ name = "password", ...props }: FieldProps & { name?: string }) {
   const [isShown, setShown] = useState(false)
   const [isCapsLock, setCapsLock] = useState(false)
 
@@ -82,13 +82,13 @@ export function PasswordField(props: FieldProps) {
       >
         <Input
           {...props}
-          name="password"
+          name={name}
           type={isShown ? "text" : "password"}
         />
         <button
           type="button"
           aria-pressed={isShown}
-          aria-label="Нууц үгийг харуулах"
+          aria-label={`${props.label} ${isShown ? "нуух" : "харуулах"}`}
           onClick={() => setShown(!isShown)}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">

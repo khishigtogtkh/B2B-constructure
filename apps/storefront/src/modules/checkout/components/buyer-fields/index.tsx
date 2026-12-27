@@ -34,6 +34,8 @@ export default function BuyerFields({
   onChange,
   onErrors,
   compact = false,
+  registration = false,
+  phoneEnterKeyHint = "go",
 }: {
   /** The ones to show. */
   fields: BuyerField[]
@@ -43,6 +45,8 @@ export default function BuyerFields({
   onErrors: (changes: BuyerErrors) => void
   /** Smaller, with short fields next to each other. */
   compact?: boolean
+  registration?: boolean
+  phoneEnterKeyHint?: "go" | "next"
 }) {
   const shown = (field: BuyerField) => fields.includes(field)
   const number = cleanValue("registration_number", values.registration_number)
@@ -123,7 +127,11 @@ export default function BuyerFields({
     </Field>
   )
 
-  const group = compact ? `${styles.group} ${styles.compact}` : styles.group
+  const group = [
+    styles.group,
+    compact && styles.compact,
+    registration && styles.registration,
+  ].filter(Boolean).join(" ")
 
   // Without a lookup, the name is an ordinary field.
   const showsName =
@@ -135,38 +143,40 @@ export default function BuyerFields({
       {COMPANY_FIELDS.some(shown) && (
         <fieldset className={group}>
           <legend>Байгууллага</legend>
-          {shown("registration_number") &&
-            input(
-              "registration_number",
-              "Регистрийн дугаар",
-              { inputMode: "numeric", autoComplete: "off", maxLength: 12 },
-              "7 оронтой тоо"
-            )}
-          <div aria-live="polite">
-            {isLookingUp && (
-              <p className={styles.looking}>Байгууллагын нэрийг хайж байна…</p>
-            )}
-            {!isLookingUp && foundName && !isNameOpen && (
-              <div className={styles.found}>
-                <div>
-                  <b>{values.company_name}</b>
-                  <span>Регистрээр олдлоо</span>
+          <div className={registration ? styles.identity : undefined}>
+            {shown("registration_number") &&
+              input(
+                "registration_number",
+                "Регистрийн дугаар",
+                { inputMode: "numeric", autoComplete: "off", maxLength: 12 },
+                "7 оронтой тоо"
+              )}
+            <div aria-live="polite" hidden={!isLookingUp && (!foundName || isNameOpen)}>
+              {isLookingUp && (
+                <p className={styles.looking}>Байгууллагын нэрийг хайж байна…</p>
+              )}
+              {!isLookingUp && foundName && !isNameOpen && (
+                <div className={styles.found}>
+                  <div>
+                    <b>{values.company_name}</b>
+                    <span>Регистрээр олдлоо</span>
+                  </div>
+                  <button type="button" onClick={() => setNameOpen(true)}>
+                    Нэр засах
+                  </button>
                 </div>
-                <button type="button" onClick={() => setNameOpen(true)}>
-                  Нэр засах
-                </button>
-              </div>
-            )}
+              )}
+            </div>
+            {showsName &&
+              input(
+                "company_name",
+                "Байгууллагын нэр",
+                { autoComplete: "organization" },
+                canLookUp && !foundName && !registration
+                  ? "регистрээр олдсонгүй, өөрөө бичнэ үү"
+                  : undefined
+              )}
           </div>
-          {showsName &&
-            input(
-              "company_name",
-              "Байгууллагын нэр",
-              { autoComplete: "organization" },
-              canLookUp && !foundName
-                ? "регистрээр олдсонгүй, өөрөө бичнэ үү"
-                : undefined
-            )}
           <div
             className={
               shown("city") && shown("address") ? styles.pair : undefined
@@ -181,6 +191,7 @@ export default function BuyerFields({
                   autoComplete="address-level1"
                   value={values.city}
                   aria-invalid={!!errors.city}
+                  aria-describedby={errors.city ? fieldId("city") + "-error" : undefined}
                   onChange={(e) => change("city", e.target.value)}
                 >
                   {/* One saved earlier may be written differently. */}
@@ -219,7 +230,7 @@ export default function BuyerFields({
                   type: "tel",
                   autoComplete: "tel-national",
                   maxLength: 20,
-                  enterKeyHint: compact ? "go" : undefined,
+                  enterKeyHint: compact ? phoneEnterKeyHint : undefined,
                 },
                 "8 оронтой тоо"
               )}

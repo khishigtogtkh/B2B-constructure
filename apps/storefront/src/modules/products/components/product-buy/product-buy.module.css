@@ -1,15 +1,76 @@
-/* These join the panel's own column, so phones can show the price first. */
 .buy,
 .order {
   display: contents;
 }
+.meta,
+.sum,
+.inCart,
+.bar,
+.stepper,
+.pick {
+  display: flex;
+  align-items: center;
+}
+.meta {
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.meta span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--store-success);
+  background: #e9f8f0;
+  border-radius: 24px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.meta span::before {
+  content: "";
+  background: currentColor;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.meta span[data-preorder] {
+  color: var(--store-warning);
+  background: #fff6e2;
+}
+.meta span[data-unavailable] {
+  background: var(--store-bg);
+  color: var(--store-muted);
+}
+.meta small {
+  font-size: 14px;
+  color: var(--store-muted);
+  overflow-wrap: anywhere;
+}
+.price {
+  order: 1;
+  margin-top: 18px;
+  font-size: clamp(28px, 2.6vw, 36px);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.price small {
+  font-size: 16px;
+  letter-spacing: 0;
+  font-weight: 450;
+  color: var(--store-muted);
+}
 .sizes {
-  margin-top: 30px;
+  order: 2;
+  margin-top: 22px;
   min-width: 0;
 }
 .label {
+  font-size: 15px;
   font-weight: 600;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 .cards {
   display: grid;
@@ -23,297 +84,279 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 118px;
-  padding: 16px 14px 14px;
-  border-radius: 14px;
-  background: #f3f5f8;
+  justify-content: center;
   cursor: pointer;
-  transition: background 0.15s;
-}
-.card:hover {
-  background: #e9eef5;
-}
-.card input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: inherit;
-}
-.card b {
-  font-size: 20px;
-  font-weight: 650;
-  line-height: 1.25;
+  min-height: 82px;
+  padding: 12px 14px;
+  border: 1px solid var(--store-border);
+  border-radius: var(--store-control);
+  transition: background var(--store-speed), border-color var(--store-speed);
   overflow-wrap: anywhere;
 }
-.cards[data-wide] b {
-  font-size: 17px;
-}
-.card > span {
-  margin-top: 3px;
-  font-size: 14px;
-  color: #5b6c81;
-}
-.card em {
-  margin-top: auto;
-  padding-top: 12px;
-  font-style: normal;
-  font-weight: 550;
-  font-variant-numeric: tabular-nums;
-}
-.card i {
-  position: absolute;
-  top: -8px;
-  right: -4px;
-  min-width: 26px;
-  height: 26px;
-  padding: 0 7px;
-  border: 2px solid white;
-  border-radius: 13px;
-  display: grid;
-  place-items: center;
-  background: #1054c6;
-  color: white;
-  font-size: 13px;
-  font-weight: 600;
-  font-style: normal;
-  line-height: 1;
-}
-.card:has(input:checked) {
-  background: white;
-  box-shadow: inset 0 0 0 2px #1054c6;
-}
-.card:has(input:checked) em {
-  color: #1054c6;
-}
-.card:has(input:focus-visible),
-.pick:focus-within,
-.stepper:focus-within,
-.bar .add:focus-visible {
-  outline: 2px solid #1054c6;
-  outline-offset: 2px;
-}
-.card:has(input:disabled) {
-  background: #f9fafb;
-  cursor: default;
-}
-.card:has(input:disabled) :is(b, span, em) {
-  color: #a9b3bf;
-}
-.pick {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  height: 60px;
-  padding: 0 18px;
-  border-radius: 14px;
-  box-shadow: inset 0 0 0 2px #1054c6;
-  font-size: 17px;
-  font-weight: 600;
-}
+.card input,
 .pick select {
   position: absolute;
   inset: 0;
+  opacity: 0;
   width: 100%;
   height: 100%;
-  opacity: 0;
-  cursor: pointer;
   font-size: 16px;
+  cursor: inherit;
 }
-.pick option {
-  color: #102541;
-  background: white;
-  font-weight: 400;
-}
-.pick option:disabled {
-  color: #98a3b1;
-}
-.price {
-  margin-top: 28px;
-  font-size: 38px;
+.card b {
+  font-size: 16px;
+  line-height: 1.3;
   font-weight: 650;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  font-variant-numeric: tabular-nums;
 }
-.price small {
-  font-size: 17px;
-  font-weight: 400;
-  letter-spacing: 0;
-  color: #5b6c81;
+.card em {
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 550;
+  margin-top: auto;
+  padding-top: 8px;
+}
+.card span {
+  font-size: 13px;
+  color: var(--store-muted);
+}
+.card i {
+  position: absolute;
+  top: -9px;
+  right: -4px;
+  pointer-events: none;
+  font-size: 12px;
+  font-style: normal;
+  border-radius: 20px;
+  background: var(--store-blue);
+  padding: 3px 8px;
+  color: white;
+}
+.card:hover,
+.pick:hover {
+  border-color: var(--store-blue);
+}
+.card:has(input:checked) {
+  background: var(--store-tint);
+  color: var(--store-blue);
+  border-color: var(--store-blue);
+  box-shadow: inset 0 0 0 1px var(--store-blue);
+}
+.card:has(input:disabled) {
+  background: var(--store-bg);
+  color: var(--store-muted);
+  border: 1px dashed var(--store-border);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.card:has(input:disabled) em {
+  text-decoration: line-through;
+}
+.card:has(input:focus-visible),
+.pick:focus-within,
+.stepper:focus-within {
+  outline: 2px solid var(--store-blue);
+  outline-offset: 2px;
+}
+.pick {
+  position: relative;
+  justify-content: space-between;
+  cursor: pointer;
+  min-height: 48px;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--store-control);
+  border: 1px solid var(--store-border);
+  overflow-wrap: anywhere;
+  font-weight: 600;
 }
 .bar {
+  order: 3;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+  border-top: 1px solid var(--store-line);
+  padding-top: 18px;
+}
+.sum,
+.inCart {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  overflow-wrap: anywhere;
+  color: var(--store-muted);
+}
+.sum {
+  flex-basis: 100%;
+  margin-bottom: 4px;
+}
+.sum > span {
   display: flex;
-  gap: 10px;
-  margin-top: 20px;
+  align-items: baseline;
+  min-width: 0;
+  white-space: nowrap;
+}
+.sum > span > span {
+  display: inline-block;
+  max-width: 15ch;
+  margin-right: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sum strong {
+  font-weight: 650;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  color: var(--store-ink);
+  font-variant-numeric: tabular-nums;
 }
 .stepper {
-  display: flex;
-  flex: none;
-  width: 156px;
-  height: 60px;
-  border-radius: 14px;
-  background: #f3f5f8;
-  overflow: hidden;
+  height: 52px;
+  width: 154px;
+  background: var(--store-bg);
+  border-radius: var(--store-control);
+  border: 1px solid var(--store-line);
 }
 .stepper button {
-  flex: none;
-  width: 48px;
-  font-size: 23px;
-}
-.stepper button:hover:enabled {
-  background: #e4eaf3;
+  height: 100%;
+  flex: 0 0 44px;
+  font-size: 21px;
 }
 .stepper button:disabled {
-  opacity: 0.35;
-  cursor: default;
+  color: #9aa7bc;
+}
+.stepper button:hover:enabled {
+  color: var(--store-blue);
 }
 .stepper input {
   width: 100%;
   min-width: 0;
   text-align: center;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
   background: transparent;
   outline: none;
 }
 .bar .add {
+  min-height: 52px;
   flex: 1;
-  min-width: 0;
-  height: 60px;
-  border-radius: 14px;
-  display: flex;
-  /* The total drops to a second line when both don't fit. */
-  flex-wrap: wrap;
-  align-content: center;
-  align-items: center;
-  justify-content: center;
-  gap: 0 12px;
-  line-height: 1.25;
-  background: #1054c6;
-  color: white;
-  font-size: 17px;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: background 0.15s;
-}
-.bar .add:hover {
-  background: #093e9a;
+  font-size: 16px;
+  padding: 6px 10px;
 }
 .bar .add[data-added] {
-  background: #147648;
-}
-.bar .add:disabled {
-  background: #e9edf2;
-  color: #7f8c9c;
-  cursor: default;
-}
-.total {
-  font-weight: 500;
-  opacity: 0.88;
-  font-variant-numeric: tabular-nums;
+  color: white;
+  background: var(--store-success);
 }
 .limit,
 .inCart {
-  margin-top: 14px;
-  color: #4a5c76;
+  order: 4;
+  margin-top: 12px;
+  font-size: 14px;
+}
+.limit {
+  color: var(--store-warning);
 }
 .inCart {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
+  background: var(--store-tint);
+  border-radius: var(--store-control);
+  padding: 12px;
 }
 .inCart a {
-  color: #1054c6;
   font-weight: 600;
+  color: var(--store-blue);
 }
 .inCart a:hover {
   text-decoration: underline;
 }
-.buy[data-out] :is(.label, .price, .price small, .stepper, .pick) {
-  color: #a9b3bf;
+.buy[data-out] .price {
+  color: var(--store-muted);
 }
-.buy[data-out] .stepper {
-  background: #f9fafb;
-}
-.buy[data-out] .pick {
-  box-shadow: inset 0 0 0 1px #e8ecf1;
-}
-
-@media (max-width: 1180px) {
-  .cards,
-  .cards[data-wide] {
+@media (max-width: 1120px) {
+  .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bar {
+    gap: 8px;
+  }
+  .stepper {
+    width: 134px;
+  }
+  .bar .add {
+    font-size: 14px;
   }
 }
 @media (max-width: 767px) {
-  .price {
-    order: 1;
-    margin-top: 14px;
-    font-size: 28px;
+  .meta {
+    margin-top: 12px;
+    gap: 8px;
   }
-  .price small {
-    font-size: 15px;
+  .meta small {
+    font-size: 13px;
+  }
+  .price {
+    margin-top: 12px;
+    font-size: 27px;
   }
   .sizes {
-    order: 2;
-    margin-top: 20px;
-  }
-  .inCart,
-  .limit {
-    order: 3;
+    margin-top: 16px;
   }
   .cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
   }
   .card {
-    min-height: 100px;
-    padding: 12px 10px;
-  }
-  .card b {
-    font-size: 18px;
-  }
-  .cards[data-wide] b {
-    font-size: 16px;
-  }
-  .card > span {
-    font-size: 13px;
-  }
-  .card em {
-    font-size: 14px;
+    padding: 11px;
+    min-height: 76px;
   }
   .bar {
     position: fixed;
     inset: auto 0 0;
     z-index: 40;
-    gap: 8px;
-    margin: 0;
-    padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+    padding: 10px max(12px, env(safe-area-inset-right))
+      calc(10px + env(safe-area-inset-bottom))
+      max(12px, env(safe-area-inset-left));
     background: white;
-    box-shadow: 0 -4px 24px #1025411f;
+    margin: 0;
+    box-shadow: 0 -4px 22px #26364a12;
   }
-  .stepper {
-    width: 126px;
-    height: 54px;
+  .sum {
+    margin: 0;
+    font-size: 13px;
   }
-  .stepper button {
-    width: 40px;
+  .sum > span {
+    flex: 1;
+    min-width: 9ch;
   }
+  .sum strong {
+    font-size: 18px;
+  }
+  .stepper,
   .bar .add {
-    height: 54px;
-    font-size: 15px;
-    column-gap: 8px;
+    height: 48px;
+    min-height: 48px;
   }
-  /* Keeps the bar off the end of the page. */
   body:has(.bar) {
-    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    padding-bottom: calc(112px + env(safe-area-inset-bottom));
+  }
+  html:has(.bar) {
+    scroll-padding-bottom: calc(112px + env(safe-area-inset-bottom));
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .card,
+@media (max-width: 374px) {
+  .add svg {
+    display: none;
+  }
   .bar .add {
-    transition: none;
+    padding-inline: 4px;
+    font-size: 13px;
+  }
+}
+@media (max-height: 450px) and (max-width: 767px) {
+  .bar {
+    position: static;
+    box-shadow: none;
+    padding: 12px 0 0;
+    margin-top: 16px;
+  }
+  body:has(.bar) {
+    padding-bottom: 0;
   }
 }

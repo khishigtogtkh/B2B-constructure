@@ -11,87 +11,93 @@ import { RequestQuoteConfirmation } from "@/modules/quotes/components/request-qu
 import { RequestQuotePrompt } from "@/modules/quotes/components/request-quote-prompt"
 import { B2BCustomer } from "@/types"
 import { ApprovalStatusType } from "@/types/approval"
-import { ExclamationCircle } from "@medusajs/icons"
-import { Container } from "@medusajs/ui"
+import { convertToLocale } from "@/lib/util/money"
+import { useState } from "react"
+import styles from "../cart.module.css"
 
 type SummaryProps = {
   customer: B2BCustomer | null
   spendLimitExceeded: boolean
+  drawer?: boolean
+  onClose?: () => void
 }
 
-const Summary = ({ customer, spendLimitExceeded }: SummaryProps) => {
-  const { handleEmptyCart, cart } = useCart()
-
+export default function Summary({ customer, spendLimitExceeded, drawer, onClose }: SummaryProps) {
+  const { handleEmptyCart, cart, isUpdatingCart } = useCart()
+  const [confirm, setConfirm] = useState(false)
   if (!cart) return null
 
-  const checkoutButtonLink = customer ? "/checkout" : "/login?next=/checkout"
-
-  const isPendingApproval = cart?.approvals?.some(
-    (approval) => approval?.status === ApprovalStatusType.PENDING
+  const pending = cart.approvals?.some(
+    (approval) => approval.status === ApprovalStatusType.PENDING
   )
+  const Quote = customer ? RequestQuoteConfirmation : RequestQuotePrompt
 
   return (
-    <Container className="flex flex-col gap-y-3">
-      <CartTotals />
-      <Divider />
+    <aside className={drawer ? styles.footer : "store-panel " + styles.summary}>
+      {!drawer && <h2>Захиалгын дүн</h2>}
+      <CartTotals cart={cart} updating={isUpdatingCart} />
       {spendLimitExceeded && (
-        <div className="flex items-center gap-x-2 bg-neutral-100 p-3 rounded-md shadow-borders-base">
-          <ExclamationCircle className="text-orange-500 w-fit overflow-visible" />
-          <p className="text-neutral-950 text-xs">
-            Захиалгын дүн таны худалдан авалтын дээд хязгаараас хэтэрсэн байна.
-            <br />
-            Удирдлагаасаа зөвшөөрөл авна уу.
-          </p>
-        </div>
+        <p role="alert" className={styles.warning}>
+          Худалдан авалтын дээд хязгаар хэтэрсэн байна. Удирдлагаасаа зөвшөөрөл авна уу.
+        </p>
       )}
-      <LocalizedClientLink
-        href={checkoutButtonLink}
-        data-testid="checkout-button"
-      >
-        <Button
-          className="w-full h-10 rounded-full shadow-none"
-          disabled={spendLimitExceeded}
-        >
-          {customer
-            ? spendLimitExceeded
-              ? "Дээд хязгаар хэтэрсэн"
-              : "Захиалга баталгаажуулах"
-            : "Нэвтэрч захиалах"}
-        </Button>
-      </LocalizedClientLink>
-      {QUOTES_APPROVALS_ENABLED && !!customer && (
-        <RequestQuoteConfirmation>
-          <Button
-            className="w-full h-10 rounded-full shadow-borders-base"
-            variant="secondary"
-            disabled={isPendingApproval}
+      <div className={drawer ? styles.actions : styles.bar}>
+        {!drawer && (
+          <span>
+            Нийт төлөх
+            <strong>{isUpdatingCart ? "…" : convertToLocale({
+              amount: cart.total ?? 0,
+              currency_code: cart.currency_code,
+            })}</strong>
+          </span>
+        )}
+        {spendLimitExceeded || isUpdatingCart ? (
+          <button className="store-button" disabled>
+            {isUpdatingCart ? "Шинэчилж байна…" : "Дээд хязгаар хэтэрсэн"}
+          </button>
+        ) : (
+          <LocalizedClientLink
+            className="store-button"
+            href={customer ? "/checkout" : "/login?next=/checkout"}
+            data-testid="checkout-button"
+            onClick={onClose}
           >
-            Үнийн санал авах
-          </Button>
-        </RequestQuoteConfirmation>
+            {customer ? "Захиалга руу шилжих" : "Нэвтэрч захиалах"}
+          </LocalizedClientLink>
+        )}
+      </div>
+      {drawer ? (
+        <LocalizedClientLink className="store-button" data-tone="secondary" href="/cart" onClick={onClose}>
+          Сагс харах
+        </LocalizedClientLink>
+      ) : (
+        <>
+          {QUOTES_APPROVALS_ENABLED && (
+            <Quote>
+              <Button className="w-full" variant="secondary" disabled={pending || isUpdatingCart}>
+                Үнийн санал авах
+              </Button>
+            </Quote>
+          )}
+          <CartToCsvButton cart={cart} />
+          {confirm ? (
+            <div className={styles.confirm}>
+              <p>Бүх барааг сагснаас хасах уу?</p>
+              <button className="store-button" data-tone="secondary" onClick={() => setConfirm(false)}>
+                Болих
+              </button>
+              <button className="store-button" data-tone="danger" disabled={pending || isUpdatingCart}
+                onClick={() => { setConfirm(false); handleEmptyCart() }}>
+                Хоослох
+              </button>
+            </div>
+          ) : (
+            <button className={styles.clear} disabled={pending || isUpdatingCart} onClick={() => setConfirm(true)}>
+              Сагс хоослох
+            </button>
+          )}
+        </>
       )}
-      {QUOTES_APPROVALS_ENABLED && !customer && (
-        <RequestQuotePrompt>
-          <Button
-            className="w-full h-10 rounded-full shadow-borders-base"
-            variant="secondary"
-            disabled={isPendingApproval}
-          >
-            Үнийн санал авах
-          </Button>
-        </RequestQuotePrompt>
-      )}
-      <CartToCsvButton cart={cart} />
-      <Button
-        onClick={handleEmptyCart}
-        className="w-full h-10 rounded-full shadow-borders-base"
-        variant="secondary"
-        disabled={isPendingApproval}
-      >
-        Сагс хоослох
-      </Button>
-    </Container>
+    </aside>
   )
 }
-
-export default Summary

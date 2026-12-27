@@ -4,6 +4,7 @@ import type {
   AdminPayment,
 } from "@medusajs/framework/types";
 import type { InvoiceDetails } from "../../../utils/invoice/details";
+import { isPaidFor } from "../../../utils/payment-status";
 
 export type OrderTab = "order" | "payment" | "prepare" | "handover";
 
@@ -79,6 +80,8 @@ export const readOrder = (order: AdminOrder) => {
     paidAt: payments.find(({ captured_at }) => captured_at)?.captured_at,
     isCanceled,
     isPaid,
+    /** The server refuses to hand over the goods without it. */
+    canHandOver: isPaidFor(order.payment_status),
     isPrepared,
     isHandedOver,
     isOverdue: Boolean(

@@ -1,5 +1,5 @@
-import SkeletonCartPage from "@/modules/skeletons/templates/skeleton-cart-page"
+import StoreLoading from "@/modules/skeletons/store-loading"
 
 export default function Loading() {
-  return <SkeletonCartPage />
+  return <StoreLoading kind="cart" />
 }

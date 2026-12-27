@@ -1,6 +1,6 @@
 .group {
   min-width: 0;
-  color: #102541;
+  color: var(--store-ink);
 }
 .group + .group {
   margin-top: 34px;
@@ -24,7 +24,7 @@
 .field small {
   font-size: 14px;
   font-weight: 400;
-  color: #5b6c81;
+  color: var(--store-muted);
 }
 .field .input {
   scroll-margin-top: 180px;
@@ -34,7 +34,7 @@
   border: 1px solid #a9b8cb;
   border-radius: 12px;
   background: white;
-  color: #102541;
+  color: var(--store-ink);
   font-size: 17px;
   outline: none;
 }
@@ -50,18 +50,18 @@
   border-color: #6f86a5;
 }
 .field .input:focus {
-  border-color: #1054c6;
-  box-shadow: 0 0 0 1px #1054c6;
+  border-color: var(--store-blue);
+  box-shadow: 0 0 0 1px var(--store-blue);
 }
 .field .input[aria-invalid="true"] {
-  border-color: #c62f2f;
-  box-shadow: 0 0 0 1px #c62f2f;
+  border-color: var(--store-danger);
+  box-shadow: 0 0 0 1px var(--store-danger);
 }
 .error {
   margin-top: 6px;
   font-size: 15px;
   font-weight: 500;
-  color: #c62f2f;
+  color: var(--store-danger);
 }
 .looking,
 .found {
@@ -72,7 +72,7 @@
 }
 .looking {
   background: #f3f5f8;
-  color: #5b6c81;
+  color: var(--store-muted);
 }
 .found {
   display: flex;
@@ -92,7 +92,7 @@
 }
 .found button {
   flex: none;
-  color: #1054c6;
+  color: var(--store-blue);
   font-weight: 500;
 }
 .found button:hover {
@@ -107,7 +107,7 @@
 .group + .group.compact {
   margin-top: 6px;
   padding-top: 18px;
-  border-top: 1px solid #e3e8ef;
+  border-top: 1px solid var(--store-line);
 }
 .compact > legend {
   /* Out of the border, so that it stays one line across. */
@@ -137,10 +137,10 @@
   font-size: 16px;
 }
 .compact .field .input:focus {
-  border-color: #1054c6;
+  border-color: var(--store-blue);
 }
 .compact .field .input[aria-invalid="true"] {
-  border-color: #c62f2f;
+  border-color: var(--store-danger);
 }
 .compact .error {
   font-size: 14px;
@@ -161,4 +161,45 @@
   .compact .pair {
     display: block;
   }
+}
+.group.registration,
+.group + .group.registration {
+  margin-top: 0;
+  padding-top: 0;
+  border: 0;
+}
+.registration > legend {
+  margin-bottom: 5px;
+}
+.registration .field {
+  margin-bottom: 9px;
+}
+.registration .field label {
+  margin-bottom: 3px;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+}
+.registration .field .input {
+  height: var(--register-height, 44px);
+}
+.registration :is(.looking, .found) {
+  margin: 0 0 9px;
+  padding: 6px 10px;
+  font-size: 14px;
+}
+.registration .found span { font-size: 12px; }
+@media (min-width: 640px) {
+  .registration .pair,
+  .registration .identity {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 0 14px;
+  }
+  .identity:has(> [hidden]:last-child) > .field {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 640px) and (max-height: 700px) {
+  .registration .field { margin-bottom: 5px; }
 }

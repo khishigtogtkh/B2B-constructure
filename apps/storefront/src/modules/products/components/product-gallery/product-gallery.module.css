@@ -1,11 +1,47 @@
+.stage {
+  position: relative;
+}
+.arrows {
+  position: absolute;
+  inset: 50% 10px auto;
+  transform: translateY(-50%);
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.arrows button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  pointer-events: auto;
+  background: #ffffffeb;
+  border: 1px solid var(--store-line);
+  border-radius: 50%;
+  box-shadow: 0 2px 8px #26364a0d;
+}
+.arrows button:hover {
+  color: var(--store-blue);
+  background: white;
+}
+@media (hover: hover) {
+  .arrows {
+    opacity: 0;
+    transition: opacity var(--store-speed);
+  }
+  .stage:hover .arrows,
+  .stage:focus-within .arrows {
+    opacity: 1;
+  }
+}
 .photo {
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 1;
-  border-radius: 20px;
+  aspect-ratio: 1.14;
+  border-radius: var(--store-radius);
   overflow: hidden;
-  background: #fafafa;
+  background: #f5f7fa;
   cursor: zoom-in;
 }
 .photo[data-empty] {
@@ -22,36 +58,39 @@
   position: absolute;
   right: 16px;
   bottom: 16px;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   background: white;
-  box-shadow: 0 1px 4px #10254126;
+  box-shadow: 0 1px 4px #26364a26;
 }
 .photo:hover .zoom {
-  color: #1054c6;
+  color: var(--store-blue);
 }
 .thumbs {
+  position: relative;
   display: flex;
   gap: 10px;
   margin-top: 12px;
   /* Room for the outline of the chosen one. */
   padding: 2px;
   overflow-x: auto;
+  scroll-snap-type: x proximity;
 }
 .thumbs button {
   position: relative;
   flex: none;
+  scroll-snap-align: start;
   width: 76px;
   height: 76px;
   border-radius: 12px;
   overflow: hidden;
-  background: #fafafa;
+  background: #f5f7fa;
 }
 .thumbs button[aria-current="true"] {
-  box-shadow: 0 0 0 2px #1054c6;
+  box-shadow: 0 0 0 2px var(--store-blue);
 }
 .thumbs img {
   object-fit: contain;
@@ -60,7 +99,7 @@
 .photo:focus-visible,
 .thumbs button:focus-visible,
 .dialog button:focus-visible {
-  outline: 2px solid #1054c6;
+  outline: 2px solid var(--store-blue);
   outline-offset: 2px;
 }
 .dialog {
@@ -70,7 +109,7 @@
   max-height: none;
   margin: 0;
   background: white;
-  color: #102541;
+  color: var(--store-ink);
   cursor: zoom-out;
 }
 .dialog img {
@@ -80,18 +119,18 @@
 .steps {
   position: absolute;
   background: white;
-  box-shadow: 0 1px 8px #10254133;
+  box-shadow: 0 1px 8px #26364a33;
   border-radius: 24px;
 }
 .close {
-  top: 16px;
+  top: calc(16px + env(safe-area-inset-top));
   right: 16px;
   width: 48px;
   height: 48px;
   font-size: 18px;
 }
 .steps {
-  bottom: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -106,23 +145,60 @@
   line-height: 1;
 }
 
+.gallery {
+  min-width: 0;
+}
+.large {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: zoom-out;
+}
+.large,
+.photo {
+  touch-action: pan-y pinch-zoom;
+}
+.indicator {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  border-radius: 20px;
+  padding: 5px 12px;
+  background: #26364acc;
+  color: white;
+  font-weight: 550;
+  font-size: 13px;
+}
+body:has(.dialog[open]) {
+  overflow: hidden;
+}
+.thumbs button:hover {
+  box-shadow: 0 0 0 2px var(--store-border);
+}
+.thumbs button[aria-current="true"]:hover {
+  box-shadow: 0 0 0 2px var(--store-blue);
+}
 @media (max-width: 767px) {
   .gallery .photo,
   .photo[data-empty] {
-    width: auto;
-    margin: 0 -16px;
     aspect-ratio: auto;
-    height: min(84vw, 360px);
-    border-radius: 0;
-  }
-  .gallery .photo {
-    width: calc(100% + 32px);
-  }
-  .photo img:not([data-uneven]) {
-    object-fit: cover;
+    height: min(74vw, 355px);
   }
   .thumbs button {
     width: 60px;
     height: 60px;
+  }
+  .thumbs {
+    margin-top: 8px;
+    gap: 8px;
+  }
+  .zoom {
+    right: 10px;
+    bottom: 10px;
+  }
+  .indicator {
+    left: 10px;
+    bottom: 10px;
   }
 }

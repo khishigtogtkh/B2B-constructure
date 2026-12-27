@@ -8,70 +8,44 @@ import SignInPrompt from "@/modules/cart/components/sign-in-prompt"
 import ItemsTemplate from "@/modules/cart/templates/items"
 import Summary from "@/modules/cart/templates/summary"
 import { B2BCustomer } from "@/types/global"
-import { Heading, Text } from "@medusajs/ui"
-import { useMemo } from "react"
+import LocalizedClientLink from "@/modules/common/components/localized-client-link"
+import StoreIcon from "@/modules/common/icons/store-icon"
+import styles from "../cart.module.css"
 
-const CartTemplate = ({
-  customer,
-  isReset,
+export default function CartTemplate({
+  customer, isReset,
 }: {
   customer: B2BCustomer | null
   isReset?: boolean
-}) => {
+}) {
   const { cart } = useCart()
-
-  const spendLimitExceeded = useMemo(
-    () => checkSpendingLimit(cart, customer),
-    [cart, customer]
-  )
-
-  const totalItems = useMemo(
-    () => cart?.items?.reduce((acc, item) => acc + item.quantity, 0) || 0,
-    [cart?.items]
-  )
+  const count = cart?.items?.reduce((sum, item) => sum + item.quantity, 0) ?? 0
 
   return (
-    <div className="small:py-12 py-6 bg-neutral-100">
-      <div className="content-container" data-testid="cart-container">
-        {cart?.items?.length ? (
-          <div>
-            <div className="flex flex-col py-6 gap-y-6">
-              <div className="pb-3 flex items-center">
-                <Heading className="text-neutral-950">
-                  Таны сагсанд {totalItems} бараа байна
-                </Heading>
-              </div>
-              <div className="grid grid-cols-1 small:grid-cols-[1fr_360px] gap-2">
-                <div className="flex flex-col gap-y-2">
-                  {!customer && <SignInPrompt />}
-                  {cart?.approvals && cart.approvals.length > 0 && (
-                    <ApprovalStatusBanner cart={cart} />
-                  )}
-                  <ItemsTemplate cart={cart} />
-                </div>
-                <div className="relative">
-                  <div className="flex flex-col gap-y-8 sticky top-20">
-                    {cart && cart.region && (
-                      <Summary
-                        customer={customer}
-                        spendLimitExceeded={spendLimitExceeded}
-                      />
-                    )}
-                  </div>
-                </div>
+    <div className={"store-ui " + styles.page} data-testid="cart-container">
+      <div className={styles.wrap}>
+        <LocalizedClientLink href="/store" className={styles.back}>
+          <StoreIcon name="left" size={16} /> Бараа үргэлжлүүлэн үзэх
+        </LocalizedClientLink>
+        <h1>Миний сагс {count > 0 && <span>{count} бараа</span>}</h1>
+        {cart && count > 0 ? (
+          <div className={styles.grid}>
+            <div className={styles.list}>
+              {!customer && <SignInPrompt />}
+              {!!cart.approvals?.length && <ApprovalStatusBanner cart={cart} />}
+              <div className="store-panel">
+                <ItemsTemplate cart={cart} />
               </div>
             </div>
+            <Summary customer={customer} spendLimitExceeded={checkSpendingLimit(cart, customer)} />
           </div>
         ) : (
           <div>
             {isReset && (
-              <Text
-                className="bg-orange-100 text-orange-900 rounded-md p-4 mt-6"
-                data-testid="cart-reset-message"
-              >
+              <p className={styles.warning} data-testid="cart-reset-message">
                 Таны өмнөх сагсны үнэ, бараа хуучирсан тул шинэ сагс нээлээ.
                 Бараагаа дахин нэмнэ үү.
-              </Text>
+              </p>
             )}
             <EmptyCartMessage />
           </div>
@@ -80,5 +54,3 @@ const CartTemplate = ({
     </div>
   )
 }
-
-export default CartTemplate

@@ -21,9 +21,11 @@ export default async function ReturnsPage(props: {
     <PolicyPage title="Бараа буцаах нөхцөл">
       {current ? (
         <>
+          <h2>Буцаах хугацаа</h2>
           <p>
             Барааг хүлээн авснаас хойш {current.returnWindowDays} хоногийн дотор шуудангаар буцааж болно.
           </p>
+          <h2>Буцаалтын зардал</h2>
           <p>
             {current.freeReturns
               ? "Буцаан илгээх зардалгүй."
